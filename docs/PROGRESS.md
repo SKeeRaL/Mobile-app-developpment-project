@@ -10,7 +10,7 @@ STATUS: IN_PROGRESS
 | M0 Bootstrap | done | 2026-12-01; `check.sh --full` green |
 | M1 Core logic | done | 2026-12-01; all oracle vectors, 4 property tests × 10 000, Kover 97.9 %; code-reviewer HIGH fixed (D-019) |
 | M2 Server foundation | done | 2026-12-01; 24 server tests + Netty smoke test; code-reviewer: no HIGH, all MEDIUM fixed (D-026, D-027) |
-| M3 Server domain | todo | |
+| M3 Server domain | done | 2026-12-02; 65 server tests, `scripts/smoke.sh` green (in `check.sh --full`); code-reviewer: no HIGH, all MEDIUM + most LOW fixed (D-032) |
 | M4 Android foundation + design system | todo | |
 | M5 Android core flows | todo | tag `demo-ready` when done |
 | M6 Polish | todo | |
@@ -55,6 +55,7 @@ STATUS: IN_PROGRESS
 2. M4 data layer: API client choice (Ktor client OkHttp is already in the catalog for the server → reuse, record D-0xx),
    DTOs from `:core` `com.splittrip.core.api`, token store, `AppContainer`, 401 → login. Screenshot harness Roborazzi (D-014).
 3. M4 screens: Welcome, Register, Log in, Trips list, New trip; components gallery; ui-reviewer pass.
+- Open LOW from the M3 review, accepted: the demo seed is not one transaction (D-032, `scripts/demo.sh --reset` recovers).
 - Notes for the app: `POST /me/password` returns a new `{token, user}`; store the new token or the session ends (D-026).
   `RateSource.NONE` = base-currency expense → hide the rate row (D-028). Error codes to map: see `docs/API.md` (409 codes).
   Demo server: `scripts/demo.sh` (prints emulator/USB/LAN URLs and the 3 demo accounts).
@@ -65,3 +66,4 @@ STATUS: IN_PROGRESS
 ## Session log (append only, newest last)
 <!-- Format: YYYY-MM-DD HH:MM — what was done — what is next -->
 - 2026-12-01 23:20 — s1: finished M0 (versions D-011), M1 core logic (vectors, property tests, review fixes), M2 server foundation (auth, profile, DB, review fixes D-026/D-027) — next: M3 trips/participants.
+- 2026-12-02 — s2: finished M3 (trips/participants/join, expenses, payments, balances/settlement/summary, RateService on open.er-api, seed, demo.sh, smoke.sh, API.md, review fixes D-028…D-032) — next: M4 theme + fonts, data layer, auth screens.
