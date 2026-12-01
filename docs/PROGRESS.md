@@ -14,7 +14,7 @@ STATUS: IN_PROGRESS
 | M4 Android foundation + design system | done | 2026-12-02; `check.sh --full` green; code-reviewer HIGH/MEDIUM fixed, two ui-reviewer passes, no S1/S2 left (D-042) |
 | M5 Android core flows | done | 2026-12-02; `check.sh --full` green; `JejuDemoPathTest` (QA.md 2–12 against the real server); ui-reviewer ×2 no S1/S2 left (D-047), code-reviewer no HIGH/MEDIUM (D-045, D-048); tag `demo-ready` |
 | M6 Polish | done | 2026-12-02: ko/fr (D-050/051), icon + splash, accessibility (D-052), motion + reduced motion (D-053), states (D-054/055), performance + demo build type (D-056), code-review fixes (D-057), final full-matrix ui-review S1 0 / S2 fixed (D-058); `check.sh --full` green |
-| M7 Demo hardening and delivery | in progress | 2026-12-02: minimal M7 done — seed verified, `scripts/build-apk.sh` → `dist/SplitTrip-v1.apk`, README (D-049); docs + `v1.0` left |
+| M7 Demo hardening and delivery | in review | 2026-12-02: seed, `scripts/build-apk.sh` → `dist/SplitTrip-v1.apk`, README (D-049); ARCHITECTURE, DEMO_SCRIPT, TEAM_BRIEFING, SELF_EVALUATION + `HandComputedTest` (D-059); `check.sh --full` green; code-reviewer pass on the docs running; then tag `v1.0`; CI not done (optional) |
 
 ## Environment facts (filled by M0)
 - OS: Linux 6.8 (Ubuntu), 14 GB RAM. git 2.43, python3 3.12.3.
@@ -97,13 +97,16 @@ STATUS: IN_PROGRESS
   Tests: `SpokenMoneyTest`, `ExpenseFormAccessibilityTest`, `MotionTest`.
 
 ## Next actions
-Order per the PLAN time-pressure rule (deadline 2026-12-07 18:00): minimal M7 is done → finish M6, then the rest of M7.
-1. M6 is done. Optional S3 left (D-058, accepted): TextAction gutter offset, Korean same-month date ranges, splash frame.
-2. M7 — `docs/ARCHITECTURE.md` (modules, data flow, integer money, rate snapshot, optimal settle-up), then
-   `docs/DEMO_SCRIPT.md`, `docs/TEAM_BRIEFING.md`, `docs/SELF_EVALUATION.md` (exact PLAN M7 text).
-3. M7 — on an emulator if one can be started: install `dist/SplitTrip-v1.apk` (demo build type, never run on a device
-   yet), check login persistence (`KeystoreSessionCipher`), Hangul rendering, TalkBack on Balances; then `prompts/final-review.md`,
-   tag `v1.0`, `STATUS: DONE`.
+All M7 documents are written. Left (deadline 2026-12-07 18:00):
+0. If not done yet: re-run `code-reviewer` on the four M7 docs (accuracy against the code), fix HIGH/MEDIUM, tick the
+   SELF_EVALUATION box in PLAN, tag `v1.0`, set `STATUS: DONE`.
+1. Final review: run `prompts/final-review.md` (audit, both reviewers on the whole branch, fixes, `git tag -f v1.0` if
+   anything changes after the tag; record changes in `docs/SELF_EVALUATION.md` §6 and here).
+2. Team, before the demo (needs an emulator or phone, which the unattended runner does not have): the checklist of
+   `docs/SELF_EVALUATION.md` §6.1 — install `dist/SplitTrip-v1.apk`, login persistence after a restart
+   (`KeystoreSessionCipher`), Hangul next to Archivo (deferred S2 of D-051), TalkBack on Balances; rehearse
+   `docs/DEMO_SCRIPT.md` with a stopwatch and record the fallback video it describes.
+3. Optional stretch (PLAN): CI workflow, QR invite, CSV export — only after 1 and 2.
 - Deferred S2 (D-051): Hangul next to Archivo looks heavier in Robolectric renders; check on an emulator in M7 before
   deciding whether to bundle a Hangul family.
 - Known S3 left from the translation review: the stacked trip subtitle has a slightly larger gap between its two lines
@@ -126,3 +129,4 @@ Order per the PLAN time-pressure rule (deadline 2026-12-07 18:00): minimal M7 is
 - 2026-12-02 05:00 — s4: recovered an interrupted session (M5 screens committed, QA.md untracked); committed QA.md; added `JejuDemoPathTest` (D-046); ui-reviewer pass + verification (S1 tabs, S2s fixed, D-047), code-reviewer (no HIGH/MEDIUM, LOWs D-048); M5 done, tag `demo-ready` — next: minimal M7 (APK script, README), then M6.
 - 2026-12-02 04:40 — s5: minimal M7 (build-apk.sh, README with screenshots/Mermaid/credits, seed verified; D-049); M6 ko/fr translations (D-050) + ui-review fixes (edge-to-edge tabs, Korean word breaks/tracking, measured subtitles, locale decimal mark, one date format; D-051), chips wrap and share one height, launcher icon + monochrome + splash; `check.sh --full` green — next: M6 accessibility (spoken money), motion/reduced motion, remaining S3.
 - 2026-12-02 06:30 — s6: M6 accessibility (spoken money en/ko/fr, merged rows, expense-form focus chain; D-052), motion + live reduced motion (D-053), D-047 S3 backlog closed (D-054), error states with *Go back* after 404/403 (D-055), performance pass + `demo` build type for the APK (D-056), code-reviewer fixes (D-057); final full-matrix ui-review: S1 0, S2 (tab scroll offset) fixed + 6 S3 (D-058); **M6 done**, `check.sh --full` green — next: M7 docs (ARCHITECTURE, DEMO_SCRIPT, TEAM_BRIEFING, SELF_EVALUATION).
+- 2026-12-02 05:40 — s7: M7 docs written (ARCHITECTURE with proof + worked examples pinned by `HandComputedTest`, DEMO_SCRIPT 9:30 on seeded data + fallback, TEAM_BRIEFING, SELF_EVALUATION with honest limits; D-059); `check.sh --full` green — next: apply the docs review, tag `v1.0`, `STATUS: DONE`.
