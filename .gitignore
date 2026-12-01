@@ -18,8 +18,13 @@ captures/
 .vscode/
 .DS_Store
 
-# Runtime data and logs
-data/
+# Runtime data and logs (the server's ./data only; a bare `data/` would also hide source packages named data)
+/data/
+/server/data/
+jwt.secret
+*.db
+*.db-wal
+*.db-shm
 logs/
 .tools/
 .env
