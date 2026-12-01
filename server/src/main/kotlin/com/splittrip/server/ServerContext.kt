@@ -1,0 +1,32 @@
+package com.splittrip.server
+
+import com.splittrip.server.auth.JwtService
+import com.splittrip.server.auth.LoginRateLimiter
+import com.splittrip.server.auth.PasswordHasher
+import com.splittrip.server.config.ServerConfig
+import com.splittrip.server.db.DatabaseFactory
+import com.splittrip.server.db.Migrations
+import com.splittrip.server.users.UserService
+import org.jetbrains.exposed.v1.jdbc.Database
+import java.time.Clock
+
+/** Manual dependency wiring of the server (one place, no DI framework). */
+class ServerContext(
+    val config: ServerConfig,
+    val db: Database,
+    val clock: Clock,
+) {
+    val passwordHasher = PasswordHasher(config.bcryptCost)
+    val jwt = JwtService(config.jwtSecret, clock)
+    val loginLimiter = LoginRateLimiter(clock)
+    val users = UserService(db, passwordHasher, jwt, loginLimiter, clock)
+
+    companion object {
+        /** Opens the database in `config.dataDir`, applies migrations and wires the services. */
+        fun create(config: ServerConfig, clock: Clock = Clock.systemUTC()): ServerContext {
+            val db = DatabaseFactory.connect(config.databaseFile)
+            Migrations.migrate(db)
+            return ServerContext(config, db, clock)
+        }
+    }
+}

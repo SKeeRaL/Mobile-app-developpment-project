@@ -19,14 +19,14 @@ If `.claude/state/deadline` exists and is less than 36 h away and M5 is not fini
 **Accept**: clean clone → `./gradlew :core:test :server:test :app:assembleDebug` succeeds.
 
 ## M1 — Core logic (`:core`)
-- [ ] `Currency` (6 currencies, minor digits), formatting-free `Money` helpers, ids as `String`.
-- [ ] `distribute` (largest remainder with `BigInteger`-safe multiplication) and `SplitCalculator` for 4 modes with validation errors (typed).
-- [ ] `RateConverter` with `BigDecimal`, HALF_UP exactly as SPEC 4.4; per-participant base shares.
-- [ ] `BalanceCalculator` (expenses + payments → nets; assert Σ = 0).
-- [ ] `SettlementPlanner`: greedy + optimal (bitmask DP, m ≤ 12) + `naiveCount` + strategy flag.
-- [ ] Shared DTOs (`api` package) with kotlinx.serialization: auth, trip, participant, expense, split, balance, settlement, payment, rates, error.
-- [ ] Tests: load `docs/test-vectors/vectors.json` (add as test resource via Gradle `srcDir`, do not copy the file) and compare **every** field exactly; property tests (seeded) listed in SPEC 4.7; invalid-input cases.
-- [ ] Line coverage ≥ 95 % on logic packages (JaCoCo or Kover; pick one).
+- [x] `Currency` (6 currencies, minor digits), formatting-free `Money` helpers, ids as `String`.
+- [x] `distribute` (largest remainder with `BigInteger`-safe multiplication) and `SplitCalculator` for 4 modes with validation errors (typed).
+- [x] `RateConverter` with `BigDecimal`, HALF_UP exactly as SPEC 4.4; per-participant base shares.
+- [x] `BalanceCalculator` (expenses + payments → nets; assert Σ = 0).
+- [x] `SettlementPlanner`: greedy + optimal (bitmask DP, m ≤ 12) + `naiveCount` + strategy flag.
+- [x] Shared DTOs (`api` package) with kotlinx.serialization: auth, trip, participant, expense, split, balance, settlement, payment, rates, error.
+- [x] Tests: load `docs/test-vectors/vectors.json` (add as test resource via Gradle `srcDir`, do not copy the file) and compare **every** field exactly; property tests (seeded) listed in SPEC 4.7; invalid-input cases.
+- [x] Line coverage ≥ 95 % on logic packages (JaCoCo or Kover; pick one).
 **Accept**: all vector cases pass; property tests pass with 10 000 random cases; no Double/Float in `core` money code (grep check added to `scripts/check.sh` if missing).
 
 ## M2 — Server foundation
