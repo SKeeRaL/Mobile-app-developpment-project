@@ -1,5 +1,10 @@
 package com.splittrip.app.ui.format
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
+import com.splittrip.app.R
+import com.splittrip.app.ui.components.currentLocale
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
@@ -37,4 +42,15 @@ class DateFormat(dayMonthPattern: String, dayMonthYearPattern: String, locale: L
             null
         }
     }
+}
+
+/**
+ * A single full date ("14 Mar 2026", "2026년 3월 14일") in the same pattern as the list rows, for the date field and the
+ * expense detail: one date format across the app instead of the platform's medium style ("2026. 3. 14.").
+ */
+@Composable
+fun fullDate(date: LocalDate): String {
+    val pattern = stringResource(R.string.pattern_day_month_year)
+    val locale = currentLocale()
+    return remember(date, pattern, locale) { date.format(DateTimeFormatter.ofPattern(pattern, locale)) }
 }

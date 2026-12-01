@@ -45,7 +45,11 @@ data class SplitTripType(
 )
 
 // Paragraph line breaking balances lines, so a sentence does not end with one word alone on its last line.
-private val base = TextStyle(fontFamily = Archivo, lineBreak = LineBreak.Paragraph)
+// Phrase word breaking keeps Korean words whole (lines break at spaces, as Korean is set); no effect on Latin text.
+private val base = TextStyle(
+    fontFamily = Archivo,
+    lineBreak = LineBreak.Paragraph.copy(wordBreak = LineBreak.WordBreak.Phrase),
+)
 
 val DefaultType = SplitTripType(
     display = base.copy(fontSize = 40.sp, lineHeight = 44.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp),
@@ -58,5 +62,12 @@ val DefaultType = SplitTripType(
     money = base.copy(fontSize = 36.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBold, fontFeatureSettings = TABULAR),
     moneyRow = base.copy(fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium, fontFeatureSettings = TABULAR),
 )
+
+/**
+ * The type scale for a UI language. Korean has no capitals, so the wide tracking that makes upper-case labels read as
+ * labels only spreads Hangul apart: labels lose it (D-051).
+ */
+fun typeFor(language: String): SplitTripType =
+    if (language == "ko") DefaultType.copy(label = DefaultType.label.copy(letterSpacing = 0.em)) else DefaultType
 
 internal val LocalSplitTripType = staticCompositionLocalOf { DefaultType }

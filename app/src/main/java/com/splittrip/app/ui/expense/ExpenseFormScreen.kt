@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -333,7 +334,7 @@ private fun AmountField(form: ExpenseForm, error: Int?, autoFocus: Boolean, onCh
             textStyle = SplitTripTheme.type.money.copy(color = colors.ink, fontFeatureSettings = TABULAR),
             cursorBrush = SolidColor(colors.ink),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
-            visualTransformation = GroupedAmountTransformation,
+            visualTransformation = rememberAmountTransformation(),
             modifier = Modifier
                 .weight(1f)
                 .focusRequester(focus)
@@ -356,6 +357,13 @@ private fun AmountField(form: ExpenseForm, error: Int?, autoFocus: Boolean, onCh
     }
     Rule(Size.emphasisRule, if (error != null) colors.error else colors.ink)
     errorText?.let { FormErrorText(it) }
+}
+
+/** Typed numbers shown grouped and with the UI language's decimal mark ("24,50" in French); the form keeps what was typed. */
+@Composable
+private fun rememberAmountTransformation(): GroupedAmountTransformation {
+    val locale = currentLocale()
+    return remember(locale) { GroupedAmountTransformation(GroupedAmountTransformation.decimalFor(locale)) }
 }
 
 /** One row per person sharing: name · input (not for EQUAL) · live share in the expense currency. */
@@ -428,6 +436,7 @@ private fun SplitInput(mode: SplitMode, name: String, value: String, onChange: (
             keyboardType = if (mode == SplitMode.SHARES) KeyboardType.Number else KeyboardType.Decimal,
             imeAction = ImeAction.Next,
         ),
+        visualTransformation = if (mode == SplitMode.SHARES) VisualTransformation.None else rememberAmountTransformation(),
         modifier = modifier.semantics { contentDescription = label },
         decorationBox = { inner ->
             Row(

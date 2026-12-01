@@ -169,14 +169,12 @@ private fun InviteCode(data: TripView, actions: TripActions, onRotate: () -> Uni
 @Composable
 private fun PersonRow(person: ParticipantDto, data: TripView, onClick: () -> Unit) {
     val joined = stringResource(if (person.userId != null) R.string.people_linked else R.string.people_not_linked)
-    val subtitle = if (person.userId != null && person.userId == data.trip.ownerUserId) {
-        stringResource(R.string.people_subtitle_owner, joined, stringResource(R.string.people_owner))
-    } else {
-        joined
-    }
+    val isOwner = person.userId != null && person.userId == data.trip.ownerUserId
+    val owner = stringResource(R.string.people_owner)
     ListRow(
         title = if (person.id == data.myParticipantId) stringResource(R.string.person_you, person.name) else person.name,
-        subtitle = subtitle,
+        subtitle = if (isOwner) stringResource(R.string.people_subtitle_owner, joined, owner) else joined,
+        subtitleStacked = if (isOwner) "$joined\n$owner" else null,
         onClick = onClick,
     )
 }

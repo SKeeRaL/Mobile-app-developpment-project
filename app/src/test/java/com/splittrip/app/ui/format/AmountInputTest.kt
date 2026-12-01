@@ -8,14 +8,16 @@ import org.junit.Test
 import java.util.Locale
 
 class AmountInputTest {
-    private fun grouped(text: String) = GroupedAmountTransformation.filter(AnnotatedString(text))
+    private fun grouped(text: String, decimal: Char = '.') =
+        GroupedAmountTransformation(decimal).filter(AnnotatedString(text))
 
     @Test
     fun `the amount field shows the whole part grouped by thousands and maps the cursor both ways`() {
         val s = GroupedAmountTransformation.SEPARATOR
         assertEquals("1${s}234${s}567.50", grouped("1234567.50").text.text)
         assertEquals("60${s}000", grouped("60000").text.text)
-        assertEquals("1${s}234,5", grouped("1234,5").text.text)
+        // The decimal mark is always shown as the UI language's, whichever of `.` and `,` was typed.
+        assertEquals("1${s}234.5", grouped("1234,5").text.text)
         assertEquals("999", grouped("999").text.text)
         assertEquals("", grouped("").text.text)
         // Not a plain number: shown exactly as typed.
@@ -30,6 +32,21 @@ class AmountInputTest {
         assertEquals(1, mapping.transformedToOriginal(2))
         assertEquals(7, mapping.transformedToOriginal(9))
         for (offset in 0..7) assertEquals(offset, mapping.transformedToOriginal(mapping.originalToTransformed(offset)))
+    }
+
+    @Test
+    fun `in French the typed text keeps its point but the field shows a comma`() {
+        val s = GroupedAmountTransformation.SEPARATOR
+        val comma = GroupedAmountTransformation.decimalFor(Locale.FRENCH)
+        assertEquals(',', comma)
+        assertEquals('.', GroupedAmountTransformation.decimalFor(Locale.KOREAN))
+        assertEquals("24,00", grouped("24.00", comma).text.text)
+        assertEquals("12,5", grouped("12,5", comma).text.text)
+        assertEquals("1${s}475,5", grouped("1475.5", comma).text.text)
+        assertEquals("30${s}000", grouped("30000", comma).text.text)
+        // Same length when nothing is grouped, so the cursor maps one to one.
+        val mapping = grouped("24.0", comma).offsetMapping
+        for (offset in 0..4) assertEquals(offset, mapping.originalToTransformed(offset))
     }
 
     @Test

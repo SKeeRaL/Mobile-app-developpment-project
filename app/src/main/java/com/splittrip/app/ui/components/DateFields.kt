@@ -25,19 +25,16 @@ import com.splittrip.app.ui.theme.Shapes
 import com.splittrip.app.ui.theme.Size
 import com.splittrip.app.ui.theme.Space
 import com.splittrip.app.ui.theme.SplitTripTheme
+import com.splittrip.app.ui.format.fullDate
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 /** A field-like button showing the chosen date or "Not set"; opens the date picker. The date wraps, never truncates. */
 @Composable
 fun DateButton(caption: String, date: LocalDate?, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val colors = SplitTripTheme.colors
-    val locale = currentLocale()
-    val text = date?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
-        ?: stringResource(R.string.date_not_set)
+    val text = date?.let { fullDate(it) } ?: stringResource(R.string.date_not_set)
     Column(modifier) {
         SectionLabel(caption)
         Spacer(Modifier.height(Space.s))

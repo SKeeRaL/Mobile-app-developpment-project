@@ -50,6 +50,7 @@ import com.splittrip.app.ui.format.AmountInput
 import com.splittrip.app.ui.format.DateFormat
 import com.splittrip.app.ui.format.MoneyFormat
 import com.splittrip.app.ui.format.RateFormat
+import com.splittrip.app.ui.format.fullDate
 import com.splittrip.app.ui.theme.Size
 import com.splittrip.app.ui.theme.Space
 import com.splittrip.app.ui.theme.SplitTripTheme
@@ -61,8 +62,6 @@ import com.splittrip.core.SplitMode
 import com.splittrip.core.api.ExpenseDto
 import com.splittrip.core.api.ExpenseSplitDto
 import com.splittrip.core.api.TripDetailDto
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 @Composable
 fun ExpenseDetailRoute(viewModel: ExpenseDetailViewModel, onBack: () -> Unit, onEdit: () -> Unit, onDeleted: () -> Unit) {
@@ -182,8 +181,7 @@ private fun DetailBody(trip: TripDetailDto, expense: ExpenseDto) {
         }
         Spacer(Modifier.height(Space.xl))
         Fact(stringResource(R.string.field_paid_by), names[expense.paidByParticipantId].orEmpty())
-        val date = DateFormat.parse(expense.spentOn)
-            ?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)) ?: expense.spentOn
+        val date = DateFormat.parse(expense.spentOn)?.let { fullDate(it) } ?: expense.spentOn
         Fact(stringResource(R.string.field_spent_on), date)
         Fact(stringResource(R.string.detail_split), stringResource(expense.mode.labelRes()))
         if (expense.rateSource != RateSource.NONE) {

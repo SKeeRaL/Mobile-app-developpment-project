@@ -18,7 +18,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import com.splittrip.app.ui.theme.Size
@@ -31,12 +36,15 @@ import kotlin.math.max
  * the right, hairline below; the whole row is clickable with a `surface` pressed state instead of a ripple.
  * Names wrap to two lines then ellipsise; the trailing amount is never truncated: when it would take more than
  * [TRAILING_MAX_FRACTION] of the width (large font scale, huge amounts) it moves to its own right-aligned line.
+ * [subtitleStacked] is the same content one part per line ("12–15 Mar\n3 people"), shown when [subtitle] does not fit
+ * one line, so a "·" separator never hangs at a line end.
  */
 @Composable
 fun ListRow(
     title: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    subtitleStacked: String? = null,
     onClick: (() -> Unit)? = null,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
@@ -60,7 +68,9 @@ fun ListRow(
                     }
                     Column {
                         Text(title, style = SplitTripTheme.type.title, color = colors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        if (subtitle != null) {
+                        if (subtitle != null && subtitleStacked != null) {
+                            OneLineOrStacked(subtitle, subtitleStacked, SplitTripTheme.type.body, colors.muted)
+                        } else if (subtitle != null) {
                             Text(subtitle, style = SplitTripTheme.type.body, color = colors.muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
@@ -75,6 +85,24 @@ fun ListRow(
 }
 
 private const val TRAILING_MAX_FRACTION = 0.45f
+
+/** [oneLine] when its natural width fits, else [stacked] (each line ellipsised if a single part is still too long). */
+@Composable
+fun OneLineOrStacked(oneLine: String, stacked: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+    Layout(
+        // Both variants are composed; accessibility gets exactly one text, never both.
+        modifier = modifier.clearAndSetSemantics { text = AnnotatedString(oneLine) },
+        content = {
+            Text(oneLine, style = style, color = color, maxLines = 1, softWrap = false)
+            Text(stacked, style = style, color = color, maxLines = stacked.count { it == '\n' } + 1, overflow = TextOverflow.Ellipsis)
+        },
+    ) { measurables, constraints ->
+        val natural = measurables[0].maxIntrinsicWidth(constraints.maxHeight)
+        val chosen = if (natural <= constraints.maxWidth) measurables[0] else measurables[1]
+        val placeable = chosen.measure(constraints.copy(minWidth = 0))
+        layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
+    }
+}
 
 /** Main block and trailing block side by side when the trailing block is narrow enough, else stacked (trailing at the end). */
 @Composable

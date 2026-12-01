@@ -226,8 +226,8 @@
     <string name="split_unit_percent" formatted="false">%</string>
     <string name="split_unit_shares">×</string>
     <string name="expense_check_fields">고쳐야 할 항목이 있어요. 위의 각 항목 아래에 설명이 있어요.</string>
-    <string name="split_remaining">남은 금액</string>
-    <string name="split_over">초과 금액</string>
+    <string name="split_remaining">남음</string>
+    <string name="split_over">초과</string>
     <string name="split_preview_none">금액과 나누는 방법이 맞으면 여기에 각자 낼 금액이 표시돼요.</string>
     <string name="field_note">메모 (선택)</string>
     <string name="rate_line">1 %1$s = %2$s %3$s</string>

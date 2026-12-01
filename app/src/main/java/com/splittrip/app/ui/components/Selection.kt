@@ -28,7 +28,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
@@ -39,7 +38,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import com.splittrip.app.ui.theme.Shapes
 import com.splittrip.app.ui.theme.Size
 import com.splittrip.app.ui.theme.Space
@@ -210,19 +208,21 @@ fun TextTabs(titles: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, 
         val scroll = rememberScrollState()
         val starts = remember(titles.size) { mutableStateListOf(*Array<Int?>(titles.size) { null }) }
         if (scrolls) {
+            val gutter = with(density) { Space.gutter.roundToPx() }
             val target = starts.getOrNull(selectedIndex)
             // Keyed on the measured position too: before the first layout there is nothing to scroll to.
             LaunchedEffect(selectedIndex, target, scroll.maxValue) {
-                if (target != null) scroll.animateScrollTo(target)
+                if (target != null) scroll.animateScrollTo((target - gutter).coerceAtLeast(0))
             }
         }
         Column(Modifier.fillMaxWidth()) {
-            // The gutters are outside the scrolling viewport, so scrolled labels stop at the gutter like the rule below.
+            // A scrolling row runs to the screen edges with the gutter as content padding, like the category filter
+            // chips: the next tab always peeks by at least the gutter instead of a sliver cut at the gutter (D-051).
             Row(
                 Modifier
-                    .padding(horizontal = Space.gutter)
                     .fillMaxWidth()
-                    .then(if (scrolls) Modifier.clipToBounds().horizontalScroll(scroll) else Modifier)
+                    .then(if (scrolls) Modifier.horizontalScroll(scroll) else Modifier)
+                    .padding(horizontal = Space.gutter)
                     .selectableGroup(),
                 horizontalArrangement = if (!scrolls && !equalCells) Arrangement.SpaceBetween else Arrangement.Start,
             ) {
@@ -243,7 +243,7 @@ fun TextTabs(titles: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, 
 }
 
 @Composable
-private fun tabLabelStyle(): TextStyle = SplitTripTheme.type.label.copy(letterSpacing = 0.05.em)
+private fun tabLabelStyle(): TextStyle = SplitTripTheme.type.label.let { it.copy(letterSpacing = it.letterSpacing * 0.5f) }
 
 @Composable
 private fun Tab(title: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier, padded: Boolean) {

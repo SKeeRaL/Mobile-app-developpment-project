@@ -9,6 +9,8 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalLocale
 
 /**
  * App theme. Material 3 components are kept but every role of their colour scheme is mapped onto the DESIGN tokens,
@@ -17,13 +19,15 @@ import androidx.compose.runtime.ReadOnlyComposable
 @Composable
 fun SplitTripTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val colors = if (darkTheme) DarkColors else LightColors
+    val language = LocalLocale.current.platformLocale.language
+    val type = remember(language) { typeFor(language) }
     CompositionLocalProvider(
         LocalSplitTripColors provides colors,
-        LocalSplitTripType provides DefaultType,
+        LocalSplitTripType provides type,
     ) {
         MaterialTheme(
             colorScheme = colors.toMaterial(),
-            typography = DefaultType.toMaterial(),
+            typography = type.toMaterial(),
             content = content,
         )
     }

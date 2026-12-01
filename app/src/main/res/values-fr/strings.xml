@@ -76,7 +76,7 @@
     <string name="pattern_day_month_year">d MMM yyyy</string>
 
     <!-- Balances -->
-    <string name="balance_owes">Doit</string>
+    <string name="balance_owes">À rembourser</string>
     <string name="balance_is_owed">À recevoir</string>
     <string name="balance_spoken">%1$s, %2$s %3$s</string>
     <string name="balance_spoken_settled">%1$s, %2$s</string>
@@ -159,7 +159,7 @@
     <string name="settle_nothing_body">Dès que des dépenses sont ajoutées, vous verrez ici le minimum de remboursements pour équilibrer les comptes.</string>
     <string name="settle_transfer">%1$s rembourse %2$s</string>
     <string name="name_shortened">%1$s…</string>
-    <string name="settle_mark_paid">Marquer comme payé</string>
+    <string name="settle_mark_paid">Marquer comme remboursé</string>
     <string name="settle_confirm_title">Enregistrer ce remboursement ?</string>
     <string name="settle_confirm_body">%1$s a remboursé %3$s à %2$s. Les soldes et le plan seront mis à jour.</string>
     <string name="settle_history">Remboursements enregistrés</string>
@@ -189,8 +189,8 @@
     <string name="people_rotate_title">Remplacer le code d’invitation ?</string>
     <string name="people_rotate_body">Le code actuel cessera de fonctionner. Les personnes déjà dans le voyage y restent.</string>
     <string name="people_rotate_confirm">Remplacer</string>
-    <string name="people_label">Participants</string>
-    <string name="people_linked">A rejoint le voyage</string>
+    <string name="people_label">Membres</string>
+    <string name="people_linked">A rejoint</string>
     <string name="people_not_linked">Pas encore rejoint</string>
     <string name="people_owner">Organisateur</string>
     <string name="people_subtitle_owner">%1$s · %2$s</string>
@@ -225,7 +225,7 @@
     <string name="field_split_mode">Répartition</string>
     <string name="mode_equal">Égale</string>
     <string name="mode_exact">Montants</string>
-    <string name="mode_percent">Pourcentage</string>
+    <string name="mode_percent">Pourcentages</string>
     <string name="mode_shares">Parts</string>
     <string name="split_input_exact">Montant pour %1$s</string>
     <string name="split_input_percent">Pourcentage pour %1$s</string>
@@ -235,7 +235,7 @@
     <string name="expense_check_fields">Certaines informations sont à corriger. Chaque problème est expliqué sous son champ, plus haut.</string>
     <string name="split_remaining">Reste</string>
     <string name="split_over">Excédent</string>
-    <string name="split_preview_none">Les parts apparaissent ici quand le montant et la répartition concordent.</string>
+    <string name="split_preview_none">Le détail par personne apparaît ici quand le total et la répartition concordent.</string>
     <string name="field_note">Note (facultatif)</string>
     <string name="rate_line">1 %1$s = %2$s %3$s</string>
     <string name="percent_text">%1$s %%</string>
@@ -273,7 +273,7 @@
     <string name="detail_error_title">Impossible de charger cette dépense.</string>
     <string name="detail_base_amount">%1$s en %2$s</string>
     <string name="detail_split">Répartition</string>
-    <string name="detail_shares">Parts</string>
+    <string name="detail_shares">Montant par personne</string>
     <string name="detail_note">Note</string>
     <string name="detail_rate">Taux de change</string>
     <string name="detail_rate_kept">%1$s, conservé avec cette dépense</string>
@@ -302,7 +302,7 @@
     <string name="join_open">Ouvrir le voyage</string>
     <string name="join_who">Qui êtes-vous dans ce voyage ?</string>
     <string name="join_new">Je ne suis pas dans la liste</string>
-    <string name="join_new_body">Vous serez ajouté comme nouvelle personne, sous votre nom.</string>
+    <string name="join_new_body">Votre nom sera ajouté au voyage comme nouvelle personne.</string>
     <string name="join_this_is_me">C’est moi</string>
     <string name="join_already_in">Vous faites déjà partie de ce voyage.</string>
     <string name="join_trip_meta">%1$s · %2$s</string>
