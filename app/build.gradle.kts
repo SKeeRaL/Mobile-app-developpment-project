@@ -80,6 +80,9 @@ dependencies {
     testImplementation(libs.kotlin.test)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.ktor.client.mock)
+    // JejuDemoPathTest runs the real server in-process (Netty on a free port) against the app's ViewModels.
+    testImplementation(project(":server"))
+    testImplementation(libs.ktor.server.netty)
     testImplementation(libs.robolectric)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)

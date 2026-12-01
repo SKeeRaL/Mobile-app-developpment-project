@@ -3,7 +3,8 @@
 This is the path shown in the demo. Each step says what to do and what you must see. Run it on an emulator (or a phone
 with `adb reverse tcp:8080 tcp:8080`) before every demo; it takes about 6 minutes.
 The same numbers are checked automatically: `docs/test-vectors/vectors.json` (`jeju_deck_example`, `:core` tests), the
-server's Jeju end-to-end test (`server/src/test`, `JejuScenarioTest`-style HTTP test) and the app's ViewModel tests.
+server's `JejuEndToEndTest`, and `app/src/test/.../JejuDemoPathTest.kt`, which runs steps 2–12 through the app's real
+ViewModels and HTTP client against the real server started in-process (everything except the composables).
 
 ## Setup
 - Server: `scripts/demo.sh --reset` (fresh demo data; prints the URLs and the three demo accounts, password `demo-1234`).
@@ -22,7 +23,7 @@ server's Jeju end-to-end test (`server/src/test`, `JejuScenarioTest`-style HTTP 
 | 5 | *Add expense*: `60000`, `Black pork dinner`, *Food*, paid by **Noah**, equal. | ₩20,000 each in the preview; the list shows it with “Paid by Noah”. |
 | 6 | *Add expense*: `120000`, `Hotel, two nights`, *Lodging*, paid by **리쥔이**, equal. | ₩40,000 each; the list has 3 expenses; filter chips All / Food / Transport / Lodging appear and filter the list. |
 | 7 | Open **Balances**. | TOTAL SPENT · KRW **₩210,000**. Erwan (you) **−₩40,000 YOU OWE** (outlined bar to the left), Noah **−₩10,000 OWES**, 리쥔이 **+₩50,000 IS OWED** (solid bar to the right). By category: Lodging 57 %, Food 29 %, Transport 14 %. |
-| 8 | Open **Settle up**. | “**2 payments settle everything**”, “Saves **4** payments versus paying each expense separately.” Transfers: “Erwan pays 리쥔이 **₩40,000**”, “Noah pays 리쥔이 **₩10,000**”, each with *Mark as paid*. (Settling expense by expense would need 6 payments.) |
+| 8 | Open **Settle up**. | “**2 payments settle everything**”, “Saves **4** payments versus paying each expense separately.” Transfers (their order depends on the people's ids, so it can differ between runs): “Erwan pays 리쥔이 **₩40,000**”, “Noah pays 리쥔이 **₩10,000**”, each with *Mark as paid*. (Settling expense by expense would need 6 payments.) |
 | 9 | *Share plan*. | The system share sheet opens with “Jeju weekend: settle-up plan” and one line per transfer. Cancel it. |
 | 10 | *Mark as paid* on “Erwan pays 리쥔이” → confirm *Mark as paid*. Then the same for Noah. | Snackbar “Payment recorded.” each time; the plan shrinks to 1 then to “**All settled.**”; PAYMENTS RECORDED lists both. Balances show everyone SETTLED. Back on Trips the row says SETTLED. |
 | 11 | Currency and split modes: open an expense → *Edit expense* → change currency to **EUR** (amount `24.00`), mode **Percent** with 50 / 25 / 25, save. Open it again. | The form shows the rate row “1 EUR = … KRW · live rate · date” and the converted total; REMAINING reaches 0 %. The detail shows €24.00, the KRW amount, each share with its percent, and “Exchange rate … Live rate, kept with this expense”. Balances and the plan change accordingly. |
