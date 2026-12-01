@@ -8,8 +8,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import com.splittrip.app.R
 import com.splittrip.app.ui.format.MoneyFormat
 import com.splittrip.app.ui.theme.SplitTripTheme
 import com.splittrip.app.ui.theme.TABULAR
@@ -37,6 +42,9 @@ fun MoneyText(
 ) {
     val locale = currentLocale()
     val text = remember(amountMinor, currency, signed, locale) { MoneyFormat.format(amountMinor, currency, signed, locale) }
+    // TalkBack hears words ("minus 40,000 won"), never a symbol it may skip or a U+2212 it may not pronounce.
+    val spoken = spokenMoney(amountMinor, currency, signed)
+    val semantics = modifier.semantics { contentDescription = spoken }
     if (fitWidth) {
         BasicText(
             text = text,
@@ -44,7 +52,7 @@ fun MoneyText(
             maxLines = 1,
             softWrap = false,
             autoSize = TextAutoSize.StepBased(minFontSize = style.fontSize * 0.5f, maxFontSize = style.fontSize),
-            modifier = modifier,
+            modifier = semantics,
         )
         return
     }
@@ -54,8 +62,34 @@ fun MoneyText(
         color = color,
         textAlign = textAlign,
         softWrap = true,
-        modifier = modifier,
+        modifier = semantics,
     )
+}
+
+/**
+ * An amount as words for screen readers: "minus 40,000 won", "12.50 euros", "plus 50,000 won" when [signed]
+ * (en/ko/fr currency names are plural resources; zero never has a sign word, like [MoneyFormat.format]).
+ * [magnitudeOnly] drops the sign word, for sentences whose words already say the direction ("You owe 40,000 won").
+ */
+@Composable
+fun spokenMoney(amountMinor: Long, currency: Currency, signed: Boolean = false, magnitudeOnly: Boolean = false): String {
+    val number = MoneyFormat.spokenNumber(amountMinor, currency, currentLocale())
+    val words = pluralStringResource(currencyName(currency), MoneyFormat.pluralQuantity(amountMinor, currency), number)
+    return when {
+        magnitudeOnly -> words
+        amountMinor < 0 -> stringResource(R.string.money_spoken_minus, words)
+        amountMinor > 0 && signed -> stringResource(R.string.money_spoken_plus, words)
+        else -> words
+    }
+}
+
+private fun currencyName(currency: Currency): Int = when (currency) {
+    Currency.KRW -> R.plurals.currency_krw
+    Currency.JPY -> R.plurals.currency_jpy
+    Currency.USD -> R.plurals.currency_usd
+    Currency.EUR -> R.plurals.currency_eur
+    Currency.GBP -> R.plurals.currency_gbp
+    Currency.CNY -> R.plurals.currency_cny
 }
 
 /** The UI locale, observed so that formatting updates when the user switches language. */

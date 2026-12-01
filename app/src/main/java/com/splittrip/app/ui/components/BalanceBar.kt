@@ -17,7 +17,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import com.splittrip.app.R
-import com.splittrip.app.ui.format.MoneyFormat
 import com.splittrip.app.ui.theme.Size
 import com.splittrip.app.ui.theme.Space
 import com.splittrip.core.Currency
@@ -76,8 +75,7 @@ fun BalanceRow(name: String, netMinor: Long, maxAbsMinor: Long, currency: Curren
             else -> R.string.trip_settled
         },
     )
-    val locale = currentLocale()
-    val amount = MoneyFormat.symbol(currency) + MoneyFormat.number(netMinor, currency, locale)
+    val amount = spokenMoney(netMinor, currency, magnitudeOnly = true)
     val spoken = if (netMinor == 0L) {
         stringResource(R.string.balance_spoken_settled, name, words)
     } else {

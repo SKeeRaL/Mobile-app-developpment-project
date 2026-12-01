@@ -43,6 +43,33 @@ class MoneyFormatTest {
         assertEquals("€1.234,56", MoneyFormat.format(123_456, Currency.EUR, locale = Locale.GERMANY))
         assertEquals("₩40,000", MoneyFormat.format(40_000, Currency.KRW, locale = Locale.KOREA))
     }
+
+    @Test
+    fun `spoken numbers are unsigned and drop a fraction of zeros only`() {
+        assertEquals("40,000", MoneyFormat.spokenNumber(-40_000, Currency.KRW, en))
+        assertEquals("12", MoneyFormat.spokenNumber(1_200, Currency.USD, en))
+        assertEquals("12.50", MoneyFormat.spokenNumber(-1_250, Currency.EUR, en))
+        assertEquals("0.05", MoneyFormat.spokenNumber(5, Currency.GBP, en))
+        assertEquals("92,233,720,368,547,758.08", MoneyFormat.spokenNumber(Long.MIN_VALUE, Currency.EUR, en))
+        assertEquals("1.234,56", MoneyFormat.spokenNumber(123_456, Currency.EUR, Locale.GERMANY))
+    }
+
+    @Test
+    fun `plural quantity keeps the CLDR category of the spoken amount`() {
+        // Whole amounts: the integer itself (en one only for 1; fr one for 0 and 1).
+        assertEquals(1, MoneyFormat.pluralQuantity(1, Currency.KRW))
+        assertEquals(1, MoneyFormat.pluralQuantity(-100, Currency.USD))
+        assertEquals(40_000, MoneyFormat.pluralQuantity(-40_000, Currency.KRW))
+        assertEquals(0, MoneyFormat.pluralQuantity(0, Currency.EUR))
+        // With a fraction: integer part 0 or 1 -> 0 (en other, fr one); larger -> 2 (other everywhere).
+        assertEquals(0, MoneyFormat.pluralQuantity(150, Currency.EUR))
+        assertEquals(0, MoneyFormat.pluralQuantity(-5, Currency.USD))
+        assertEquals(2, MoneyFormat.pluralQuantity(1_250, Currency.EUR))
+        // Too large for an Int: whole millions keep fr "many", the rest is "other".
+        assertEquals(1_000_000, MoneyFormat.pluralQuantity(5_000_000_000_000, Currency.KRW))
+        assertEquals(2, MoneyFormat.pluralQuantity(5_000_000_001, Currency.KRW))
+        assertEquals(2, MoneyFormat.pluralQuantity(Long.MIN_VALUE, Currency.EUR))
+    }
 }
 
 class DateFormatTest {

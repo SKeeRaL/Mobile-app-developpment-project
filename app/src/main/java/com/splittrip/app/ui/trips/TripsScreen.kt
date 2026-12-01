@@ -42,8 +42,8 @@ import com.splittrip.app.ui.components.SkeletonRows
 import com.splittrip.app.ui.components.SplitTripSnackbarHost
 import com.splittrip.app.ui.components.TextAction
 import com.splittrip.app.ui.components.currentLocale
+import com.splittrip.app.ui.components.spokenMoney
 import com.splittrip.app.ui.format.DateFormat
-import com.splittrip.app.ui.format.MoneyFormat
 import com.splittrip.app.ui.theme.Space
 import com.splittrip.app.ui.theme.SplitTripTheme
 import com.splittrip.core.api.TripSummaryDto
@@ -175,14 +175,9 @@ private fun TripNet(trip: TripSummaryDto) {
         trip.myNetMinor < 0 -> stringResource(R.string.trip_you_owe)
         else -> stringResource(R.string.trip_settled)
     }
-    val locale = currentLocale()
-    // The words carry the direction, so the spoken amount is unsigned (MoneyFormat.number drops the sign).
-    val spoken = if (trip.myNetMinor == 0L) {
-        words
-    } else {
-        val amount = MoneyFormat.symbol(trip.baseCurrency) + MoneyFormat.number(trip.myNetMinor, trip.baseCurrency, locale)
-        stringResource(R.string.trip_net_spoken, words, amount)
-    }
+    // The words carry the direction, so the spoken amount is unsigned.
+    val amount = spokenMoney(trip.myNetMinor, trip.baseCurrency, magnitudeOnly = true)
+    val spoken = if (trip.myNetMinor == 0L) words else stringResource(R.string.trip_net_spoken, words, amount)
     val colors = SplitTripTheme.colors
     Column(
         horizontalAlignment = Alignment.End,

@@ -175,18 +175,21 @@ private fun TransferBlock(transfer: TransferDto, data: TripView, enabled: Boolea
         val from = data.nameOf(transfer.fromParticipantId)
         val to = data.nameOf(transfer.toParticipantId)
         val spoken = stringResource(R.string.settle_transfer, from, to)
-        // DESIGN §4: at most 2 lines. Each name is shortened on its own first, so a long payer can't push the payee out.
-        Text(
-            stringResource(R.string.settle_transfer, shortName(from), shortName(to)),
-            style = SplitTripTheme.type.title.copy(lineBreak = LineBreak.Paragraph, hyphens = Hyphens.Auto),
-            color = colors.ink,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.semantics { contentDescription = spoken },
-        )
-        Spacer(Modifier.height(Space.xs))
-        MoneyText(transfer.amountMinor, data.trip.baseCurrency, style = SplitTripTheme.type.money,
-            textAlign = TextAlign.Start, fitWidth = true)
+        // One TalkBack stop for the sentence and its amount ("Alice pays Chloe, 40,000 won"); the button is the next.
+        Column(Modifier.semantics(mergeDescendants = true) {}) {
+            // DESIGN §4: at most 2 lines. Each name is shortened on its own first, so a long payer can't push the payee out.
+            Text(
+                stringResource(R.string.settle_transfer, shortName(from), shortName(to)),
+                style = SplitTripTheme.type.title.copy(lineBreak = LineBreak.Paragraph, hyphens = Hyphens.Auto),
+                color = colors.ink,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.semantics { contentDescription = spoken },
+            )
+            Spacer(Modifier.height(Space.xs))
+            MoneyText(transfer.amountMinor, data.trip.baseCurrency, style = SplitTripTheme.type.money,
+                textAlign = TextAlign.Start, fitWidth = true)
+        }
         TextAction(stringResource(R.string.settle_mark_paid), onMarkPaid, enabled = enabled, alignToGutter = true)
         Spacer(Modifier.height(Space.s))
     }
@@ -204,7 +207,10 @@ private fun PaymentRow(
 ) {
     val colors = SplitTripTheme.colors
     Column(Modifier.fillMaxWidth().padding(horizontal = Space.gutter)) {
-        Row(Modifier.fillMaxWidth().padding(top = Space.m), verticalAlignment = Alignment.Top) {
+        Row(
+            Modifier.fillMaxWidth().padding(top = Space.m).semantics(mergeDescendants = true) {},
+            verticalAlignment = Alignment.Top,
+        ) {
             Column(Modifier.weight(1f)) {
                 Text(title, style = SplitTripTheme.type.title, color = colors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (date != null) Text(date, style = SplitTripTheme.type.body, color = colors.muted)

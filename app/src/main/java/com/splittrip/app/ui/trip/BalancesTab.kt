@@ -28,8 +28,7 @@ import com.splittrip.app.ui.components.EmptyState
 import com.splittrip.app.ui.components.Hairline
 import com.splittrip.app.ui.components.MoneyText
 import com.splittrip.app.ui.components.SectionLabel
-import com.splittrip.app.ui.components.currentLocale
-import com.splittrip.app.ui.format.MoneyFormat
+import com.splittrip.app.ui.components.spokenMoney
 import com.splittrip.app.ui.theme.Space
 import com.splittrip.app.ui.theme.SplitTripTheme
 import com.splittrip.core.Category
@@ -107,7 +106,7 @@ private fun SectionHead(text: String) {
 private fun CategoryRow(total: CategoryTotalDto, percent: Int, maxMinor: Long, base: Currency) {
     val colors = SplitTripTheme.colors
     val name = stringResource(total.category.labelRes())
-    val amount = MoneyFormat.format(total.totalMinor, base, locale = currentLocale())
+    val amount = spokenMoney(total.totalMinor, base)
     val spoken = stringResource(R.string.category_share_spoken, name, amount, percent)
     Column(
         Modifier

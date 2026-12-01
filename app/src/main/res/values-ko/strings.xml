@@ -328,4 +328,25 @@
     <string name="profile_delete_confirm">계정 삭제</string>
     <string name="error_delete_email">이 계정의 이메일 주소가 아니에요.</string>
     <string name="error_password_wrong">비밀번호가 맞지 않아요. 다시 시도해 주세요.</string>
+
+    <string name="money_spoken_minus">마이너스 %1$s</string>
+    <string name="money_spoken_plus">플러스 %1$s</string>
+    <plurals name="currency_krw">
+        <item quantity="other">%1$s원</item>
+    </plurals>
+    <plurals name="currency_jpy">
+        <item quantity="other">%1$s엔</item>
+    </plurals>
+    <plurals name="currency_usd">
+        <item quantity="other">%1$s미국 달러</item>
+    </plurals>
+    <plurals name="currency_eur">
+        <item quantity="other">%1$s유로</item>
+    </plurals>
+    <plurals name="currency_gbp">
+        <item quantity="other">%1$s파운드</item>
+    </plurals>
+    <plurals name="currency_cny">
+        <item quantity="other">%1$s위안</item>
+    </plurals>
 </resources>

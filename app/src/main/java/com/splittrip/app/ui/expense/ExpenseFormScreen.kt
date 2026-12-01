@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
@@ -73,6 +74,7 @@ import com.splittrip.app.ui.components.SkeletonRows
 import com.splittrip.app.ui.components.TextAction
 import com.splittrip.app.ui.components.currentLocale
 import com.splittrip.app.ui.components.isLargeFont
+import com.splittrip.app.ui.components.spokenMoney
 import com.splittrip.app.ui.format.AmountInput
 import com.splittrip.app.ui.format.GroupedAmountTransformation
 import com.splittrip.app.ui.format.MoneyFormat
@@ -209,9 +211,14 @@ private fun ExpenseFormBody(
     var pickingDate by rememberSaveable { mutableStateOf(false) }
     var editingRate by rememberSaveable { mutableStateOf(false) }
     val preview = form.preview(context)
+    // The keyboard's Next goes from text field to text field in reading order (amount → title → split inputs → note);
+    // left to the default search it stops on the currency button and the chips in between whenever buttons are focusable
+    // (keyboard navigation, switch access, the Robolectric test).
+    val fields = rememberFieldChain(if (form.mode == SplitMode.EQUAL) emptyList() else form.shared(context))
 
     Column(Modifier.padding(horizontal = Space.gutter)) {
-        AmountField(form, errors.amount, autoFocusAmount, actions.onAmountChange, onPickCurrency = { pickingCurrency = true })
+        AmountField(form, errors.amount, autoFocusAmount, actions.onAmountChange, onPickCurrency = { pickingCurrency = true },
+            modifier = Modifier.focusProperties { next = fields.title })
 
         Spacer(Modifier.height(Space.xl))
         LabeledTextField(
@@ -220,6 +227,7 @@ private fun ExpenseFormBody(
             label = stringResource(R.string.field_expense_title),
             placeholder = stringResource(R.string.field_expense_title_hint),
             error = errors.title?.let { stringResource(it) },
+            modifier = Modifier.focusRequester(fields.title).focusProperties { next = fields.afterTitle },
         )
 
         Section(stringResource(R.string.field_category))
@@ -260,7 +268,7 @@ private fun ExpenseFormBody(
             label = { stringResource(it.labelRes()) },
         )
         Spacer(Modifier.height(Space.m))
-        SplitRows(context, form, preview, actions.onInputChange)
+        SplitRows(context, form, preview, fields, actions.onInputChange)
         RemainingIndicator(form.remaining(context), form.currency, showError = state.showErrors)
         errors.split?.let { FormErrorText(stringResource(it)) }
 
@@ -274,6 +282,7 @@ private fun ExpenseFormBody(
             error = errors.note?.let { stringResource(it) },
             singleLine = false,
             imeAction = ImeAction.Default,
+            modifier = Modifier.focusRequester(fields.note),
         )
         Spacer(Modifier.height(Space.xl))
     }
@@ -303,6 +312,26 @@ private fun ExpenseFormBody(
     }
 }
 
+/** Focus targets of the form's text fields; [inputs] holds one per split input, in row order. */
+private class FieldChain(val title: FocusRequester, val inputs: List<Pair<String, FocusRequester>>, val note: FocusRequester) {
+    val afterTitle: FocusRequester get() = inputs.firstOrNull()?.second ?: note
+
+    fun input(id: String): FocusRequester? = inputs.firstOrNull { it.first == id }?.second
+
+    fun after(id: String): FocusRequester {
+        val index = inputs.indexOfFirst { it.first == id }
+        return inputs.getOrNull(index + 1)?.second ?: note
+    }
+}
+
+@Composable
+private fun rememberFieldChain(inputIds: List<String>): FieldChain {
+    val title = remember { FocusRequester() }
+    val note = remember { FocusRequester() }
+    val inputs = remember(inputIds) { inputIds.map { it to FocusRequester() } }
+    return remember(inputs) { FieldChain(title, inputs, note) }
+}
+
 @Composable
 private fun Section(title: String, error: Boolean = false) {
     Spacer(Modifier.height(Space.xl))
@@ -318,7 +347,14 @@ internal fun FormErrorText(text: String) {
 
 /** The hero input: `money` style, decimal keypad, a 2dp rule below (error colour when invalid), currency on the right. */
 @Composable
-private fun AmountField(form: ExpenseForm, error: Int?, autoFocus: Boolean, onChange: (String) -> Unit, onPickCurrency: () -> Unit) {
+private fun AmountField(
+    form: ExpenseForm,
+    error: Int?,
+    autoFocus: Boolean,
+    onChange: (String) -> Unit,
+    onPickCurrency: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = SplitTripTheme.colors
     val focus = remember { FocusRequester() }
     if (autoFocus) LaunchedEffect(Unit) { focus.requestFocus() }
@@ -335,7 +371,7 @@ private fun AmountField(form: ExpenseForm, error: Int?, autoFocus: Boolean, onCh
             cursorBrush = SolidColor(colors.ink),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
             visualTransformation = rememberAmountTransformation(),
-            modifier = Modifier
+            modifier = modifier
                 .weight(1f)
                 .focusRequester(focus)
                 .semantics {
@@ -368,7 +404,13 @@ private fun rememberAmountTransformation(): GroupedAmountTransformation {
 
 /** One row per person sharing: name · input (not for EQUAL) · live share in the expense currency. */
 @Composable
-private fun SplitRows(context: ExpenseContext, form: ExpenseForm, preview: Preview?, onInputChange: (String, String) -> Unit) {
+private fun SplitRows(
+    context: ExpenseContext,
+    form: ExpenseForm,
+    preview: Preview?,
+    fields: FieldChain,
+    onInputChange: (String, String) -> Unit,
+) {
     val large = isLargeFont()
     val names = context.trip.participants.associate { it.id to it.name }
     form.shared(context).forEach { id ->
@@ -383,9 +425,14 @@ private fun SplitRows(context: ExpenseContext, form: ExpenseForm, preview: Previ
             }
         }
         val input = @Composable { modifier: Modifier ->
-            if (form.mode != SplitMode.EQUAL) SplitInput(form.mode, name, form.inputText(id), { onInputChange(id, it) }, modifier)
+            val requester = fields.input(id)
+            if (form.mode != SplitMode.EQUAL && requester != null) {
+                val chained = modifier.focusRequester(requester).focusProperties { next = fields.after(id) }
+                SplitInput(form.mode, name, form.inputText(id), { onInputChange(id, it) }, chained)
+            }
         }
-        Column {
+        // Name and live share are one TalkBack stop; the input (focusable on its own) stays a separate stop.
+        Column(Modifier.semantics(mergeDescendants = true) {}) {
             if (large) {
                 Text(name, style = SplitTripTheme.type.bodyStrong, color = SplitTripTheme.colors.ink, modifier = Modifier.padding(top = Space.s))
                 Row(Modifier.fillMaxWidth().heightIn(min = Size.touch), verticalAlignment = Alignment.CenterVertically) {
@@ -470,13 +517,15 @@ private fun RemainingIndicator(remaining: Remaining?, currency: Currency, showEr
         SplitMode.PERCENT -> stringResource(R.string.percent_text, AmountInput.displayBasisPoints(magnitude, locale))
         else -> MoneyFormat.format(magnitude, currency, locale = locale)
     }
+    val spoken = if (remaining.mode == SplitMode.PERCENT) text else spokenMoney(magnitude, currency)
     val color = if (showError && remaining.value != 0L) colors.error else colors.ink
     Row(
         Modifier.fillMaxWidth().padding(top = Space.m).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SectionLabel(stringResource(if (over) R.string.split_over else R.string.split_remaining), color = color, modifier = Modifier.weight(1f))
-        Text(text, style = SplitTripTheme.type.moneyRow.copy(fontFeatureSettings = TABULAR), color = color)
+        Text(text, style = SplitTripTheme.type.moneyRow.copy(fontFeatureSettings = TABULAR), color = color,
+            modifier = Modifier.semantics { contentDescription = spoken })
     }
 }
 

@@ -20,6 +20,8 @@ Course project — Chung-Ang University, *Application Development for Mobile Com
   (the Jeju demo: 2 payments instead of 6). Payments can be marked as paid and the plan updates.
 - English, Korean and French (switchable in the app), light and dark theme (or follow the system), layouts that hold at
   font scale 1.5 and on 320 × 640 dp screens.
+- TalkBack support: amounts are read as words in the app's language ("minus 40,000 won", "moins 40 000 wons"), each row
+  and balance is one spoken sentence, every icon button has a label, and the keyboard's Next walks the expense form in order.
 
 ## Architecture
 

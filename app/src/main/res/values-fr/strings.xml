@@ -337,4 +337,37 @@
     <string name="profile_delete_confirm">Supprimer le compte</string>
     <string name="error_delete_email">Ce n’est pas l’adresse e-mail de ce compte.</string>
     <string name="error_password_wrong">Ce mot de passe est incorrect. Réessayez.</string>
+
+    <string name="money_spoken_minus">moins %1$s</string>
+    <string name="money_spoken_plus">plus %1$s</string>
+    <plurals name="currency_krw">
+        <item quantity="one">%1$s won</item>
+        <item quantity="many">%1$s de wons</item>
+        <item quantity="other">%1$s wons</item>
+    </plurals>
+    <plurals name="currency_jpy">
+        <item quantity="one">%1$s yen</item>
+        <item quantity="many">%1$s de yens</item>
+        <item quantity="other">%1$s yens</item>
+    </plurals>
+    <plurals name="currency_usd">
+        <item quantity="one">%1$s dollar américain</item>
+        <item quantity="many">%1$s de dollars américains</item>
+        <item quantity="other">%1$s dollars américains</item>
+    </plurals>
+    <plurals name="currency_eur">
+        <item quantity="one">%1$s euro</item>
+        <item quantity="many">%1$s d’euros</item>
+        <item quantity="other">%1$s euros</item>
+    </plurals>
+    <plurals name="currency_gbp">
+        <item quantity="one">%1$s livre sterling</item>
+        <item quantity="many">%1$s de livres sterling</item>
+        <item quantity="other">%1$s livres sterling</item>
+    </plurals>
+    <plurals name="currency_cny">
+        <item quantity="one">%1$s yuan</item>
+        <item quantity="many">%1$s de yuans</item>
+        <item quantity="other">%1$s yuans</item>
+    </plurals>
 </resources>

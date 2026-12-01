@@ -346,4 +346,32 @@
     <string name="profile_delete_confirm">Delete account</string>
     <string name="error_delete_email">This is not the email address of this account.</string>
     <string name="error_password_wrong">This password is not right. Try again.</string>
+
+    <!-- Money read aloud by TalkBack (MoneyText, spokenMoney): "minus 40,000 won". %1$s is the number. -->
+    <string name="money_spoken_minus">minus %1$s</string>
+    <string name="money_spoken_plus">plus %1$s</string>
+    <plurals name="currency_krw">
+        <item quantity="one">%1$s won</item>
+        <item quantity="other">%1$s won</item>
+    </plurals>
+    <plurals name="currency_jpy">
+        <item quantity="one">%1$s yen</item>
+        <item quantity="other">%1$s yen</item>
+    </plurals>
+    <plurals name="currency_usd">
+        <item quantity="one">%1$s US dollar</item>
+        <item quantity="other">%1$s US dollars</item>
+    </plurals>
+    <plurals name="currency_eur">
+        <item quantity="one">%1$s euro</item>
+        <item quantity="other">%1$s euros</item>
+    </plurals>
+    <plurals name="currency_gbp">
+        <item quantity="one">%1$s pound</item>
+        <item quantity="other">%1$s pounds</item>
+    </plurals>
+    <plurals name="currency_cny">
+        <item quantity="one">%1$s yuan</item>
+        <item quantity="other">%1$s yuan</item>
+    </plurals>
 </resources>

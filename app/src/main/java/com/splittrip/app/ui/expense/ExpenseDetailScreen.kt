@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -46,6 +47,7 @@ import com.splittrip.app.ui.components.SkeletonRows
 import com.splittrip.app.ui.components.SplitTripSnackbarHost
 import com.splittrip.app.ui.components.TextAction
 import com.splittrip.app.ui.components.currentLocale
+import com.splittrip.app.ui.components.spokenMoney
 import com.splittrip.app.ui.format.AmountInput
 import com.splittrip.app.ui.format.DateFormat
 import com.splittrip.app.ui.format.MoneyFormat
@@ -173,10 +175,12 @@ private fun DetailBody(trip: TripDetailDto, expense: ExpenseDto) {
     Column(Modifier.padding(horizontal = Space.gutter)) {
         MoneyText(expense.amountMinor, expense.currency, style = SplitTripTheme.type.money, textAlign = TextAlign.Start, fitWidth = true)
         if (converted) {
+            val spoken = stringResource(R.string.detail_base_amount, spokenMoney(expense.baseAmountMinor, base), base.name)
             Text(
                 stringResource(R.string.detail_base_amount, MoneyFormat.format(expense.baseAmountMinor, base, locale = locale), base.name),
                 style = SplitTripTheme.type.body.copy(fontFeatureSettings = TABULAR),
                 color = colors.muted,
+                modifier = Modifier.semantics { contentDescription = spoken },
             )
         }
         Spacer(Modifier.height(Space.xl))
