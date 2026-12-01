@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
@@ -107,8 +108,9 @@ fun RadioMark(selected: Boolean, modifier: Modifier = Modifier) {
 }
 
 /**
- * DESIGN §2 segmented control (split modes): equal cells, 1dp border, selected cell ink fill. With a large font scale
- * the cells form a 2-column grid so that no label is truncated.
+ * DESIGN §2 segmented control (split modes): equal cells, 1dp border, selected cell ink fill. When the widest label does
+ * not fit an equal cell (measured: large font, small screen, long translation), the cells form a 2-column grid so that
+ * no label is truncated.
  */
 @Composable
 fun <T> SegmentedControl(
@@ -119,8 +121,24 @@ fun <T> SegmentedControl(
     modifier: Modifier = Modifier,
 ) {
     val colors = SplitTripTheme.colors
-    val rows = if (isLargeFont()) options.chunked(2) else listOf(options)
-    Column(modifier.fillMaxWidth().border(Size.hairline, colors.ink, Shapes.control).selectableGroup()) {
+    val texts = options.map { label(it) }
+    val measurer = rememberTextMeasurer()
+    val style = SplitTripTheme.type.bodyStrong
+    val density = LocalDensity.current
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val widest = remember(texts, style, density) {
+            texts.maxOfOrNull { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width } ?: 0
+        }
+        val cell = with(density) { (maxWidth - Size.hairline * (options.size + 1)) / options.size.coerceAtLeast(1) - Space.xs * 2 }
+        val oneRow = with(density) { widest <= cell.roundToPx() }
+        SegmentedRows(if (oneRow) listOf(options) else options.chunked(2), selected, onSelect, label)
+    }
+}
+
+@Composable
+private fun <T> SegmentedRows(rows: List<List<T>>, selected: T, onSelect: (T) -> Unit, label: @Composable (T) -> String) {
+    val colors = SplitTripTheme.colors
+    Column(Modifier.fillMaxWidth().border(Size.hairline, colors.ink, Shapes.control).selectableGroup()) {
         rows.forEachIndexed { rowIndex, row ->
             if (rowIndex > 0) Box(Modifier.fillMaxWidth().height(Size.hairline).background(colors.ink))
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
@@ -177,15 +195,16 @@ fun TextTabs(titles: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, 
             val target = starts.getOrNull(selectedIndex)
             // Keyed on the measured position too: before the first layout there is nothing to scroll to.
             LaunchedEffect(selectedIndex, target, scroll.maxValue) {
-                if (target != null) scroll.animateScrollTo((target - with(density) { Space.gutter.roundToPx() }).coerceAtLeast(0))
+                if (target != null) scroll.animateScrollTo(target)
             }
         }
         Column(Modifier.fillMaxWidth()) {
+            // The gutters are outside the scrolling viewport, so scrolled labels stop at the gutter like the rule below.
             Row(
                 Modifier
-                    .fillMaxWidth()
-                    .then(if (scrolls) Modifier.horizontalScroll(scroll) else Modifier)
                     .padding(horizontal = Space.gutter)
+                    .fillMaxWidth()
+                    .then(if (scrolls) Modifier.clipToBounds().horizontalScroll(scroll) else Modifier)
                     .selectableGroup(),
                 horizontalArrangement = if (!scrolls && !equalCells) Arrangement.SpaceBetween else Arrangement.Start,
             ) {
