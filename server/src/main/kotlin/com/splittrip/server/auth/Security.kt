@@ -93,4 +93,10 @@ class RateLimiter(
         times.addLast(now)
         return true
     }
+
+    /** Forgets the attempts of [key] (a successful login: only failed guesses count towards the limit). */
+    @Synchronized
+    fun reset(key: String) {
+        attempts.remove(key)
+    }
 }

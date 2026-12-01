@@ -163,6 +163,21 @@ class AuthRoutesTest {
     }
 
     @Test
+    fun `successful logins do not use up the login limit`() = withServer(dir) { _, client ->
+        client.register("erin@example.com", password = "erin-password")
+        repeat(15) {
+            assertEquals(HttpStatusCode.OK, client.postJson("/api/v1/auth/login", LoginRequest("erin@example.com", "erin-password")).status)
+        }
+        // A success forgets earlier failures too; ten new failures in a row are still refused after that.
+        repeat(10) {
+            client.postJson("/api/v1/auth/login", LoginRequest("erin@example.com", "wrong-password"))
+                .assertError(HttpStatusCode.Unauthorized, "UNAUTHORIZED")
+        }
+        client.postJson("/api/v1/auth/login", LoginRequest("erin@example.com", "erin-password"))
+            .assertError(HttpStatusCode.TooManyRequests, "RATE_LIMITED")
+    }
+
+    @Test
     fun `protected routes reject missing, forged, expired and garbage tokens`() = withServer(dir) { _, client ->
         val auth = client.register("eve@example.com")
         client.get("/api/v1/me").assertError(HttpStatusCode.Unauthorized, "UNAUTHORIZED")

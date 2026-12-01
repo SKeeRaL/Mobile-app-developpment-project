@@ -78,13 +78,16 @@ class UserService(
             hasher.verifyAgainstDummy()
             throw wrongCredentials()
         }
-        if (!limiters.login.tryAcquire("$clientAddress|$email")) throw ApiException.rateLimited()
+        val limiterKey = "$clientAddress|$email"
+        if (!limiters.login.tryAcquire(limiterKey)) throw ApiException.rateLimited()
         val user = db.tx { UserRepository.findByEmail(email) }
         if (user == null) {
             hasher.verifyAgainstDummy()
             throw wrongCredentials()
         }
         if (!hasher.verify(request.password, user.passwordHash)) throw wrongCredentials()
+        // Logging in and out repeatedly (a demo rehearsal from one emulator) must not lock the account out.
+        limiters.login.reset(limiterKey)
         return AuthResponse(jwt.issue(user.id, user.tokenVersion), user.toDto())
     }
 

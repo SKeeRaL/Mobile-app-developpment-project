@@ -139,10 +139,6 @@ class TripService(
     }
 
     /**
-     * Joins a trip by invite code, either as a new participant (named after the account) or by claiming an existing,
-     * unlinked participant (`claimParticipantId`). Joining a trip one is already a member of returns it unchanged.
-     */
-    /**
      * What an invite code leads to, without joining (DECISIONS D-041). Shares the join limiter, so a preview cannot be used
      * to guess codes faster than joining.
      */
@@ -165,6 +161,10 @@ class TripService(
         }
     }
 
+    /**
+     * Joins a trip by invite code, either as a new participant (named after the account) or by claiming an existing,
+     * unlinked participant (`claimParticipantId`). Joining a trip one is already a member of returns it unchanged.
+     */
     suspend fun join(userId: String, request: JoinTripRequest): TripDetailDto {
         val code = request.code.trim().uppercase()
         val claimId = request.claimParticipantId
