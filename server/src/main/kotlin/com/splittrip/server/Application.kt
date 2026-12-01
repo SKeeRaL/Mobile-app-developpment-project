@@ -8,6 +8,9 @@ import com.splittrip.server.config.ServerConfig
 import com.splittrip.server.db.Timestamps
 import com.splittrip.server.http.Limits
 import com.splittrip.server.http.installErrorHandling
+import com.splittrip.server.expenses.expenseRoutes
+import com.splittrip.server.ledger.ledgerRoutes
+import com.splittrip.server.payments.paymentRoutes
 import com.splittrip.server.rates.rateRoutes
 import com.splittrip.server.trips.tripRoutes
 import com.splittrip.server.users.authRoutes
@@ -63,6 +66,9 @@ fun Application.splitTripModule(context: ServerContext) {
             authenticate(AUTH_JWT) {
                 meRoutes(context.users)
                 tripRoutes(context.trips)
+                expenseRoutes(context.expenses)
+                paymentRoutes(context.payments)
+                ledgerRoutes(context.ledger)
                 rateRoutes(context.rates)
             }
         }

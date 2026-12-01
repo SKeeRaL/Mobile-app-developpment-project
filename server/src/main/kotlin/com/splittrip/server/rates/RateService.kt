@@ -22,6 +22,12 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 
+/** The canonical form of a rate: no trailing zeros, never a negative scale (`1500.00` → `1500`, `0.50` → `0.5`). */
+fun BigDecimal.normalizedRate(): BigDecimal {
+    val stripped = stripTrailingZeros()
+    return stripped.setScale(maxOf(0, stripped.scale()))
+}
+
 /** A rate ready to snapshot on an expense: units of the base currency per 1 unit of the expense currency (SPEC 4.4). */
 data class Quote(val rate: BigDecimal, val source: RateSource)
 
@@ -127,10 +133,9 @@ class RateService(
          */
         fun crossRate(table: RateTable, currency: Currency, base: Currency): BigDecimal {
             if (currency == base) return BigDecimal.ONE
-            val stripped = table.perUsd.getValue(base)
+            val rate = table.perUsd.getValue(base)
                 .divide(table.perUsd.getValue(currency), RateConverter.MAX_RATE_SCALE, RoundingMode.HALF_UP)
-                .stripTrailingZeros()
-            val rate = stripped.setScale(maxOf(0, stripped.scale()))
+                .normalizedRate()
             check(RateConverter.isValidRate(rate, currency, base)) { "rate $currency→$base out of range: $rate" }
             return rate
         }
