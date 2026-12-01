@@ -13,7 +13,7 @@ STATUS: IN_PROGRESS
 | M3 Server domain | done | 2026-12-02; 65 server tests, `scripts/smoke.sh` green (in `check.sh --full`); code-reviewer: no HIGH, all MEDIUM + most LOW fixed (D-032) |
 | M4 Android foundation + design system | done | 2026-12-02; `check.sh --full` green; code-reviewer HIGH/MEDIUM fixed, two ui-reviewer passes, no S1/S2 left (D-042) |
 | M5 Android core flows | done | 2026-12-02; `check.sh --full` green; `JejuDemoPathTest` (QA.md 2–12 against the real server); ui-reviewer ×2 no S1/S2 left (D-047), code-reviewer no HIGH/MEDIUM (D-045, D-048); tag `demo-ready` |
-| M6 Polish | in progress | 2026-12-02: ko/fr translations (D-050, ui-review fixes D-051), launcher icon + splash done; 6 tasks left |
+| M6 Polish | in progress | 2026-12-02: ko/fr (D-050/051), icon + splash, accessibility (D-052), motion + reduced motion (D-053), states (D-054/055), performance + demo build type (D-056), code-review fixes (D-057); left: final full-matrix ui-review (dark/1.5/320×640 box ticks with it) |
 | M7 Demo hardening and delivery | in progress | 2026-12-02: minimal M7 done — seed verified, `scripts/build-apk.sh` → `dist/SplitTrip-v1.apk`, README (D-049); docs + `v1.0` left |
 
 ## Environment facts (filled by M0)
@@ -33,6 +33,10 @@ STATUS: IN_PROGRESS
   screenshot makes every capture wait for its idle timeout (~2.5 min each): never put `LoadingLine`/spinners in screenshot states.
 - `sed` is denied in this runner: use Edit (with `replace_all`) for renames.
 - Compose lint rules are errors: read locale with `currentLocale()` (`LocalLocale`), strings in effects via `LocalResources.current`.
+- SDK tools (`aapt2` …) cannot be run in this runner: read merged manifests under `app/build/intermediates/` instead.
+- A reviewer subagent running Gradle at the same time as you makes `:app:testDebugUnitTest` fail with `EOFException` /
+  `NoSuchFileException …in-progress-results-generic.bin`: not a test failure, re-run once the other build is done.
+- French digit grouping is U+202F (narrow no-break space) in both the JVM and Android: write it as ` ` in test strings.
 
 ## Code map (server)
 - `server/.../Application.kt` (`splitTripModule`, seeds when `SEED=true`), `ServerContext.kt` (manual wiring; takes an
@@ -81,19 +85,28 @@ STATUS: IN_PROGRESS
   Brand: `res/mipmap-anydpi/ic_launcher.xml` (+ `drawable/ic_launcher_foreground|monochrome`), `Theme.SplitTrip.Splash`
   (`values/themes.xml`, `drawable/splash_icon`), `installSplashScreen()` in `MainActivity` held while the session loads;
   `BrandScreenshotTest` renders `launcher_icon_light_1.0` and `splash_{light,dark}_1.0`.
-- Delivery: `scripts/build-apk.sh [base-url]` (URL must end with `/`) → `dist/SplitTrip-v1.apk` (git-ignored, 21 MB).
+- Delivery: `scripts/build-apk.sh [base-url]` (URL must end with `/`) → `dist/SplitTrip-v1.apk` (git-ignored, 13 MB), built
+  from the `demo` build type (release code, not debuggable, debug-signed, cleartext allowed via the debug source set's
+  manifest/network config; D-056). `./gradlew :app:installDemo`.
+- M6 a11y/motion (D-052, D-053, D-057): `spokenMoney()` in `ui/components/MoneyText.kt` (every `MoneyText` has it as content
+  description; `magnitudeOnly` when words say the direction), `R.plurals.currency_*` + `money_spoken_minus/plus` in en/ko/fr,
+  `MoneyFormat.spokenNumber/pluralQuantity`; `ConfirmDialog(spokenMessage)`. Expense form focus: `FieldChain`
+  (`focusProperties { next/previous }`). `ui/theme/Motion.kt` (durations, `EaseOut`, `SplitTripTheme.reducedMotion` from
+  `ANIMATOR_DURATION_SCALE` observed live); nav fade+slide, trip tab `Crossfade` (outgoing tab inert), settle-up
+  `rememberStaggeredReveal`. Error states: `ApiError.canRetry()` → *Go back* instead of *Try again* after 404/403 (D-055).
+  Tests: `SpokenMoneyTest`, `ExpenseFormAccessibilityTest`, `MotionTest`.
 
 ## Next actions
 Order per the PLAN time-pressure rule (deadline 2026-12-07 18:00): minimal M7 is done → finish M6, then the rest of M7.
-1. M6 — accessibility pass (PLAN task): money read by TalkBack as words ("minus 40,000 won" — `MoneyText` has no
-   `contentDescription` yet; build it from `MoneyFormat` + a plurals/string per currency name, in en/ko/fr), content
-   descriptions on icon buttons, focus order on the expense form; then add the TalkBack line back to the README features.
-2. M6 — motion per DESIGN §1 + reduced motion (`Settings.Global.ANIMATOR_DURATION_SCALE == 0` → no fades/slides),
-   including the staggered transfer fade-in from the D-047 backlog; then loading/empty/error states reviewed one by one.
-3. M6 — remaining D-047 S3: payment-row baseline, settled mark above "All settled.", "₩… in KRW" wording, currency
-   prefix in the amount field, error-state title, Join radio in accent. Then the performance pass (keys on lazy lists,
-   expense form recompositions) and a final full-matrix `ui-reviewer` pass (dark + 1.5 + 320×640 + ko/fr), zero S1/S2.
-4. M7 — `docs/ARCHITECTURE.md`, `docs/DEMO_SCRIPT.md`, `docs/TEAM_BRIEFING.md`, `docs/SELF_EVALUATION.md` (PLAN M7 text).
+1. M6 — final `ui-reviewer` pass over the full matrix (dark, 1.5, 320×640, ko/fr; Trips/Expenses at 320×640 were added
+   for it). It was launched at the end of s6; if its fixes are not in git (no D-058 in DECISIONS), run it again: fix every
+   S1/S2, re-record (`./gradlew :app:recordRoborazziDebug`), re-verify, then tick the two last M6 boxes ("Dark mode
+   verified…" and "Final ui-reviewer pass") and mark M6 done with `check.sh --full` green.
+2. M7 — `docs/ARCHITECTURE.md` (modules, data flow, integer money, rate snapshot, optimal settle-up), then
+   `docs/DEMO_SCRIPT.md`, `docs/TEAM_BRIEFING.md`, `docs/SELF_EVALUATION.md` (exact PLAN M7 text).
+3. M7 — on an emulator if one can be started: install `dist/SplitTrip-v1.apk` (demo build type, never run on a device
+   yet), check login persistence (`KeystoreSessionCipher`), Hangul rendering, TalkBack on Balances; then `prompts/final-review.md`,
+   tag `v1.0`, `STATUS: DONE`.
 - Deferred S2 (D-051): Hangul next to Archivo looks heavier in Robolectric renders; check on an emulator in M7 before
   deciding whether to bundle a Hangul family.
 - Known S3 left from the translation review: the stacked trip subtitle has a slightly larger gap between its two lines
@@ -115,3 +128,4 @@ Order per the PLAN time-pressure rule (deadline 2026-12-07 18:00): minimal M7 is
 - 2026-12-02 — s3: M4 built (theme + Archivo, DESIGN §2 components, Ktor client + encrypted session, nav, Welcome/Login/Register/Trips/New trip/Profile, 45+ app tests, Roborazzi matrix); join-preview server route (D-041); review fixes incl. the `.gitignore` that hid `app/.../data` (D-042); two ui-reviewer passes, M4 done with `check.sh --full` green — next: M5 trip screen (see Next actions).
 - 2026-12-02 05:00 — s4: recovered an interrupted session (M5 screens committed, QA.md untracked); committed QA.md; added `JejuDemoPathTest` (D-046); ui-reviewer pass + verification (S1 tabs, S2s fixed, D-047), code-reviewer (no HIGH/MEDIUM, LOWs D-048); M5 done, tag `demo-ready` — next: minimal M7 (APK script, README), then M6.
 - 2026-12-02 04:40 — s5: minimal M7 (build-apk.sh, README with screenshots/Mermaid/credits, seed verified; D-049); M6 ko/fr translations (D-050) + ui-review fixes (edge-to-edge tabs, Korean word breaks/tracking, measured subtitles, locale decimal mark, one date format; D-051), chips wrap and share one height, launcher icon + monochrome + splash; `check.sh --full` green — next: M6 accessibility (spoken money), motion/reduced motion, remaining S3.
+- 2026-12-02 06:30 — s6: M6 accessibility (spoken money en/ko/fr, merged rows, expense-form focus chain; D-052), motion + live reduced motion (D-053), D-047 S3 backlog closed (D-054), error states with *Go back* after 404/403 (D-055), performance pass + `demo` build type for the APK (D-056), code-reviewer fixes (D-057); `check.sh --full` green — next: final full-matrix ui-review (launched), then M7 docs.
