@@ -116,6 +116,9 @@ private fun chipLineHeight(style: TextStyle): Dp {
     }
 }
 
+/** Side of [RadioMark]. */
+val RADIO_SIZE = 20.dp
+
 /**
  * The mark of a radio row: a 20dp hairline square (square like the chips, no circle), with an accent square inside when
  * selected (DESIGN §1: accent is the colour of a checked control). The ink border keeps it visible on both themes.
@@ -123,7 +126,7 @@ private fun chipLineHeight(style: TextStyle): Dp {
 @Composable
 fun RadioMark(selected: Boolean, modifier: Modifier = Modifier) {
     val colors = SplitTripTheme.colors
-    Box(modifier.size(20.dp).border(Size.hairline, colors.ink).padding(4.dp).background(if (selected) colors.accent else colors.paper))
+    Box(modifier.size(RADIO_SIZE).border(Size.hairline, colors.ink).padding(4.dp).background(if (selected) colors.accent else colors.paper))
 }
 
 /**
@@ -211,11 +214,11 @@ fun TextTabs(titles: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, 
         val scroll = rememberScrollState()
         val starts = remember(titles.size) { mutableStateListOf(*Array<Int?>(titles.size) { null }) }
         if (scrolls) {
-            val gutter = with(density) { Space.gutter.roundToPx() }
             val target = starts.getOrNull(selectedIndex)
-            // Keyed on the measured position too: before the first layout there is nothing to scroll to.
+            // Keyed on the measured position too: before the first layout there is nothing to scroll to. `target` is
+            // measured inside the row's gutter padding, so scrolling by exactly `target` puts the tab on the gutter.
             LaunchedEffect(selectedIndex, target, scroll.maxValue) {
-                if (target != null) scroll.animateScrollTo((target - gutter).coerceAtLeast(0))
+                if (target != null) scroll.animateScrollTo(target)
             }
         }
         Column(Modifier.fillMaxWidth()) {
@@ -255,7 +258,9 @@ private fun Tab(title: String, selected: Boolean, onClick: () -> Unit, modifier:
         modifier
             .heightIn(min = Size.touch)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
-            .padding(end = if (padded) Space.l else 0.dp),
+            // Scrolling tabs are a gutter apart: with the selected one on the gutter, the previous label ends exactly at
+            // the screen edge instead of leaving a sliver of it in the margin.
+            .padding(end = if (padded) Space.gutter else 0.dp),
     ) {
         // The underline is as wide as the label, not the whole cell.
         Column(Modifier.width(IntrinsicSize.Max)) {

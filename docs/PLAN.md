@@ -73,14 +73,14 @@ If `.claude/state/deadline` exists and is less than 36 h away and M5 is not fini
 **Accept**: the Jeju scenario can be created and settled through the UI path described in QA.md. Tag `demo-ready`.
 
 ## M6 — Polish
-- [ ] Dark mode verified on every screen; font scale 1.5 and 320×640 verified on key screens.
+- [x] Dark mode verified on every screen; font scale 1.5 and 320×640 verified on key screens.
 - [x] Korean and French translations (`values-ko`, `values-fr`), natural wording; in-app language switch works (per-app locale API).
 - [x] Loading / empty / error states reviewed one by one; skeletons; retry actions.
 - [x] Motion per DESIGN §1; reduced-motion respected.
 - [x] Adaptive launcher icon + monochrome layer; splash.
 - [x] Accessibility pass: content descriptions, focus order, TalkBack labels on money ("minus 40,000 won").
 - [x] Performance pass: lists keyed, no recomposition storms on the expense form, release-mode sanity.
-- [ ] Final `ui-reviewer` pass: zero S1, zero S2.
+- [x] Final `ui-reviewer` pass: zero S1, zero S2.
 **Accept**: DESIGN §6 matrix fully generated and reviewed.
 
 ## M7 — Demo hardening and delivery

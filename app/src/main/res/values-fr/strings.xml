@@ -49,7 +49,7 @@
     <string name="error_password_short">Utilisez au moins 8 caractères.</string>
     <string name="error_password_long">Ce mot de passe est trop long. Choisissez-en un plus court.</string>
     <string name="error_required">Ce champ est obligatoire.</string>
-    <string name="error_name_invalid">Utilisez 1 à 80 caractères, sans caractères de contrôle.</string>
+    <string name="error_name_invalid">Saisissez un nom de 1 à 80 caractères.</string>
     <string name="error_login_failed">E-mail ou mot de passe incorrect. Vérifiez les deux et réessayez.</string>
     <string name="error_email_taken">Un compte utilise déjà cet e-mail. Connectez-vous plutôt.</string>
 
@@ -159,6 +159,8 @@
     <string name="settle_nothing_title">Rien à rembourser pour l’instant.</string>
     <string name="settle_nothing_body">Dès que des dépenses sont ajoutées, vous verrez ici le minimum de remboursements pour équilibrer les comptes.</string>
     <string name="settle_transfer">%1$s rembourse %2$s</string>
+    <string name="settle_transfer_you_pay">Vous remboursez %1$s</string>
+    <string name="settle_transfer_pays_you">%1$s vous rembourse</string>
     <string name="name_shortened">%1$s…</string>
     <string name="settle_mark_paid">Marquer comme remboursé</string>
     <string name="settle_confirm_title">Enregistrer ce remboursement ?</string>

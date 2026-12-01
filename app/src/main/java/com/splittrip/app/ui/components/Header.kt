@@ -74,7 +74,8 @@ fun ScreenHeader(
         Column(Modifier.padding(horizontal = Space.gutter)) {
             if (label != null) {
                 SectionLabel(label)
-                Spacer(Modifier.height(if (title != null) Space.s else Space.l))
+                // Without a title the state below (skeleton, error headline) brings its own top space.
+                if (title != null) Spacer(Modifier.height(Space.s))
             }
             if (title != null) {
                 Text(

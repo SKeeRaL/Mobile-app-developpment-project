@@ -13,7 +13,7 @@ STATUS: IN_PROGRESS
 | M3 Server domain | done | 2026-12-02; 65 server tests, `scripts/smoke.sh` green (in `check.sh --full`); code-reviewer: no HIGH, all MEDIUM + most LOW fixed (D-032) |
 | M4 Android foundation + design system | done | 2026-12-02; `check.sh --full` green; code-reviewer HIGH/MEDIUM fixed, two ui-reviewer passes, no S1/S2 left (D-042) |
 | M5 Android core flows | done | 2026-12-02; `check.sh --full` green; `JejuDemoPathTest` (QA.md 2–12 against the real server); ui-reviewer ×2 no S1/S2 left (D-047), code-reviewer no HIGH/MEDIUM (D-045, D-048); tag `demo-ready` |
-| M6 Polish | in progress | 2026-12-02: ko/fr (D-050/051), icon + splash, accessibility (D-052), motion + reduced motion (D-053), states (D-054/055), performance + demo build type (D-056), code-review fixes (D-057); left: final full-matrix ui-review (dark/1.5/320×640 box ticks with it) |
+| M6 Polish | done | 2026-12-02: ko/fr (D-050/051), icon + splash, accessibility (D-052), motion + reduced motion (D-053), states (D-054/055), performance + demo build type (D-056), code-review fixes (D-057), final full-matrix ui-review S1 0 / S2 fixed (D-058); `check.sh --full` green |
 | M7 Demo hardening and delivery | in progress | 2026-12-02: minimal M7 done — seed verified, `scripts/build-apk.sh` → `dist/SplitTrip-v1.apk`, README (D-049); docs + `v1.0` left |
 
 ## Environment facts (filled by M0)
@@ -98,10 +98,7 @@ STATUS: IN_PROGRESS
 
 ## Next actions
 Order per the PLAN time-pressure rule (deadline 2026-12-07 18:00): minimal M7 is done → finish M6, then the rest of M7.
-1. M6 — final `ui-reviewer` pass over the full matrix (dark, 1.5, 320×640, ko/fr; Trips/Expenses at 320×640 were added
-   for it). It was launched at the end of s6; if its fixes are not in git (no D-058 in DECISIONS), run it again: fix every
-   S1/S2, re-record (`./gradlew :app:recordRoborazziDebug`), re-verify, then tick the two last M6 boxes ("Dark mode
-   verified…" and "Final ui-reviewer pass") and mark M6 done with `check.sh --full` green.
+1. M6 is done. Optional S3 left (D-058, accepted): TextAction gutter offset, Korean same-month date ranges, splash frame.
 2. M7 — `docs/ARCHITECTURE.md` (modules, data flow, integer money, rate snapshot, optimal settle-up), then
    `docs/DEMO_SCRIPT.md`, `docs/TEAM_BRIEFING.md`, `docs/SELF_EVALUATION.md` (exact PLAN M7 text).
 3. M7 — on an emulator if one can be started: install `dist/SplitTrip-v1.apk` (demo build type, never run on a device
@@ -128,4 +125,4 @@ Order per the PLAN time-pressure rule (deadline 2026-12-07 18:00): minimal M7 is
 - 2026-12-02 — s3: M4 built (theme + Archivo, DESIGN §2 components, Ktor client + encrypted session, nav, Welcome/Login/Register/Trips/New trip/Profile, 45+ app tests, Roborazzi matrix); join-preview server route (D-041); review fixes incl. the `.gitignore` that hid `app/.../data` (D-042); two ui-reviewer passes, M4 done with `check.sh --full` green — next: M5 trip screen (see Next actions).
 - 2026-12-02 05:00 — s4: recovered an interrupted session (M5 screens committed, QA.md untracked); committed QA.md; added `JejuDemoPathTest` (D-046); ui-reviewer pass + verification (S1 tabs, S2s fixed, D-047), code-reviewer (no HIGH/MEDIUM, LOWs D-048); M5 done, tag `demo-ready` — next: minimal M7 (APK script, README), then M6.
 - 2026-12-02 04:40 — s5: minimal M7 (build-apk.sh, README with screenshots/Mermaid/credits, seed verified; D-049); M6 ko/fr translations (D-050) + ui-review fixes (edge-to-edge tabs, Korean word breaks/tracking, measured subtitles, locale decimal mark, one date format; D-051), chips wrap and share one height, launcher icon + monochrome + splash; `check.sh --full` green — next: M6 accessibility (spoken money), motion/reduced motion, remaining S3.
-- 2026-12-02 06:30 — s6: M6 accessibility (spoken money en/ko/fr, merged rows, expense-form focus chain; D-052), motion + live reduced motion (D-053), D-047 S3 backlog closed (D-054), error states with *Go back* after 404/403 (D-055), performance pass + `demo` build type for the APK (D-056), code-reviewer fixes (D-057); `check.sh --full` green — next: final full-matrix ui-review (launched), then M7 docs.
+- 2026-12-02 06:30 — s6: M6 accessibility (spoken money en/ko/fr, merged rows, expense-form focus chain; D-052), motion + live reduced motion (D-053), D-047 S3 backlog closed (D-054), error states with *Go back* after 404/403 (D-055), performance pass + `demo` build type for the APK (D-056), code-reviewer fixes (D-057); final full-matrix ui-review: S1 0, S2 (tab scroll offset) fixed + 6 S3 (D-058); **M6 done**, `check.sh --full` green — next: M7 docs (ARCHITECTURE, DEMO_SCRIPT, TEAM_BRIEFING, SELF_EVALUATION).

@@ -86,19 +86,22 @@ class ScreensScreenshotTest {
     @Test
     fun tripsLoading() = Screenshots.matrix("trips_loading") { Trips(TripsUiState()) }
 
+    private val newTripState = NewTripUiState(
+        name = "Jeju weekend",
+        startDate = LocalDate.of(2026, 3, 12),
+        endDate = LocalDate.of(2026, 3, 15),
+        people = listOf("Noah", "리쥔이"),
+    )
+    private val newTripActions = NewTripActions(noop, {}, {}, {}, {}, noop, {}, noop, {}, noop)
+
     @Test
     fun newTrip() = Screenshots.matrix("new_trip") {
-        NewTripScreen(
-            NewTripUiState(
-                name = "",
-                nameError = R.string.error_trip_name,
-                startDate = LocalDate.of(2026, 3, 12),
-                endDate = LocalDate.of(2026, 3, 15),
-                people = listOf("Noah", "리쥔이"),
-            ),
-            ownName = ERWAN.displayName,
-            actions = NewTripActions(noop, {}, {}, {}, {}, noop, {}, noop, {}, noop),
-        )
+        NewTripScreen(newTripState, ownName = ERWAN.displayName, actions = newTripActions)
+    }
+
+    @Test
+    fun newTripErrors() = Screenshots.capture("new_trip_errors", dark = false, fontScale = 1.0f) {
+        NewTripScreen(newTripState.copy(name = "", nameError = R.string.error_trip_name), ownName = ERWAN.displayName, actions = newTripActions)
     }
 
     private val profileActions = ProfileActions(noop, {}, noop, {}, {}, {}, noop, {}, {}, {}, noop, noop, noop)

@@ -49,7 +49,7 @@
     <string name="error_password_short">8자 이상 입력해 주세요.</string>
     <string name="error_password_long">비밀번호가 너무 길어요. 더 짧게 입력해 주세요.</string>
     <string name="error_required">필수 항목이에요.</string>
-    <string name="error_name_invalid">특수 제어 문자 없이 1~80자로 입력해 주세요.</string>
+    <string name="error_name_invalid">이름을 1~80자로 입력해 주세요.</string>
     <string name="error_login_failed">이메일 또는 비밀번호가 틀렸어요. 둘 다 확인하고 다시 시도해 주세요.</string>
     <string name="error_email_taken">이미 사용 중인 이메일이에요. 로그인해 주세요.</string>
 
@@ -152,6 +152,8 @@
     <string name="settle_nothing_title">아직 정산할 게 없어요.</string>
     <string name="settle_nothing_body">지출을 추가하면 모두의 잔액을 맞추는 가장 적은 송금 방법을 여기에 보여 드려요.</string>
     <string name="settle_transfer">%1$s → %2$s</string>
+    <string name="settle_transfer_you_pay">나 → %1$s</string>
+    <string name="settle_transfer_pays_you">%1$s → 나</string>
     <string name="name_shortened">%1$s…</string>
     <string name="settle_mark_paid">송금 완료로 표시</string>
     <string name="settle_confirm_title">이 송금을 기록할까요?</string>

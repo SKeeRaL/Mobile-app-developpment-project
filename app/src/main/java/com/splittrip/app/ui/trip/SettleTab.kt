@@ -205,12 +205,20 @@ private fun TransferBlock(transfer: TransferDto, data: TripView, enabled: Boolea
         Spacer(Modifier.height(Space.l))
         val from = data.nameOf(transfer.fromParticipantId)
         val to = data.nameOf(transfer.toParticipantId)
-        val spoken = stringResource(R.string.settle_transfer, from, to)
+        // The payment that concerns you says so ("You pay Chloe", "Noah pays you"): it is the one you act on.
+        val sentence = @Composable { fromName: String, toName: String ->
+            when (data.myParticipantId) {
+                transfer.fromParticipantId -> stringResource(R.string.settle_transfer_you_pay, toName)
+                transfer.toParticipantId -> stringResource(R.string.settle_transfer_pays_you, fromName)
+                else -> stringResource(R.string.settle_transfer, fromName, toName)
+            }
+        }
+        val spoken = sentence(from, to)
         // One TalkBack stop for the sentence and its amount ("Alice pays Chloe, 40,000 won"); the button is the next.
         Column(Modifier.semantics(mergeDescendants = true) {}) {
             // DESIGN §4: at most 2 lines. Each name is shortened on its own first, so a long payer can't push the payee out.
             Text(
-                stringResource(R.string.settle_transfer, shortName(from), shortName(to)),
+                sentence(shortName(from), shortName(to)),
                 style = SplitTripTheme.type.title.copy(lineBreak = LineBreak.Paragraph, hyphens = Hyphens.Auto),
                 color = colors.ink,
                 maxLines = 2,

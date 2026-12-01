@@ -48,7 +48,7 @@
     <string name="error_password_short">Use at least 8 characters.</string>
     <string name="error_password_long">This password is too long. Use a shorter one.</string>
     <string name="error_required">This field is required.</string>
-    <string name="error_name_invalid">Use 1 to 80 characters, without special control characters.</string>
+    <string name="error_name_invalid">Enter a name of 1 to 80 characters.</string>
     <string name="error_login_failed">Wrong email or password. Check both and try again.</string>
     <string name="error_email_taken">An account already uses this email. Log in instead.</string>
 
@@ -161,6 +161,8 @@
     <string name="settle_nothing_title">Nothing to settle yet.</string>
     <string name="settle_nothing_body">Once expenses are added, this shows the fewest payments that even everyone out.</string>
     <string name="settle_transfer">%1$s pays %2$s</string>
+    <string name="settle_transfer_you_pay">You pay %1$s</string>
+    <string name="settle_transfer_pays_you">%1$s pays you</string>
     <!-- A long name cut short in a sentence; %1$s = its beginning. -->
     <string name="name_shortened">%1$s…</string>
     <string name="settle_mark_paid">Mark as paid</string>

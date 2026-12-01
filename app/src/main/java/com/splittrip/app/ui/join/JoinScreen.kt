@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -37,6 +38,7 @@ import com.splittrip.app.ui.components.EmphasisRule
 import com.splittrip.app.ui.components.Hairline
 import com.splittrip.app.ui.components.LabeledTextField
 import com.splittrip.app.ui.components.PrimaryButton
+import com.splittrip.app.ui.components.RADIO_SIZE
 import com.splittrip.app.ui.components.RadioMark
 import com.splittrip.app.ui.components.ScreenHeader
 import com.splittrip.app.ui.components.SectionLabel
@@ -168,9 +170,11 @@ private fun ChoiceRow(title: String, subtitle: String?, selected: Boolean, onCli
                 .heightIn(min = Size.rowMin)
                 .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
                 .padding(vertical = Space.m),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = if (subtitle == null) Alignment.CenterVertically else Alignment.Top,
         ) {
-            RadioMark(selected)
+            // With a description under the title, the mark stays beside the title's first line, not the block's middle.
+            val titleLine = with(LocalDensity.current) { SplitTripTheme.type.title.lineHeight.toDp() }
+            RadioMark(selected, if (subtitle == null) Modifier else Modifier.padding(top = (titleLine - RADIO_SIZE) / 2))
             Spacer(Modifier.width(Space.l))
             Column {
                 Text(title, style = SplitTripTheme.type.title, color = colors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)

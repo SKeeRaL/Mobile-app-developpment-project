@@ -39,22 +39,25 @@ fun BalanceBar(netMinor: Long, maxAbsMinor: Long, modifier: Modifier = Modifier)
     val colors = SplitTripTheme.colors
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val fraction = barFraction(netMinor, maxAbsMinor)
-    Canvas(modifier.fillMaxWidth().height(16.dp)) {
+    // The axis runs 4dp above and below the 16dp bar, so it stays visible as the zero line next to a short bar.
+    Canvas(modifier.fillMaxWidth().height(BAR_HEIGHT + AXIS_OVERHANG * 2)) {
         val mid = size.width / 2f
         val axis = 1.dp.toPx()
         val stroke = 1.5.dp.toPx()
+        val top = AXIS_OVERHANG.toPx()
+        val barHeight = BAR_HEIGHT.toPx()
         val length = (mid - axis) * fraction
         val towardsRight = (netMinor > 0) != rtl
         drawRect(colors.ink, topLeft = Offset(mid - axis / 2f, 0f), size = GeoSize(axis, size.height))
         if (length <= 0f) return@Canvas
         val left = if (towardsRight) mid + axis / 2f else mid - axis / 2f - length
         if (netMinor > 0) {
-            drawRect(colors.ink, topLeft = Offset(left, 0f), size = GeoSize(length, size.height))
+            drawRect(colors.ink, topLeft = Offset(left, top), size = GeoSize(length, barHeight))
         } else {
             drawRect(
                 colors.ink,
-                topLeft = Offset(left + stroke / 2f, stroke / 2f),
-                size = GeoSize((length - stroke).coerceAtLeast(0f), size.height - stroke),
+                topLeft = Offset(left + stroke / 2f, top + stroke / 2f),
+                size = GeoSize((length - stroke).coerceAtLeast(0f), barHeight - stroke),
                 style = Stroke(width = stroke),
             )
         }
@@ -114,6 +117,9 @@ fun BalanceRow(name: String, netMinor: Long, maxAbsMinor: Long, currency: Curren
         }
     }
 }
+
+private val BAR_HEIGHT = 16.dp
+private val AXIS_OVERHANG = 4.dp
 
 /** 0..1, with a visible minimum (4 %) for any non-zero amount so that a small debt is never drawn as nothing. */
 fun barFraction(netMinor: Long, maxAbsMinor: Long): Float {
