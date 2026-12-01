@@ -11,11 +11,11 @@ If `.claude/state/deadline` exists and is less than 36 h away and M5 is not fini
 ---
 
 ## M0 — Bootstrap
-- [ ] Create/switch to branch `claude/v1`. Confirm `scripts/doctor.sh` passes; record environment facts (JDK, SDK path, OS, claude version) in PROGRESS.
-- [ ] Look up latest stable versions (Gradle, AGP, Kotlin, KSP if needed, Compose BOM, Ktor, Exposed, sqlite-jdbc, kotlinx.serialization/coroutines/datetime, BCrypt lib, JUnit 5, Roborazzi or Paparazzi, Robolectric, Coil not needed). Verify compatibility; write the set in `docs/DECISIONS.md` and `gradle/libs.versions.toml`.
-- [ ] `scripts/bootstrap-gradle.sh <version>`; multi-module build `:core`, `:server`, `:app` with convention-free simple Kotlin DSL; JDK 17 toolchain; `./gradlew projects` works.
-- [ ] `:core` and `:server` compile with one trivial test each; `:app` assembles an empty Compose activity; `scripts/check.sh --full` green.
-- [ ] README skeleton (English): what it is, modules, how to run; license note for fonts later.
+- [x] Create/switch to branch `claude/v1`. Confirm `scripts/doctor.sh` passes; record environment facts (JDK, SDK path, OS, claude version) in PROGRESS.
+- [x] Look up latest stable versions (Gradle, AGP, Kotlin, KSP if needed, Compose BOM, Ktor, Exposed, sqlite-jdbc, kotlinx.serialization/coroutines/datetime, BCrypt lib, JUnit 5, Roborazzi or Paparazzi, Robolectric, Coil not needed). Verify compatibility; write the set in `docs/DECISIONS.md` and `gradle/libs.versions.toml`.
+- [x] `scripts/bootstrap-gradle.sh <version>`; multi-module build `:core`, `:server`, `:app` with convention-free simple Kotlin DSL; JDK 17 toolchain; `./gradlew projects` works.
+- [x] `:core` and `:server` compile with one trivial test each; `:app` assembles an empty Compose activity; `scripts/check.sh --full` green.
+- [x] README skeleton (English): what it is, modules, how to run; license note for fonts later.
 **Accept**: clean clone → `./gradlew :core:test :server:test :app:assembleDebug` succeeds.
 
 ## M1 — Core logic (`:core`)
