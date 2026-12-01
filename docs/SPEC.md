@@ -215,7 +215,7 @@ Write `docs/API.md` (generated from the real routes, with example requests/respo
 - Internal rate convention is the one of 4.4: **units of base per 1 unit of the expense currency**. The `/rates` endpoint
   returns, for `base`, the value of 1 unit of each other currency expressed in `base`.
 - The expense form pre-fills the rate, shows its source and date, and lets the user override it manually
-  (`rate_source = MANUAL`).
+  (`rate_source = MANUAL`). An expense in the base currency stores rate `1` with `rate_source = NONE` (DECISIONS D-028).
 
 ## 9. Android app — functional spec
 

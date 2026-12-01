@@ -15,7 +15,9 @@ import com.splittrip.server.rates.rateRoutes
 import com.splittrip.server.trips.tripRoutes
 import com.splittrip.server.users.authRoutes
 import com.splittrip.server.users.meRoutes
+import com.splittrip.server.seed.DemoSeed
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.runBlocking
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
 import io.ktor.server.auth.authenticate
@@ -40,6 +42,7 @@ const val SERVER_VERSION = "1.0.0"
 fun main() {
     val config = ServerConfig.fromEnv()
     val context = ServerContext.create(config)
+    if (config.seed) runBlocking { DemoSeed.seedIfEmpty(context) }
     LoggerFactory.getLogger("com.splittrip.server").info("starting {} on port {}", config, config.port)
     embeddedServer(Netty, port = config.port) { splitTripModule(context) }.start(wait = true)
 }
