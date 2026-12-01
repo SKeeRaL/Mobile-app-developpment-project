@@ -104,7 +104,7 @@ fun SkeletonBlock(height: Dp, modifier: Modifier = Modifier) {
 
 /** Skeleton for a list of rows while the first load is running. */
 @Composable
-fun SkeletonRows(count: Int = 4, modifier: Modifier = Modifier) {
+fun SkeletonRows(modifier: Modifier = Modifier, count: Int = 4) {
     Column(modifier.fillMaxWidth().padding(horizontal = Space.gutter)) {
         repeat(count) {
             Spacer(Modifier.height(Space.l))

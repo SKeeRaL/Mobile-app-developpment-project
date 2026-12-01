@@ -5,10 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.core.os.ConfigurationCompat
 import com.splittrip.app.ui.format.MoneyFormat
 import com.splittrip.app.ui.theme.SplitTripTheme
 import com.splittrip.app.ui.theme.TABULAR
@@ -41,5 +40,6 @@ fun MoneyText(
     )
 }
 
+/** The UI locale, observed so that formatting updates when the user switches language. */
 @Composable
-fun currentLocale(): Locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
+fun currentLocale(): Locale = LocalLocale.current.platformLocale

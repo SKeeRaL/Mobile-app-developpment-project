@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<network-security-config>
-    <base-config cleartextTrafficPermitted="true" />
+<!-- Debug builds only (SPEC 3): the demo server runs over plain HTTP on the emulator host, localhost (adb reverse)
+     or a LAN address that is not known in advance, so cleartext cannot be limited to a fixed domain list. -->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config cleartextTrafficPermitted="true" tools:ignore="InsecureBaseConfiguration" />
 </network-security-config>

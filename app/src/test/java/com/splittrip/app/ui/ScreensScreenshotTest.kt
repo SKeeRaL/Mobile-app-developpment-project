@@ -42,7 +42,7 @@ class ScreensScreenshotTest {
     private val noop = {}
 
     @Composable
-    private fun trips(state: TripsUiState) = TripsScreen(
+    private fun Trips(state: TripsUiState) = TripsScreen(
         state = state, userName = ERWAN.displayName, today = today, onRefresh = noop, onNewTrip = noop,
         onJoin = noop, onOpenTrip = {}, onProfile = noop,
     )
@@ -67,16 +67,16 @@ class ScreensScreenshotTest {
     }
 
     @Test
-    fun tripsList() = Screenshots.matrix("trips") { trips(TripsUiState(TripsContent.Loaded(trips))) }
+    fun tripsList() = Screenshots.matrix("trips") { Trips(TripsUiState(TripsContent.Loaded(trips))) }
 
     @Test
-    fun tripsEmpty() = Screenshots.matrix("trips_empty") { trips(TripsUiState(TripsContent.Empty)) }
+    fun tripsEmpty() = Screenshots.matrix("trips_empty") { Trips(TripsUiState(TripsContent.Empty)) }
 
     @Test
-    fun tripsError() = Screenshots.matrix("trips_error") { trips(TripsUiState(TripsContent.Error(R.string.error_network))) }
+    fun tripsError() = Screenshots.matrix("trips_error") { Trips(TripsUiState(TripsContent.Error(R.string.error_network))) }
 
     @Test
-    fun tripsLoading() = Screenshots.capture("trips_loading", dark = false, fontScale = 1.0f) { trips(TripsUiState()) }
+    fun tripsLoading() = Screenshots.capture("trips_loading", dark = false, fontScale = 1.0f) { Trips(TripsUiState()) }
 
     @Test
     fun newTrip() = Screenshots.matrix("new_trip") {

@@ -8,7 +8,6 @@
     <string name="action_hide_password">Hide password</string>
     <string name="action_retry">Try again</string>
     <string name="action_cancel">Cancel</string>
-    <string name="action_remove">Remove</string>
 
     <!-- Errors (DESIGN §4: what happened, what to do) -->
     <string name="error_network">Can\'t reach the server. Check your connection and try again.</string>
