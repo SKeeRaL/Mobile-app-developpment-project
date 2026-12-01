@@ -38,14 +38,14 @@ If `.claude/state/deadline` exists and is less than 36 h away and M5 is not fini
 **Accept**: `./gradlew :server:test` green; `./gradlew :server:run` serves `/health`.
 
 ## M3 — Server domain
-- [ ] Trips CRUD + participants + invite code + join/claim (SPEC 5/6 rules incl. 409s).
-- [ ] Expenses CRUD using `:core` for shares/conversion/rounding; rate snapshot; validation (participants belong to trip, mode inputs).
-- [ ] Balances, settlement plan, payments CRUD, category summary, trips list with `myNetMinor`.
-- [ ] `RateService` (live source + cache + fallback table + manual override), fake source in tests; `GET /rates`.
-- [ ] Authorization matrix tests: user A cannot read/change anything of trip B (every route); owner-only routes; creator-or-owner edit rules.
-- [ ] End-to-end test reproducing the Jeju scenario through HTTP: nets −40,000 / −10,000 / +50,000, plan of 2 payments, `naiveCount` 6.
-- [ ] Demo seed (SPEC 10) behind `SEED=true`; `scripts/demo.sh` (starts server with seed, prints credentials and URL); `scripts/smoke.sh` (starts server, hits main routes, stops it).
-- [ ] `docs/API.md` written from the real routes with examples.
+- [x] Trips CRUD + participants + invite code + join/claim (SPEC 5/6 rules incl. 409s).
+- [x] Expenses CRUD using `:core` for shares/conversion/rounding; rate snapshot; validation (participants belong to trip, mode inputs).
+- [x] Balances, settlement plan, payments CRUD, category summary, trips list with `myNetMinor`.
+- [x] `RateService` (live source + cache + fallback table + manual override), fake source in tests; `GET /rates`.
+- [x] Authorization matrix tests: user A cannot read/change anything of trip B (every route); owner-only routes; creator-or-owner edit rules.
+- [x] End-to-end test reproducing the Jeju scenario through HTTP: nets −40,000 / −10,000 / +50,000, plan of 2 payments, `naiveCount` 6.
+- [x] Demo seed (SPEC 10) behind `SEED=true`; `scripts/demo.sh` (starts server with seed, prints credentials and URL); `scripts/smoke.sh` (starts server, hits main routes, stops it).
+- [x] `docs/API.md` written from the real routes with examples.
 **Accept**: `scripts/smoke.sh` passes; all server tests green; `code-reviewer` has no HIGH.
 
 ## M4 — Android foundation and design system

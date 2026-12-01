@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Project quality gate.
 #   scripts/check.sh            quick: kit sanity + tests of the modules that exist
-#   scripts/check.sh --full     adds lint, assembleDebug and screenshot verification
+#   scripts/check.sh --full     adds lint, assembleDebug, screenshot verification and the server HTTP smoke test
 # Exit code 0 only if everything that applies passes. Output is kept short; full logs go to logs/check/.
 set -u -o pipefail
 cd "$(dirname "$0")/.." || exit 1
@@ -66,6 +66,7 @@ if [ -x ./gradlew ]; then
     done
     if [ -n "$verify" ]; then run screenshots ./gradlew --console=plain ":app:$verify"; else section "screenshots"; echo "no screenshot verify task configured yet"; fi
   fi
+  if [ "$MODE" = full ] && [ -x scripts/smoke.sh ]; then run smoke scripts/smoke.sh; fi
 else
   section "gradle"; echo "no Gradle wrapper yet (bootstrap phase)"
 fi
