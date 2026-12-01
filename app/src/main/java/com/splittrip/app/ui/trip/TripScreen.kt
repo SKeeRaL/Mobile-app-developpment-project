@@ -6,6 +6,7 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,7 +22,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -125,6 +129,13 @@ class TripActions(
     val onClearPersonError: () -> Unit,
 )
 
+/** Content on its way out of a cross-fade: hidden from accessibility, and every pointer event is eaten before it. */
+private fun Modifier.outgoing(): Modifier = clearAndSetSemantics { }.pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+    }
+}
+
 /**
  * SPEC 9 item 5: the trip with its four tabs. Each tab is a list under the same header; Expenses pins the accent
  * *Add expense* at the bottom, Settle up pins *Share plan* (DESIGN §3).
@@ -182,11 +193,14 @@ fun TripScreen(
                     animationSpec = if (SplitTripTheme.reducedMotion) snap() else tween(Motion.SHORT_MS, easing = Motion.EaseOut),
                     label = "trip-tab",
                 ) { tab ->
-                    when (tab) {
-                        TripTab.EXPENSES -> ExpensesTab(content.data, state.categoryFilter, today, actions)
-                        TripTab.BALANCES -> BalancesTab(content.data)
-                        TripTab.SETTLE -> SettleTab(content.data, state.locked, today, zone, actions)
-                        TripTab.PEOPLE -> PeopleTab(content.data, state, actions)
+                    // The tab being left is only a picture while it fades: no taps, nothing for TalkBack to focus.
+                    Box(if (tab == state.tab) Modifier else Modifier.outgoing()) {
+                        when (tab) {
+                            TripTab.EXPENSES -> ExpensesTab(content.data, state.categoryFilter, today, actions)
+                            TripTab.BALANCES -> BalancesTab(content.data)
+                            TripTab.SETTLE -> SettleTab(content.data, state.locked, today, zone, actions)
+                            TripTab.PEOPLE -> PeopleTab(content.data, state, actions)
+                        }
                     }
                 }
             }

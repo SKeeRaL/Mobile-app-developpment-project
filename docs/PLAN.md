@@ -79,7 +79,7 @@ If `.claude/state/deadline` exists and is less than 36 h away and M5 is not fini
 - [x] Motion per DESIGN §1; reduced-motion respected.
 - [x] Adaptive launcher icon + monochrome layer; splash.
 - [x] Accessibility pass: content descriptions, focus order, TalkBack labels on money ("minus 40,000 won").
-- [ ] Performance pass: lists keyed, no recomposition storms on the expense form, release-mode sanity.
+- [x] Performance pass: lists keyed, no recomposition storms on the expense form, release-mode sanity.
 - [ ] Final `ui-reviewer` pass: zero S1, zero S2.
 **Accept**: DESIGN §6 matrix fully generated and reviewed.
 

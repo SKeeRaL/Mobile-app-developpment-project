@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -210,15 +211,19 @@ private fun ExpenseFormBody(
     var pickingCurrency by rememberSaveable { mutableStateOf(false) }
     var pickingDate by rememberSaveable { mutableStateOf(false) }
     var editingRate by rememberSaveable { mutableStateOf(false) }
-    val preview = form.preview(context)
+    // Recomputed only when the form or its context changes (ExpenseForm is an immutable data class), not on every
+    // recomposition caused by focus, dialogs or scrolling.
+    val preview = remember(form, context) { form.preview(context) }
+    val remaining = remember(form, context) { form.remaining(context) }
+    val shared = remember(form, context) { form.shared(context) }
     // The keyboard's Next goes from text field to text field in reading order (amount → title → split inputs → note);
     // left to the default search it stops on the currency button and the chips in between whenever buttons are focusable
     // (keyboard navigation, switch access, the Robolectric test).
-    val fields = rememberFieldChain(if (form.mode == SplitMode.EQUAL) emptyList() else form.shared(context))
+    val fields = rememberFieldChain(if (form.mode == SplitMode.EQUAL) emptyList() else shared)
 
     Column(Modifier.padding(horizontal = Space.gutter)) {
         AmountField(form, errors.amount, autoFocusAmount, actions.onAmountChange, onPickCurrency = { pickingCurrency = true },
-            modifier = Modifier.focusProperties { next = fields.title })
+            focus = fields.amount, modifier = Modifier.focusProperties { next = fields.title })
 
         Spacer(Modifier.height(Space.xl))
         LabeledTextField(
@@ -227,7 +232,10 @@ private fun ExpenseFormBody(
             label = stringResource(R.string.field_expense_title),
             placeholder = stringResource(R.string.field_expense_title_hint),
             error = errors.title?.let { stringResource(it) },
-            modifier = Modifier.focusRequester(fields.title).focusProperties { next = fields.afterTitle },
+            modifier = Modifier.focusRequester(fields.title).focusProperties {
+                previous = fields.amount
+                next = fields.afterTitle
+            },
         )
 
         Section(stringResource(R.string.field_category))
@@ -268,8 +276,8 @@ private fun ExpenseFormBody(
             label = { stringResource(it.labelRes()) },
         )
         Spacer(Modifier.height(Space.m))
-        SplitRows(context, form, preview, fields, actions.onInputChange)
-        RemainingIndicator(form.remaining(context), form.currency, showError = state.showErrors)
+        SplitRows(context, form, shared, preview, fields, actions.onInputChange)
+        RemainingIndicator(remaining, form.currency, showError = state.showErrors)
         errors.split?.let { FormErrorText(stringResource(it)) }
 
         RateRow(context, form, errors.rate, zone, onChange = { editingRate = true })
@@ -282,7 +290,7 @@ private fun ExpenseFormBody(
             error = errors.note?.let { stringResource(it) },
             singleLine = false,
             imeAction = ImeAction.Default,
-            modifier = Modifier.focusRequester(fields.note),
+            modifier = Modifier.focusRequester(fields.note).focusProperties { previous = fields.beforeNote },
         )
         Spacer(Modifier.height(Space.xl))
     }
@@ -312,24 +320,33 @@ private fun ExpenseFormBody(
     }
 }
 
-/** Focus targets of the form's text fields; [inputs] holds one per split input, in row order. */
-private class FieldChain(val title: FocusRequester, val inputs: List<Pair<String, FocusRequester>>, val note: FocusRequester) {
+/**
+ * Focus targets of the form's text fields in reading order: amount, title, one per split input ([inputs], row order),
+ * note. Next and Previous (Tab / Shift+Tab) both walk this chain.
+ */
+private class FieldChain(
+    val amount: FocusRequester,
+    val title: FocusRequester,
+    val inputs: List<Pair<String, FocusRequester>>,
+    val note: FocusRequester,
+) {
     val afterTitle: FocusRequester get() = inputs.firstOrNull()?.second ?: note
+    val beforeNote: FocusRequester get() = inputs.lastOrNull()?.second ?: title
 
     fun input(id: String): FocusRequester? = inputs.firstOrNull { it.first == id }?.second
 
-    fun after(id: String): FocusRequester {
-        val index = inputs.indexOfFirst { it.first == id }
-        return inputs.getOrNull(index + 1)?.second ?: note
-    }
+    fun after(id: String): FocusRequester = inputs.getOrNull(inputs.indexOfFirst { it.first == id } + 1)?.second ?: note
+
+    fun before(id: String): FocusRequester = inputs.getOrNull(inputs.indexOfFirst { it.first == id } - 1)?.second ?: title
 }
 
 @Composable
 private fun rememberFieldChain(inputIds: List<String>): FieldChain {
+    val amount = remember { FocusRequester() }
     val title = remember { FocusRequester() }
     val note = remember { FocusRequester() }
     val inputs = remember(inputIds) { inputIds.map { it to FocusRequester() } }
-    return remember(inputs) { FieldChain(title, inputs, note) }
+    return remember(inputs) { FieldChain(amount, title, inputs, note) }
 }
 
 @Composable
@@ -353,10 +370,10 @@ private fun AmountField(
     autoFocus: Boolean,
     onChange: (String) -> Unit,
     onPickCurrency: () -> Unit,
+    focus: FocusRequester,
     modifier: Modifier = Modifier,
 ) {
     val colors = SplitTripTheme.colors
-    val focus = remember { FocusRequester() }
     if (autoFocus) LaunchedEffect(Unit) { focus.requestFocus() }
     val label = stringResource(R.string.field_amount)
     val errorText = error?.let { stringResource(it) }
@@ -407,13 +424,15 @@ private fun rememberAmountTransformation(): GroupedAmountTransformation {
 private fun SplitRows(
     context: ExpenseContext,
     form: ExpenseForm,
+    shared: List<String>,
     preview: Preview?,
     fields: FieldChain,
     onInputChange: (String, String) -> Unit,
 ) {
     val large = isLargeFont()
-    val names = context.trip.participants.associate { it.id to it.name }
-    form.shared(context).forEach { id ->
+    val names = remember(context) { context.trip.participants.associate { it.id to it.name } }
+    // Keyed by person: ticking someone in or out never moves one row's field state or focus to its neighbour.
+    shared.forEach { id -> key(id) {
         val name = names[id].orEmpty()
         val share = @Composable {
             val value = preview?.sharesMinor?.get(id)
@@ -427,7 +446,10 @@ private fun SplitRows(
         val input = @Composable { modifier: Modifier ->
             val requester = fields.input(id)
             if (form.mode != SplitMode.EQUAL && requester != null) {
-                val chained = modifier.focusRequester(requester).focusProperties { next = fields.after(id) }
+                val chained = modifier.focusRequester(requester).focusProperties {
+                    previous = fields.before(id)
+                    next = fields.after(id)
+                }
                 SplitInput(form.mode, name, form.inputText(id), { onInputChange(id, it) }, chained)
             }
         }
@@ -450,8 +472,8 @@ private fun SplitRows(
             }
             Hairline()
         }
-    }
-    if (form.shared(context).isNotEmpty() && preview == null) {
+    } }
+    if (shared.isNotEmpty() && preview == null) {
         Spacer(Modifier.height(Space.s))
         Text(stringResource(R.string.split_preview_none), style = SplitTripTheme.type.body, color = SplitTripTheme.colors.muted)
     }

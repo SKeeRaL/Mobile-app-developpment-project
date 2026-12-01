@@ -16,7 +16,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -62,9 +65,15 @@ fun PrimaryButton(
         elevation = null,
     ) {
         if (loading && SplitTripTheme.reducedMotion) {
-            // A still three-quarter ring: the same "working" shape without the spin (system animations removed).
-            CircularProgressIndicator(progress = { STILL_PROGRESS }, Modifier.size(20.dp), color = content, strokeWidth = 2.dp,
-                trackColor = Color.Transparent)
+            // A still three-quarter ring: the same "working" shape without the spin (system animations removed). Its
+            // semantics stay "in progress", never the 75 % the drawing uses.
+            CircularProgressIndicator(
+                progress = { STILL_PROGRESS },
+                modifier = Modifier.size(20.dp).clearAndSetSemantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
+                color = content,
+                strokeWidth = 2.dp,
+                trackColor = Color.Transparent,
+            )
         } else if (loading) {
             CircularProgressIndicator(Modifier.size(20.dp), color = content, strokeWidth = 2.dp)
         } else {

@@ -21,6 +21,8 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +46,7 @@ import com.splittrip.app.ui.components.MoneyText
 import com.splittrip.app.ui.components.SectionLabel
 import com.splittrip.app.ui.components.TextAction
 import com.splittrip.app.ui.components.currentLocale
+import com.splittrip.app.ui.components.spokenMoney
 import com.splittrip.app.ui.format.MoneyFormat
 import com.splittrip.app.ui.theme.Motion
 import com.splittrip.app.ui.theme.Space
@@ -151,6 +154,12 @@ fun SettleTab(data: TripView, locked: Boolean, today: LocalDate, zone: ZoneId, a
                 data.nameOf(transfer.toParticipantId),
                 MoneyFormat.format(transfer.amountMinor, base, locale = locale),
             ),
+            spokenMessage = stringResource(
+                R.string.settle_confirm_body,
+                data.nameOf(transfer.fromParticipantId),
+                data.nameOf(transfer.toParticipantId),
+                spokenMoney(transfer.amountMinor, base),
+            ),
             confirmLabel = stringResource(R.string.settle_mark_paid),
             dismissLabel = stringResource(R.string.action_cancel),
             onConfirm = {
@@ -168,6 +177,12 @@ fun SettleTab(data: TripView, locked: Boolean, today: LocalDate, zone: ZoneId, a
                 data.nameOf(payment.fromParticipantId),
                 data.nameOf(payment.toParticipantId),
                 MoneyFormat.format(payment.amountMinor, base, locale = locale),
+            ),
+            spokenMessage = stringResource(
+                R.string.settle_delete_body,
+                data.nameOf(payment.fromParticipantId),
+                data.nameOf(payment.toParticipantId),
+                spokenMoney(payment.amountMinor, base),
             ),
             confirmLabel = stringResource(R.string.action_delete),
             dismissLabel = stringResource(R.string.action_cancel),
@@ -229,16 +244,22 @@ private class StaggeredReveal(private val elapsedMs: () -> Float, private val do
 private fun rememberStaggeredReveal(count: Int): StaggeredReveal {
     val reduced = SplitTripTheme.reducedMotion
     val clock = remember { Animatable(0f) }
-    var done by remember { mutableStateOf(reduced) }
+    // Saved: rotating, switching language or coming back from an expense does not replay it; opening the tab does.
+    var done by rememberSaveable { mutableStateOf(reduced) }
+    val latestCount by rememberUpdatedState(count)
     LaunchedEffect(Unit) {
-        if (!done) {
-            val total = (Motion.MEDIUM_MS + Motion.STAGGER_MS * (count - 1).coerceAtLeast(0)).toFloat()
-            clock.animateTo(total, tween(total.toInt(), easing = LinearEasing))
-            done = true
+        // The plan may grow while revealing (a refresh lands): keep going until the last row has had its fade.
+        var end = revealEnd(latestCount)
+        while (!done && clock.value < end) {
+            clock.animateTo(end, tween((end - clock.value).toInt(), easing = LinearEasing))
+            end = revealEnd(latestCount)
         }
+        done = true
     }
     return remember(clock) { StaggeredReveal({ clock.value }, { done }) }
 }
+
+private fun revealEnd(count: Int): Float = (Motion.MEDIUM_MS + Motion.STAGGER_MS * (count - 1).coerceAtLeast(0)).toFloat()
 
 /** A recorded payment: sentence and date, the amount, then *Delete payment* for its creator or the trip owner. */
 @Composable

@@ -8,7 +8,7 @@ ViewModels and HTTP client against the real server started in-process (everythin
 
 ## Setup
 - Server: `scripts/demo.sh --reset` (fresh demo data; prints the URLs and the three demo accounts, password `demo-1234`).
-- App: install the debug APK (`./gradlew :app:installDebug`, or `dist/SplitTrip-v1.apk` from M7). The emulator reaches the
+- App: install the demo APK (`./gradlew :app:installDemo`, or `dist/SplitTrip-v1.apk` from `scripts/build-apk.sh`). The emulator reaches the
   server at `http://10.0.2.2:8080/` (default `API_BASE_URL`).
 - Phone in English, light theme, font size default. Clear the app's data if it was used before.
 

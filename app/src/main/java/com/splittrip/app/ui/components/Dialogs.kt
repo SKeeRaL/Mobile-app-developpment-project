@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.window.Dialog
 import com.splittrip.app.ui.theme.Shapes
@@ -25,7 +26,8 @@ import com.splittrip.app.ui.theme.SplitTripTheme
 
 /**
  * DESIGN §2 dialog: paper background, square corners, 2dp ink rule on top, plain text buttons.
- * [destructive] shows the confirm action in `error` (delete, remove).
+ * [destructive] shows the confirm action in `error` (delete, remove). [spokenMessage] is what TalkBack reads instead of
+ * [message] when they differ (amounts as words, see `spokenMoney`).
  */
 @Composable
 fun ConfirmDialog(
@@ -36,9 +38,10 @@ fun ConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     destructive: Boolean = false,
+    spokenMessage: String? = null,
 ) {
     Dialog(onDismissRequest = onDismiss) {
-        DialogPanel(title, message) {
+        DialogPanel(title, message, spokenMessage = spokenMessage) {
             TextAction(dismissLabel, onDismiss)
             TextAction(confirmLabel, onConfirm, destructive = destructive)
         }
@@ -54,6 +57,7 @@ fun DialogPanel(
     title: String,
     message: String?,
     modifier: Modifier = Modifier,
+    spokenMessage: String? = null,
     content: @Composable ColumnScope.() -> Unit = {},
     buttons: @Composable () -> Unit,
 ) {
@@ -64,7 +68,12 @@ fun DialogPanel(
             Text(title, style = SplitTripTheme.type.title, color = colors.ink)
             if (message != null) {
                 Spacer(Modifier.height(Space.m))
-                Text(message, style = SplitTripTheme.type.body, color = colors.ink)
+                Text(
+                    message,
+                    style = SplitTripTheme.type.body,
+                    color = colors.ink,
+                    modifier = if (spokenMessage != null) Modifier.semantics { contentDescription = spokenMessage } else Modifier,
+                )
             }
             content()
         }

@@ -27,6 +27,21 @@ android {
         release {
             isMinifyEnabled = false
         }
+        // The APK handed in and used in the demo (D-056): release code (not debuggable, so Compose runs at full speed),
+        // signed with the SDK debug key, and allowed to talk plain HTTP to the demo server on the laptop/LAN, like debug.
+        create("demo") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
+    }
+
+    sourceSets {
+        // Same network security config as debug (cleartext to the demo server); release stays HTTPS-only.
+        getByName("demo") {
+            manifest.srcFile("src/debug/AndroidManifest.xml")
+            res.directories.add("src/debug/res")
+        }
     }
 
     compileOptions {

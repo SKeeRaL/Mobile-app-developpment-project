@@ -83,12 +83,14 @@ More: `docs/SPEC.md` (product, API, money rules), `docs/API.md` (every route wit
    | Phone over USB | `scripts/build-apk.sh http://localhost:8080/` | `adb reverse tcp:8080 tcp:8080` |
    | Phone on the same Wi-Fi | `scripts/build-apk.sh http://<computer-LAN-IP>:8080/` | allow port 8080 in the firewall |
 
-   The APK lands in `dist/SplitTrip-v1.apk` (debug-signed, no keystore in the repository).
+   The APK lands in `dist/SplitTrip-v1.apk`: the `demo` build type, i.e. release code (not debuggable, so it runs at
+   full speed) signed with the Android SDK debug key (no keystore in the repository), allowed to use plain HTTP to the
+   demo server.
 
 3. **Install and log in**: `adb install -r dist/SplitTrip-v1.apk`, open SplitTrip, log in as `erwan@demo.splittrip`.
    The step-by-step demo path with expected results is in `docs/QA.md`.
 
-Without the scripts: `SEED=true ./gradlew :server:run` and `./gradlew :app:installDebug -PapiBaseUrl=http://…/`.
+Without the scripts: `SEED=true ./gradlew :server:run` and `./gradlew :app:installDemo -PapiBaseUrl=http://…/` (or `installDebug` while developing).
 
 ### Server settings (environment variables)
 

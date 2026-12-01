@@ -153,6 +153,11 @@ fun ExpenseDetailScreen(
                 loaded.expense.title,
                 MoneyFormat.format(loaded.expense.amountMinor, loaded.expense.currency, locale = locale),
             ),
+            spokenMessage = stringResource(
+                R.string.detail_delete_body,
+                loaded.expense.title,
+                spokenMoney(loaded.expense.amountMinor, loaded.expense.currency),
+            ),
             confirmLabel = stringResource(R.string.action_delete),
             dismissLabel = stringResource(R.string.action_cancel),
             destructive = true,
