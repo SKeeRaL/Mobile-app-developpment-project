@@ -10,6 +10,7 @@
     <string name="action_retry">Try again</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_ok">OK</string>
+    <string name="action_save">Save</string>
 
     <!-- Errors -->
     <string name="error_network">Can’t reach the server. Check your connection and try again.</string>
@@ -194,7 +195,6 @@
     <string name="people_subtitle_owner">%1$s · %2$s</string>
     <string name="people_rename_title">Rename %1$s</string>
     <string name="people_rename_field">Name</string>
-    <string name="people_rename_save">Save</string>
     <string name="people_remove">Remove from trip</string>
     <string name="people_remove_title">Remove %1$s?</string>
     <string name="people_remove_body">They disappear from this trip. Someone who paid or shares an expense can’t be removed.</string>
@@ -206,6 +206,92 @@
     <string name="invite_code_rotated">New invite code ready.</string>
     <string name="error_person_in_use">This person paid, shares an expense or is part of a payment, so they can’t be removed.</string>
     <string name="error_person_is_owner">The trip owner can’t be removed.</string>
+
+    <!-- Add / edit expense -->
+    <string name="expense_new_label">New expense</string>
+    <string name="expense_edit_label">Edit expense</string>
+    <string name="expense_error_title">Couldn’t open the expense form.</string>
+    <string name="field_amount">Amount</string>
+    <string name="field_currency_spoken">Currency: %1$s. Change</string>
+    <string name="currency_picker_title">Currency of this expense</string>
+    <!-- %1$s = code, %2$s = name of the currency in the user’s language -->
+    <string name="currency_option">%1$s · %2$s</string>
+    <string name="field_expense_title">What was it?</string>
+    <string name="field_expense_title_hint">e.g. Black pork dinner</string>
+    <string name="field_category">Category</string>
+    <string name="field_spent_on">Date</string>
+    <string name="field_paid_by">Paid by</string>
+    <string name="field_split_between">Split between</string>
+    <string name="field_split_mode">How to split</string>
+    <string name="mode_equal">Equal</string>
+    <string name="mode_exact">Exact</string>
+    <string name="mode_percent">Percent</string>
+    <string name="mode_shares">Shares</string>
+    <string name="split_input_exact">Amount for %1$s</string>
+    <string name="split_input_percent">Percent for %1$s</string>
+    <string name="split_input_shares">Shares for %1$s</string>
+    <string name="split_unit_percent" formatted="false">%</string>
+    <string name="split_unit_shares">×</string>
+    <string name="expense_check_fields">Some details need fixing. Check the fields marked in red.</string>
+    <string name="split_remaining">Remaining</string>
+    <string name="split_over">Too much by</string>
+    <string name="split_preview_none">Shares appear here once the amount and the split add up.</string>
+    <string name="field_note">Note (optional)</string>
+    <!-- Rate row: "1 EUR = 1,475.5 KRW"; %1$s = expense currency, %2$s = rate, %3$s = trip currency -->
+    <string name="rate_line">1 %1$s = %2$s %3$s</string>
+    <string name="percent_text">%1$s %%</string>
+    <string name="amount_placeholder" translatable="false">0</string>
+    <string name="share_unknown" translatable="false">—</string>
+    <string name="rate_source_live">live rate · %1$s</string>
+    <string name="rate_source_cache">last known rate · %1$s</string>
+    <string name="rate_source_fallback">approximate rate · %1$s</string>
+    <string name="rate_source_manual">your rate</string>
+    <string name="rate_source_saved">rate saved with this expense</string>
+    <string name="rate_unknown">Couldn’t load today’s rate. The server sets it when you save, or enter your own.</string>
+    <string name="rate_base_total">%1$s in %2$s</string>
+    <string name="rate_change">Change</string>
+    <string name="rate_dialog_title">Exchange rate</string>
+    <string name="rate_dialog_field">%1$s for 1 %2$s</string>
+    <string name="rate_dialog_use_auto">Use the automatic rate</string>
+    <string name="expense_save">Save expense</string>
+    <string name="error_amount_invalid">Enter the amount, for example 24.50.</string>
+    <string name="error_amount_range">This amount is too large or too small. Check it and try again.</string>
+    <string name="error_expense_title">Say what it was, in 1 to 120 characters.</string>
+    <string name="error_payer_required">Choose who paid.</string>
+    <string name="error_note_long">Keep the note under 500 characters.</string>
+    <string name="error_rate_invalid">Enter a rate above 0 with at most 8 decimals.</string>
+    <string name="error_split_none">Choose at least one person to split with.</string>
+    <string name="error_split_input">Enter a number for each person.</string>
+    <string name="error_split_exact">The amounts must add up to the total.</string>
+    <string name="error_split_percent">The percentages must add up to 100 %.</string>
+    <string name="error_split_shares">Each person needs at least 1 share.</string>
+    <string name="error_expense_changed">Someone else changed this expense just now. Go back and open it again.</string>
+    <string name="error_trip_changed">The trip’s currency changed just now. Go back and try again.</string>
+    <string name="error_too_many_expenses">This trip has reached its limit of 5,000 expenses.</string>
+    <string name="error_expense_forbidden">Only the person who added this expense or the trip owner can change it.</string>
+
+    <!-- Expense detail -->
+    <string name="detail_label">Expense · %1$s</string>
+    <string name="detail_error_title">Couldn’t load this expense.</string>
+    <string name="detail_base_amount">%1$s in %2$s</string>
+    <string name="detail_split">Split</string>
+    <string name="detail_shares">Shares</string>
+    <string name="detail_note">Note</string>
+    <string name="detail_rate">Exchange rate</string>
+    <string name="detail_rate_kept">%1$s, kept with this expense</string>
+    <string name="rate_kind_live">Live rate</string>
+    <string name="rate_kind_cache">Last known rate</string>
+    <string name="rate_kind_fallback">Approximate rate</string>
+    <string name="rate_kind_manual">Rate entered by hand</string>
+    <plurals name="detail_input_shares">
+        <item quantity="one">%d share</item>
+        <item quantity="other">%d shares</item>
+    </plurals>
+    <string name="detail_edit">Edit expense</string>
+    <string name="detail_delete">Delete expense</string>
+    <string name="detail_delete_title">Delete this expense?</string>
+    <string name="detail_delete_body">%1$s, %2$s. Everyone’s balance changes accordingly. This can’t be undone.</string>
+    <string name="detail_read_only">Only the person who added this expense or the trip owner can change it.</string>
 
     <!-- Profile -->
     <string name="profile_label">Profile</string>

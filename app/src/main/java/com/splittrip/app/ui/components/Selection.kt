@@ -67,8 +67,13 @@ fun SelectChip(
         modifier.heightIn(min = Size.touch).then(interaction),
         contentAlignment = Alignment.Center,
     ) {
+        // The visible chip fills its touch box minus 4dp above and below, so a row that gives every chip the height of
+        // the tallest one (`Modifier.fillMaxRowHeight()` in a FlowRow) also draws them equally tall: Hangul falls back to
+        // a font with taller metrics than Archivo.
         Box(
             Modifier
+                .fillMaxHeight()
+                .padding(vertical = (Size.touch - Size.chip) / 2)
                 .heightIn(min = Size.chip)
                 .widthIn(min = Size.touch)
                 .background(if (selected) colors.ink else colors.paper)

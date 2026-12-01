@@ -238,7 +238,7 @@ private fun RenameDialog(
             },
         ) {
             TextAction(stringResource(R.string.action_cancel), onDismiss)
-            TextAction(stringResource(R.string.people_rename_save), { onSave(name) }, enabled = !busy)
+            TextAction(stringResource(R.string.action_save), { onSave(name) }, enabled = !busy)
         }
     }
 }

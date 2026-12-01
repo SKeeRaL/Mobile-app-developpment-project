@@ -13,6 +13,9 @@ import java.io.File
 enum class Device(val qualifiers: String, val suffix: String?) {
     PHONE("w360dp-h800dp-xxhdpi", null),
     SMALL("w320dp-h640dp-xhdpi", "320x640"),
+
+    /** Not a real device: a 360dp-wide, very tall window that shows a long form in one image for review. */
+    TALL("w360dp-h1800dp-xhdpi", "full"),
 }
 
 /**

@@ -9,6 +9,7 @@ import com.splittrip.app.data.AuthRepository
 import com.splittrip.app.data.DataStoreSessionStore
 import com.splittrip.app.data.HttpSplitTripApi
 import com.splittrip.app.data.KeystoreSessionCipher
+import com.splittrip.app.data.LastUsedCurrencies
 import com.splittrip.app.data.SessionStore
 import com.splittrip.app.data.TripRepository
 import io.ktor.client.engine.okhttp.OkHttp
@@ -41,6 +42,7 @@ class AppContainer(context: Context) {
 
     val authRepository = AuthRepository(api, sessionStore)
     val tripRepository = TripRepository(api)
+    val lastUsedCurrencies = LastUsedCurrencies()
     val clock: Clock = Clock.systemDefaultZone()
 
     init {

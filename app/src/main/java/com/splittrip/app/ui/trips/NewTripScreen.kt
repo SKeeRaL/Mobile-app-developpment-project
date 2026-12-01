@@ -1,8 +1,6 @@
 package com.splittrip.app.ui.trips
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -18,13 +16,9 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,13 +30,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.splittrip.app.R
+import com.splittrip.app.ui.components.DateButton
+import com.splittrip.app.ui.components.DatePickerSheet
 import com.splittrip.app.ui.components.EmphasisRule
 import com.splittrip.app.ui.components.Hairline
 import com.splittrip.app.ui.components.LabeledTextField
@@ -51,18 +46,12 @@ import com.splittrip.app.ui.components.ScreenHeader
 import com.splittrip.app.ui.components.SectionLabel
 import com.splittrip.app.ui.components.SelectChip
 import com.splittrip.app.ui.components.TextAction
-import com.splittrip.app.ui.components.currentLocale
 import com.splittrip.app.ui.components.isLargeFont
-import com.splittrip.app.ui.theme.Shapes
 import com.splittrip.app.ui.theme.Size
 import com.splittrip.app.ui.theme.Space
 import com.splittrip.app.ui.theme.SplitTripTheme
 import com.splittrip.core.Currency
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 @Composable
 fun NewTripRoute(viewModel: NewTripViewModel, ownName: String, onBack: () -> Unit, onCreated: (String) -> Unit) {
@@ -253,67 +242,5 @@ private fun PersonRow(name: String, onRemove: (() -> Unit)?) {
             }
         }
         Hairline()
-    }
-}
-
-/** A field-like button showing the chosen date or "Not set"; opens the date picker. The date wraps, never truncates. */
-@Composable
-private fun DateButton(caption: String, date: LocalDate?, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val colors = SplitTripTheme.colors
-    val locale = currentLocale()
-    val text = date?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
-        ?: stringResource(R.string.date_not_set)
-    Column(modifier) {
-        SectionLabel(caption)
-        Spacer(Modifier.height(Space.s))
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = Size.field)
-                .background(colors.surface, Shapes.control)
-                .border(Size.hairline, colors.rule, Shapes.control)
-                .clickable(role = Role.Button, onClickLabel = caption, onClick = onClick)
-                .padding(horizontal = Space.m, vertical = Space.s),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(text, style = SplitTripTheme.type.body, color = if (date != null) colors.ink else colors.muted)
-        }
-    }
-}
-
-@Composable
-private fun DatePickerSheet(initial: LocalDate?, onDismiss: () -> Unit, onPicked: (LocalDate) -> Unit) {
-    val colors = SplitTripTheme.colors
-    val pickerState = rememberDatePickerState(
-        initialSelectedDateMillis = initial?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
-    )
-    val pickerColors = DatePickerDefaults.colors(
-        containerColor = colors.paper,
-        titleContentColor = colors.muted,
-        headlineContentColor = colors.ink,
-        weekdayContentColor = colors.muted,
-        selectedDayContainerColor = colors.ink,
-        selectedDayContentColor = colors.paper,
-        todayContentColor = colors.ink,
-        todayDateBorderColor = colors.ink,
-        dayContentColor = colors.ink,
-    )
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        shape = Shapes.control,
-        colors = pickerColors,
-        confirmButton = {
-            TextAction(
-                stringResource(R.string.action_ok),
-                onClick = {
-                    pickerState.selectedDateMillis?.let { millis ->
-                        onPicked(Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate())
-                    } ?: onDismiss()
-                },
-            )
-        },
-        dismissButton = { TextAction(stringResource(R.string.action_cancel), onDismiss) },
-    ) {
-        DatePicker(state = pickerState, colors = pickerColors, showModeToggle = false)
     }
 }

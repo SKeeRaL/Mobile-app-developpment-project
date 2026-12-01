@@ -23,6 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -33,6 +34,10 @@ import com.splittrip.app.ui.auth.LoginViewModel
 import com.splittrip.app.ui.auth.RegisterRoute
 import com.splittrip.app.ui.auth.RegisterViewModel
 import com.splittrip.app.ui.auth.WelcomeScreen
+import com.splittrip.app.ui.expense.ExpenseDetailRoute
+import com.splittrip.app.ui.expense.ExpenseDetailViewModel
+import com.splittrip.app.ui.expense.ExpenseFormRoute
+import com.splittrip.app.ui.expense.ExpenseFormViewModel
 import com.splittrip.app.ui.profile.ProfileScreen
 import com.splittrip.app.ui.theme.SplitTripTheme
 import com.splittrip.app.ui.trip.TripRoute
@@ -50,12 +55,25 @@ private object Routes {
     const val LOGIN = "login"
     const val REGISTER = "register"
     const val TRIPS = "trips"
-    const val NEW_TRIP = "trips/new"
+    const val NEW_TRIP = "new-trip"
     const val PROFILE = "profile"
     const val TRIP_ARG = "tripId"
     const val TRIP = "trips/{$TRIP_ARG}"
 
     fun trip(tripId: String) = "trips/$tripId"
+
+    const val EXPENSE_ARG = "expenseId"
+    // Not "expenses/new": it would also match "expenses/{expenseId}".
+    const val NEW_EXPENSE = "trips/{$TRIP_ARG}/new-expense"
+    const val EDIT_EXPENSE = "trips/{$TRIP_ARG}/expenses/{$EXPENSE_ARG}/edit"
+
+    const val EXPENSE = "trips/{$TRIP_ARG}/expenses/{$EXPENSE_ARG}"
+
+    fun expense(tripId: String, expenseId: String) = "trips/$tripId/expenses/$expenseId"
+
+    fun newExpense(tripId: String) = "trips/$tripId/new-expense"
+
+    fun editExpense(tripId: String, expenseId: String) = "trips/$tripId/expenses/$expenseId/edit"
 }
 
 /**
@@ -161,9 +179,23 @@ private fun SignedInGraph(container: AppContainer, user: UserDto) {
                 today = LocalDate.now(container.clock),
                 zone = container.clock.zone,
                 onBack = dropUnlessResumed { nav.popBackStack(Routes.TRIPS, inclusive = false) },
-                onAddExpense = {},
-                onOpenExpense = {},
+                onAddExpense = dropUnlessResumed { nav.navigate(Routes.newExpense(tripId)) { launchSingleTop = true } },
+                onOpenExpense = { id -> entry.ifResumed { nav.navigate(Routes.expense(tripId, id)) { launchSingleTop = true } } },
             )
+        }
+        composable(Routes.EXPENSE) { entry ->
+            val tripId = entry.arguments?.getString(Routes.TRIP_ARG).orEmpty()
+            val expenseId = entry.arguments?.getString(Routes.EXPENSE_ARG).orEmpty()
+            ExpenseDetailRoute(
+                viewModel = viewModel { ExpenseDetailViewModel(container.tripRepository, tripId, expenseId, user.id) },
+                onBack = dropUnlessResumed { nav.popBackStack() },
+                onEdit = dropUnlessResumed { nav.navigate(Routes.editExpense(tripId, expenseId)) { launchSingleTop = true } },
+                onDeleted = { if (nav.currentBackStackEntry == entry) nav.popBackStack() },
+            )
+        }
+        composable(Routes.NEW_EXPENSE) { entry -> ExpenseForm(container, user, nav, entry, expenseId = null) }
+        composable(Routes.EDIT_EXPENSE) { entry ->
+            ExpenseForm(container, user, nav, entry, expenseId = entry.arguments?.getString(Routes.EXPENSE_ARG))
         }
         composable(Routes.PROFILE) {
             ProfileScreen(
@@ -173,6 +205,22 @@ private fun SignedInGraph(container: AppContainer, user: UserDto) {
             )
         }
     }
+}
+
+/** Add ([expenseId] null) or edit an expense; saving or Back returns to the screen below (the trip or the detail). */
+@Composable
+private fun ExpenseForm(container: AppContainer, user: UserDto, nav: NavHostController, entry: NavBackStackEntry, expenseId: String?) {
+    val tripId = entry.arguments?.getString(Routes.TRIP_ARG).orEmpty()
+    ExpenseFormRoute(
+        viewModel = viewModel {
+            ExpenseFormViewModel(
+                container.tripRepository, tripId, expenseId, user.id, LocalDate.now(container.clock), container.lastUsedCurrencies,
+            )
+        },
+        zone = container.clock.zone,
+        onBack = dropUnlessResumed { nav.popBackStack() },
+        onSaved = { if (nav.currentBackStackEntry == entry) nav.popBackStack() },
+    )
 }
 
 /** `dropUnlessResumed` for callbacks with an argument: ignored while a transition runs (no double push). */
