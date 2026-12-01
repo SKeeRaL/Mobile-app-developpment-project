@@ -108,6 +108,28 @@ data class TripDetailDto(
 data class JoinTripRequest(val code: String, val claimParticipantId: String? = null)
 
 @Serializable
+data class JoinPreviewRequest(val code: String)
+
+/** A person as seen before joining: no account id, only whether someone already took this place. */
+@Serializable
+data class JoinPreviewParticipantDto(val id: String, val name: String, val linked: Boolean)
+
+/**
+ * What an invite code leads to, so the app can offer "this is me" among the unlinked people before joining
+ * (DECISIONS D-041). [myParticipantId] is set when the caller is already in the trip.
+ */
+@Serializable
+data class JoinPreviewDto(
+    val tripId: String,
+    val name: String,
+    val baseCurrency: Currency,
+    val startDate: String? = null,
+    val endDate: String? = null,
+    val participants: List<JoinPreviewParticipantDto>,
+    val myParticipantId: String? = null,
+)
+
+@Serializable
 data class ParticipantRequest(val name: String)
 
 // ---------------------------------------------------------------- expenses

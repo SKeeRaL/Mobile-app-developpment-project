@@ -2,6 +2,8 @@ package com.splittrip.server
 
 import com.splittrip.core.Currency
 import com.splittrip.core.api.CreateTripRequest
+import com.splittrip.core.api.JoinPreviewDto
+import com.splittrip.core.api.JoinPreviewRequest
 import com.splittrip.core.api.JoinTripRequest
 import com.splittrip.core.api.ParticipantDto
 import com.splittrip.core.api.ParticipantRequest
@@ -10,6 +12,7 @@ import com.splittrip.core.api.TripSummaryDto
 import com.splittrip.core.api.UpdateTripRequest
 import com.splittrip.server.trips.TripService
 import io.ktor.client.HttpClient
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import org.junit.jupiter.api.io.TempDir
@@ -170,6 +173,44 @@ class TripRoutesTest {
 
         val list: List<TripSummaryDto> = client.getWith("/api/v1/trips", noah.token).ok()
         assertEquals(listOf(trip.id), list.map { it.id })
+    }
+
+    @Test
+    fun `preview shows who can be claimed without joining or revealing account ids`() = withServer(dir) { _, client ->
+        val erwan = client.register("erwan@example.com", name = "Erwan")
+        val noah = client.register("noah@example.com", name = "Noah S.")
+        val trip = client.createTrip(erwan.token, jeju)
+
+        val preview: JoinPreviewDto =
+            client.postJson("/api/v1/trips/join/preview", JoinPreviewRequest(" ${trip.inviteCode.lowercase()} "), noah.token).ok()
+        assertEquals(trip.id, preview.tripId)
+        assertEquals(trip.name, preview.name)
+        assertEquals(Currency.KRW, preview.baseCurrency)
+        assertEquals(trip.participants.map { it.id to (it.userId != null) }, preview.participants.map { it.id to it.linked })
+        assertNull(preview.myParticipantId)
+        // Previewing does not join.
+        client.getWith("/api/v1/trips/${trip.id}", noah.token).assertError(HttpStatusCode.NotFound, "NOT_FOUND")
+        assertFalse(client.postJson("/api/v1/trips/join/preview", JoinPreviewRequest(trip.inviteCode), noah.token)
+            .bodyAsText().contains(erwan.user.id))
+
+        val ownerPreview: JoinPreviewDto =
+            client.postJson("/api/v1/trips/join/preview", JoinPreviewRequest(trip.inviteCode), erwan.token).ok()
+        assertEquals(trip.participants.first { it.userId == erwan.user.id }.id, ownerPreview.myParticipantId)
+
+        client.postJson("/api/v1/trips/join/preview", JoinPreviewRequest("ABCDEFGH"), noah.token)
+            .assertError(HttpStatusCode.NotFound, "NOT_FOUND")
+    }
+
+    @Test
+    fun `previews and joins share one rate limit`() = withServer(dir) { _, client ->
+        val guesser = client.register("guess@example.com")
+        repeat(10) {
+            client.postJson("/api/v1/trips/join/preview", JoinPreviewRequest("ABCDEFGH"), guesser.token)
+                .assertError(HttpStatusCode.NotFound, "NOT_FOUND")
+            client.postJson("/api/v1/trips/join", JoinTripRequest("ABCDEFGH"), guesser.token).assertError(HttpStatusCode.NotFound, "NOT_FOUND")
+        }
+        client.postJson("/api/v1/trips/join/preview", JoinPreviewRequest("ABCDEFGH"), guesser.token)
+            .assertError(HttpStatusCode.TooManyRequests, "RATE_LIMITED")
     }
 
     @Test

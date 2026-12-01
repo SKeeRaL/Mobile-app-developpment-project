@@ -1,6 +1,7 @@
 package com.splittrip.server.trips
 
 import com.splittrip.core.api.CreateTripRequest
+import com.splittrip.core.api.JoinPreviewRequest
 import com.splittrip.core.api.JoinTripRequest
 import com.splittrip.core.api.ParticipantRequest
 import com.splittrip.core.api.UpdateTripRequest
@@ -23,6 +24,7 @@ fun Route.tripRoutes(trips: TripService) {
         get { call.respond(trips.list(call.currentUserId())) }
         post { call.respond(HttpStatusCode.Created, trips.create(call.currentUserId(), call.receive<CreateTripRequest>())) }
         post("/join") { call.respond(trips.join(call.currentUserId(), call.receive<JoinTripRequest>())) }
+        post("/join/preview") { call.respond(trips.previewJoin(call.currentUserId(), call.receive<JoinPreviewRequest>())) }
         route("/{tripId}") {
             get { call.respond(trips.detail(call.currentUserId(), call.tripId())) }
             patch { call.respond(trips.update(call.currentUserId(), call.tripId(), call.receive<UpdateTripRequest>())) }

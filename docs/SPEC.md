@@ -183,6 +183,7 @@ avoid leaking existence), `CONFLICT` 409 (e.g. `EMAIL_TAKEN`, `PARTICIPANT_IN_US
 | `GET /trips/{id}` | detail | trip + participants + inviteCode |
 | `PATCH /trips/{id}` · `DELETE /trips/{id}` | edit / delete | owner only |
 | `POST /trips/join` | join by code | `{code, claimParticipantId?}` → trip |
+| `POST /trips/join/preview` | look before joining | `{code}` → `{tripId, name, baseCurrency, dates, participants:[{id, name, linked}], myParticipantId?}`; does not join; shares the join rate limit (DECISIONS D-041) |
 | `POST /trips/{id}/invite-code` | new invite code | owner only; the old code stops working (also rotated when a linked person is removed; DECISIONS D-032) |
 | `POST /trips/{id}/participants` | add person | `{name}` |
 | `PATCH /trips/{id}/participants/{pid}` · `DELETE …` | rename / remove | remove: owner only, see 409 rule |

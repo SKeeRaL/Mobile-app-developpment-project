@@ -2,6 +2,8 @@ package com.splittrip.server
 
 import com.splittrip.core.Currency
 import com.splittrip.core.api.ExpenseDto
+import com.splittrip.core.api.JoinPreviewRequest
+import com.splittrip.core.api.JoinTripRequest
 import com.splittrip.core.api.ParticipantRequest
 import com.splittrip.core.api.PaymentRequest
 import com.splittrip.core.api.UpdateTripRequest
@@ -78,6 +80,14 @@ class AuthorizationMatrixTest {
         }
         for (path in listOf("/api/v1/trips", "/api/v1/rates?base=KRW")) {
             client.send(Call(HttpMethod.Get, path), null).assertError(HttpStatusCode.Unauthorized, "UNAUTHORIZED")
+        }
+        val code = t.trip.inviteCode
+        for (call in listOf(
+            Call(HttpMethod.Post, "/api/v1/trips/join", JoinTripRequest(code)),
+            Call(HttpMethod.Post, "/api/v1/trips/join/preview", JoinPreviewRequest(code)),
+        )) {
+            client.send(call, null).assertError(HttpStatusCode.Unauthorized, "UNAUTHORIZED")
+            client.send(call, forged).assertError(HttpStatusCode.Unauthorized, "UNAUTHORIZED")
         }
 
         // Nothing changed for the members.

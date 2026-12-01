@@ -31,7 +31,7 @@ Every non-2xx answer has this body:
 | 404 | `NOT_FOUND` | unknown route or id, **or a trip the caller is not a member of** (existence is not revealed) |
 | 409 | specific code | `EMAIL_TAKEN`, `BASE_CURRENCY_LOCKED`, `PARTICIPANT_IN_USE`, `PARTICIPANT_IS_OWNER`, `PARTICIPANT_LINKED`, `ALREADY_MEMBER`, `NAME_TAKEN`, `TRIP_FULL`, `TOO_MANY_EXPENSES`, `TOO_MANY_PAYMENTS`, `EXPENSE_CHANGED`, `TRIP_CHANGED` |
 | 413 | `PAYLOAD_TOO_LARGE` | body over 64 KB |
-| 429 | `RATE_LIMITED` | login (10 / 10 min per address+email), registration (20 / 10 min per address), current-password checks (10 / 10 min per user), joins (20 / 10 min per user) |
+| 429 | `RATE_LIMITED` | login (10 / 10 min per address+email), registration (20 / 10 min per address), current-password checks (10 / 10 min per user), joins and join previews together (20 / 10 min per user) |
 | 500 | `INTERNAL` | server bug (no details are leaked) |
 
 Limits: names ≤ 80 characters, titles ≤ 120, notes ≤ 500; ≤ 50 people, ≤ 5 000 expenses and ≤ 5 000 payments per trip;
@@ -125,6 +125,16 @@ Deletes the trip with its people, expenses and payments.
 The code is case-insensitive. With `claimParticipantId`, the caller takes over that unlinked person ("this is me");
 without it, a new person named after the account is added. Answers the trip detail. Joining a trip one is already in
 returns it unchanged. Errors: `404` unknown code, `409 PARTICIPANT_LINKED`, `409 ALREADY_MEMBER`, `409 TRIP_FULL`.
+
+### `POST /trips/join/preview`
+`{"code": "k7qm2xpa"}` → what the code leads to, **without joining**, so the app can offer "this is me":
+```json
+{"tripId": "0b6e…", "name": "Jeju weekend", "baseCurrency": "KRW", "startDate": "2026-03-12", "endDate": "2026-03-15",
+ "participants": [{"id": "a1…", "name": "Erwan", "linked": true}, {"id": "c3…", "name": "Noah", "linked": false}],
+ "myParticipantId": null}
+```
+Account ids are never shown; `linked` says whether the place is taken. `myParticipantId` is set when the caller is already
+in the trip. Counts against the same join limit (20 / 10 min per user). `404` unknown code.
 
 ### `POST /trips/{tripId}/invite-code` (owner)
 No body. Replaces the invite code and answers the trip detail with the new `inviteCode`; the old code stops working.
