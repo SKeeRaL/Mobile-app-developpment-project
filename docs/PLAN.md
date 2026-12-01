@@ -89,7 +89,7 @@ If `.claude/state/deadline` exists and is less than 36 h away and M5 is not fini
 - [x] README (English): overview, screenshots (3–4 from `docs/screenshots`), architecture diagram (Mermaid), setup, run, test, API link, credits (fonts OFL, libraries), team roles.
 - [x] `docs/ARCHITECTURE.md`: modules, data flow, the three non-obvious decisions (integer money, rate snapshot, optimal settle-up).
 - [x] `docs/DEMO_SCRIPT.md`: ≤ 10 min, following the course sections (team intro/roles/strengths · topic and motivation · background of related apps/tech · skill and resource requirements · demo · project-management status and self-evaluation) with exact click path and what to say; plus a 60-second fallback if the network or the server fails (pre-recorded GIFs/screenshots listed).
-- [ ] `docs/TEAM_BRIEFING.md`: for each member (Erwan: core logic; Noah: server/auth/DB/tests; 리쥔이: UI/UX/app) a guided reading list of the files they must be able to explain, 10 likely questions with answers, and 3 "change this live" exercises.
+- [x] `docs/TEAM_BRIEFING.md`: for each member (Erwan: core logic; Noah: server/auth/DB/tests; 리쥔이: UI/UX/app) a guided reading list of the files they must be able to explain, 10 likely questions with answers, and 3 "change this live" exercises.
 - [ ] `docs/SELF_EVALUATION.md`: honest assessment against the five grading criteria, with evidence (tests, screenshots, commits) and known limitations.
 - [ ] Optional: `.github/workflows/ci.yml` running `:core:test :server:test` (stretch).
 - [ ] Final session: `prompts/final-review.md` audit; all checks green; tag `v1.0`; set `STATUS: DONE`.
