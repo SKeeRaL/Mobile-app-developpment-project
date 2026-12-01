@@ -8,6 +8,7 @@ import com.splittrip.server.config.ServerConfig
 import com.splittrip.server.db.Timestamps
 import com.splittrip.server.http.Limits
 import com.splittrip.server.http.installErrorHandling
+import com.splittrip.server.trips.tripRoutes
 import com.splittrip.server.users.authRoutes
 import com.splittrip.server.users.meRoutes
 import io.ktor.serialization.kotlinx.json.json
@@ -60,6 +61,7 @@ fun Application.splitTripModule(context: ServerContext) {
             authRoutes(context.users)
             authenticate(AUTH_JWT) {
                 meRoutes(context.users)
+                tripRoutes(context.trips)
             }
         }
     }

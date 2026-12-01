@@ -1,5 +1,8 @@
 package com.splittrip.server.http
 
+import java.time.LocalDate
+import java.time.format.DateTimeParseException
+
 /** Input limits (SPEC 7). */
 object Limits {
     const val NAME_MAX = 80
@@ -29,4 +32,23 @@ object Limits {
     fun isPassword(value: String): Boolean = value.length >= PASSWORD_MIN && fitsBcrypt(value)
 
     fun fitsBcrypt(value: String): Boolean = value.toByteArray(Charsets.UTF_8).size <= PASSWORD_MAX_BYTES
+
+    private val DATE = Regex("""^\d{4}-\d{2}-\d{2}$""")
+
+    /** A calendar date written exactly `yyyy-MM-dd` (years 1900–2999), or `null`. */
+    fun parseDate(value: String): LocalDate? {
+        if (!DATE.matches(value)) return null
+        val date = try {
+            LocalDate.parse(value)
+        } catch (_: DateTimeParseException) {
+            return null
+        }
+        return date.takeIf { it.year in 1900..2999 }
+    }
+
+    /** A free-text note: at most [NOTE_MAX] code points, no control characters other than line breaks and tabs. */
+    fun isNote(value: String): Boolean =
+        value.codePointCount(0, value.length) <= NOTE_MAX && !NOTE_FORBIDDEN.containsMatchIn(value)
+
+    private val NOTE_FORBIDDEN = Regex("""[\p{Cc}\p{Cf}&&[^\n\t]]""")
 }

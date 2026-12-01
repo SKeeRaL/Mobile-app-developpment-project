@@ -34,6 +34,8 @@ object TripsTable : Table("trips") {
 }
 
 object ParticipantsTable : Table("participants") {
+    /** SQLite's implicit rowid: insertion order (participants created in one request share a timestamp). */
+    val seq = long("rowid").databaseGenerated()
     val id = text("id")
     val tripId = text("trip_id")
     val name = text("name")

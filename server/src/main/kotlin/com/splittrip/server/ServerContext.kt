@@ -5,6 +5,7 @@ import com.splittrip.server.auth.PasswordHasher
 import com.splittrip.server.config.ServerConfig
 import com.splittrip.server.db.DatabaseFactory
 import com.splittrip.server.db.Migrations
+import com.splittrip.server.trips.TripService
 import com.splittrip.server.users.AuthLimiters
 import com.splittrip.server.users.UserService
 import org.jetbrains.exposed.v1.jdbc.Database
@@ -19,6 +20,7 @@ class ServerContext(
     val passwordHasher = PasswordHasher(config.bcryptCost)
     val jwt = JwtService(config.jwtSecret, clock)
     val users = UserService(db, passwordHasher, jwt, AuthLimiters(clock), clock)
+    val trips = TripService(db, clock)
 
     companion object {
         /** Opens the database in `config.dataDir`, applies migrations and wires the services. */

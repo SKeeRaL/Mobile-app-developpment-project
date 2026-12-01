@@ -8,10 +8,13 @@ import com.splittrip.server.config.ServerConfig
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.bearerAuth
+import io.ktor.client.request.delete
+import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.request
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
@@ -73,6 +76,16 @@ suspend inline fun <reified T> HttpClient.sendJson(
     contentType(ContentType.Application.Json)
     token?.let { bearerAuth(it) }
     setBody(body)
+}
+
+suspend fun HttpClient.getWith(path: String, token: String): HttpResponse = get(path) { bearerAuth(token) }
+
+suspend fun HttpClient.deleteWith(path: String, token: String): HttpResponse = delete(path) { bearerAuth(token) }
+
+/** Decodes a 2xx body, failing with the response text otherwise. */
+suspend inline fun <reified T> HttpResponse.ok(expected: HttpStatusCode = HttpStatusCode.OK): T {
+    assertEquals(expected, status, "unexpected status, body: ${bodyAsText()}")
+    return body()
 }
 
 suspend fun HttpClient.register(email: String, password: String = "password-123", name: String = "Tester"): AuthResponse {

@@ -47,3 +47,8 @@ object Timestamps {
 }
 
 fun newId(): String = UUID.randomUUID().toString()
+
+private val ID_PATTERN = Regex("""^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$""")
+
+/** True for an id in the format produced by [newId] (lower-case UUID text). */
+fun isId(value: String): Boolean = ID_PATTERN.matches(value)
