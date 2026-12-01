@@ -59,16 +59,17 @@ If `.claude/state/deadline` exists and is less than 36 h away and M5 is not fini
 **Accept**: `./gradlew :app:assembleDebug` and screenshot generation work; components gallery screenshot reviewed.
 
 ## M5 — Android core flows
-- [ ] Trip screen with tabs; Expenses list (grouped by day, filter chips).
-- [ ] Add/Edit expense with live split preview from `:core`, all 4 modes, remaining indicator, currency picker, rate row with source and override, validation.
-- [ ] Expense detail; delete with confirmation.
-- [ ] Balances tab (BalanceBar, totals, category summary).
-- [ ] Settle up tab (plan, saves-N message, mark as paid with confirm, history, delete payment, share plan).
-- [ ] People tab (invite code copy/share, add/rename/remove, 409 messages), Join trip screen (uses `POST /trips/join/preview` to offer "this is me", D-041; wire `onJoin` on Trips).
-- [ ] Profile & settings (name, password, logout, delete account with typed confirmation; language/theme controls wired even if ko/fr strings arrive in M6).
-- [ ] ViewModel unit tests for every screen's state machine (loading/empty/error/success).
-- [ ] Screenshot tests for all screens; `ui-reviewer` and `code-reviewer` passes; fix S1/S2/HIGH.
-- [ ] Manual-style end-to-end test script `docs/QA.md`: the 12-step demo path, each step with expected result.
+- [x] Trip screen with tabs; Expenses list (grouped by day, filter chips).
+- [x] Add/Edit expense with live split preview from `:core`, all 4 modes, remaining indicator, currency picker, rate row with source and override, validation.
+- [x] Expense detail; delete with confirmation.
+- [x] Balances tab (BalanceBar, totals, category summary).
+- [x] Settle up tab (plan, saves-N message, mark as paid with confirm, history, delete payment, share plan).
+- [x] People tab (invite code copy/share, add/rename/remove, 409 messages), Join trip screen (uses `POST /trips/join/preview` to offer "this is me", D-041; wire `onJoin` on Trips).
+- [x] Profile & settings (name, password, logout, delete account with typed confirmation; language/theme controls wired even if ko/fr strings arrive in M6).
+- [x] ViewModel unit tests for every screen's state machine (loading/empty/error/success).
+- [x] Screenshot tests for all screens; `ui-reviewer` and `code-reviewer` passes; fix S1/S2/HIGH.
+- [x] Manual-style end-to-end test script `docs/QA.md`: the 12-step demo path, each step with expected result.
+- [x] Automated acceptance: `JejuDemoPathTest` runs QA.md steps 2–12 through the app's ViewModels against the real server (D-046).
 **Accept**: the Jeju scenario can be created and settled through the UI path described in QA.md. Tag `demo-ready`.
 
 ## M6 — Polish

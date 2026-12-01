@@ -12,7 +12,7 @@ STATUS: IN_PROGRESS
 | M2 Server foundation | done | 2026-12-01; 24 server tests + Netty smoke test; code-reviewer: no HIGH, all MEDIUM fixed (D-026, D-027) |
 | M3 Server domain | done | 2026-12-02; 65 server tests, `scripts/smoke.sh` green (in `check.sh --full`); code-reviewer: no HIGH, all MEDIUM + most LOW fixed (D-032) |
 | M4 Android foundation + design system | done | 2026-12-02; `check.sh --full` green; code-reviewer HIGH/MEDIUM fixed, two ui-reviewer passes, no S1/S2 left (D-042) |
-| M5 Android core flows | todo | tag `demo-ready` when done |
+| M5 Android core flows | done | 2026-12-02; `check.sh --full` green; `JejuDemoPathTest` (QA.md 2–12 against the real server); ui-reviewer ×2 no S1/S2 left (D-047), code-reviewer no HIGH/MEDIUM (D-045, D-048); tag `demo-ready` |
 | M6 Polish | todo | |
 | M7 Demo hardening and delivery | todo | tag `v1.0` when done |
 
@@ -75,17 +75,17 @@ STATUS: IN_PROGRESS
   (`:app` has a test-only dependency on `:server`). It prints a harmless OkHttp "android.util.Log not mocked" trace.
 
 ## Next actions
-1. Open S3 from the M4 ui-review, to handle with the screens that use them: (a) a Hangul chip ("리쥔이") is ~9dp taller than
-   Latin chips at scale 1.5 (fallback font metrics) — equalise chip heights in a row before Add expense's payer/split chips;
-   (b) `BalanceRow`'s bar gets only ~40dp per side — on the Balances tab (M5) put the bar on its own full-width line under
-   name + amount, and drop the lone axis tick on settled rows.
-2. M5 start — Trip screen: add `trip(id)`, `expenses(tripId)` … to `SplitTripApi` + `HttpSplitTripApi` + `testing/FakeApi`;
-   route `trips/{id}` in `SignedInGraph` (wire `onOpenTrip` on Trips and `onCreated` of New trip to open it); `TextTabs` for
-   the 4 tabs; Expenses tab grouped by `spentOn` with sticky `label` day headers, category `SelectChip` filters, pinned
-   accent *Add expense* (same bottom-bar pattern as New trip).
-3. M5 Add expense: live preview with `:core` `ExpenseCalculator`/`SplitCalculator` (returns `Validated`, D-017), amount as
-   minor units (parse with `Currency.minorDigits`, never Double), `SegmentedControl` for modes, rate row from `GET /rates`.
-4. M5 Join: `POST /trips/join/preview` exists (D-041) → Join screen lists unlinked people for "this is me".
+Order per the PLAN time-pressure rule (deadline 2026-12-07 18:00): **minimal M7 first** (demoable deliverable), then M6, then rest of M7.
+1. M7 minimal — `scripts/build-apk.sh`: `./gradlew :app:assembleDebug` (optionally `-PapiBaseUrl=…`), copy
+   `app/build/outputs/apk/debug/app-debug.apk` to `dist/SplitTrip-v1.apk` (`dist/` git-ignored? decide + record); document
+   the base URL options (emulator `10.0.2.2`, `adb reverse` + `localhost`, LAN IP) in README; check SPEC 10 seed vs QA.md
+   "Also check" (Jeju / Paris / Busan) with `scripts/demo.sh --reset`.
+2. M7 minimal — README: overview, 3–4 screenshots from `docs/screenshots` (trip_balances_light_1.0, trip_settle_light_1.0,
+   add_expense_light_1.0_full, trips_light_1.0), setup/run/test, links to API.md / QA.md.
+3. M6 — S3 backlog from D-047 (chip min height per FlowRow, payment-row baseline, settled mark, "₩… in KRW" wording,
+   currency prefix in amount field, error-state title, one date-format helper, Join radio in accent, staggered transfer
+   fade-in with reduced motion), then ko/fr strings (`values-ko`, `values-fr`, natural wording; keep "50 %" spacing in fr),
+   dark/1.5/320×640 matrix review.
 - Open LOW from the M3 review, accepted: the demo seed is not one transaction (D-032, `scripts/demo.sh --reset` recovers).
 - Open LOW from the M4 code review, accepted: `KeystoreSessionCipher` has no automated test (Robolectric has no AndroidKeyStore);
   verify login persistence once on an emulator during M7 demo hardening.
@@ -101,3 +101,4 @@ STATUS: IN_PROGRESS
 - 2026-12-01 23:20 — s1: finished M0 (versions D-011), M1 core logic (vectors, property tests, review fixes), M2 server foundation (auth, profile, DB, review fixes D-026/D-027) — next: M3 trips/participants.
 - 2026-12-02 — s2: finished M3 (trips/participants/join, expenses, payments, balances/settlement/summary, RateService on open.er-api, seed, demo.sh, smoke.sh, API.md, review fixes D-028…D-032) — next: M4 theme + fonts, data layer, auth screens.
 - 2026-12-02 — s3: M4 built (theme + Archivo, DESIGN §2 components, Ktor client + encrypted session, nav, Welcome/Login/Register/Trips/New trip/Profile, 45+ app tests, Roborazzi matrix); join-preview server route (D-041); review fixes incl. the `.gitignore` that hid `app/.../data` (D-042); two ui-reviewer passes, M4 done with `check.sh --full` green — next: M5 trip screen (see Next actions).
+- 2026-12-02 05:00 — s4: recovered an interrupted session (M5 screens committed, QA.md untracked); committed QA.md; added `JejuDemoPathTest` (D-046); ui-reviewer pass + verification (S1 tabs, S2s fixed, D-047), code-reviewer (no HIGH/MEDIUM, LOWs D-048); M5 done, tag `demo-ready` — next: minimal M7 (APK script, README), then M6.
