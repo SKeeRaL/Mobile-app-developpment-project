@@ -27,3 +27,19 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
 }
+
+// SPEC 11: >= 95 % line coverage on the logic packages (DTOs excluded). `./gradlew :core:koverVerify`.
+kover {
+    reports {
+        filters {
+            excludes {
+                packages("com.splittrip.core.api")
+            }
+        }
+        verify {
+            rule {
+                minBound(95)
+            }
+        }
+    }
+}

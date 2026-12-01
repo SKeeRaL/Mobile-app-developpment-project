@@ -48,6 +48,7 @@ if [ -n "$secrets" ]; then echo "possible secrets committed: $secrets"; fail=1; 
 if [ -x ./gradlew ]; then
   tasks=()
   [ -f core/build.gradle.kts ] && tasks+=(:core:test)
+  grep -q 'kover' core/build.gradle.kts 2>/dev/null && tasks+=(:core:koverVerify)
   [ -f server/build.gradle.kts ] && tasks+=(:server:test)
   [ -f app/build.gradle.kts ] && tasks+=(:app:testDebugUnitTest)
   if [ "$MODE" = full ]; then
