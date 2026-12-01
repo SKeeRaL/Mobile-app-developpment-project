@@ -18,6 +18,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -34,6 +35,8 @@ import com.splittrip.app.ui.auth.RegisterViewModel
 import com.splittrip.app.ui.auth.WelcomeScreen
 import com.splittrip.app.ui.profile.ProfileScreen
 import com.splittrip.app.ui.theme.SplitTripTheme
+import com.splittrip.app.ui.trip.TripRoute
+import com.splittrip.app.ui.trip.TripViewModel
 import com.splittrip.app.ui.trips.NewTripRoute
 import com.splittrip.app.ui.trips.NewTripViewModel
 import com.splittrip.app.ui.trips.TripsRoute
@@ -49,6 +52,10 @@ private object Routes {
     const val TRIPS = "trips"
     const val NEW_TRIP = "trips/new"
     const val PROFILE = "profile"
+    const val TRIP_ARG = "tripId"
+    const val TRIP = "trips/{$TRIP_ARG}"
+
+    fun trip(tripId: String) = "trips/$tripId"
 }
 
 /**
@@ -134,7 +141,7 @@ private fun SignedInGraph(container: AppContainer, user: UserDto) {
                 today = LocalDate.now(container.clock),
                 onNewTrip = dropUnlessResumed { nav.navigate(Routes.NEW_TRIP) { launchSingleTop = true } },
                 onJoin = null,
-                onOpenTrip = null,
+                onOpenTrip = { id -> it.ifResumed { nav.navigate(Routes.trip(id)) { launchSingleTop = true } } },
                 onProfile = dropUnlessResumed { nav.navigate(Routes.PROFILE) { launchSingleTop = true } },
             )
         }
@@ -143,7 +150,19 @@ private fun SignedInGraph(container: AppContainer, user: UserDto) {
                 viewModel = viewModel { NewTripViewModel(container.tripRepository, user.displayName) },
                 ownName = user.displayName,
                 onBack = dropUnlessResumed { nav.popBackStack(Routes.TRIPS, inclusive = false) },
-                onCreated = { nav.popBackStack(Routes.TRIPS, inclusive = false) },
+                // The new trip replaces the form: Back from it goes to the list.
+                onCreated = { id -> nav.navigate(Routes.trip(id)) { popUpTo(Routes.TRIPS) { inclusive = false } } },
+            )
+        }
+        composable(Routes.TRIP) { entry ->
+            val tripId = entry.arguments?.getString(Routes.TRIP_ARG).orEmpty()
+            TripRoute(
+                viewModel = viewModel { TripViewModel(container.tripRepository, tripId, user.id) },
+                today = LocalDate.now(container.clock),
+                zone = container.clock.zone,
+                onBack = dropUnlessResumed { nav.popBackStack(Routes.TRIPS, inclusive = false) },
+                onAddExpense = {},
+                onOpenExpense = {},
             )
         }
         composable(Routes.PROFILE) {
@@ -154,6 +173,11 @@ private fun SignedInGraph(container: AppContainer, user: UserDto) {
             )
         }
     }
+}
+
+/** `dropUnlessResumed` for callbacks with an argument: ignored while a transition runs (no double push). */
+private inline fun NavBackStackEntry.ifResumed(block: () -> Unit) {
+    if (lifecycle.currentState == Lifecycle.State.RESUMED) block()
 }
 
 /** DESIGN §1 motion: 200 ms fade with an 8dp horizontal slide. */

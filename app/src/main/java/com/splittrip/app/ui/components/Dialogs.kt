@@ -3,6 +3,7 @@ package com.splittrip.app.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,16 +44,28 @@ fun ConfirmDialog(
     }
 }
 
-/** The dialog body without the window, so that it can be rendered in screenshot tests and previews. */
+/**
+ * The dialog body without the window, so that it can be rendered in screenshot tests and previews. [content] goes under
+ * the message (a text field in a form dialog).
+ */
 @Composable
-fun DialogPanel(title: String, message: String, modifier: Modifier = Modifier, buttons: @Composable () -> Unit) {
+fun DialogPanel(
+    title: String,
+    message: String?,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit = {},
+    buttons: @Composable () -> Unit,
+) {
     val colors = SplitTripTheme.colors
     Column(modifier.fillMaxWidth().background(colors.paper).semantics { paneTitle = title }) {
         EmphasisRule()
         Column(Modifier.padding(start = Space.xl, end = Space.xl, top = Space.xl)) {
             Text(title, style = SplitTripTheme.type.title, color = colors.ink)
-            Spacer(Modifier.height(Space.m))
-            Text(message, style = SplitTripTheme.type.body, color = colors.ink)
+            if (message != null) {
+                Spacer(Modifier.height(Space.m))
+                Text(message, style = SplitTripTheme.type.body, color = colors.ink)
+            }
+            content()
         }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = Space.m, vertical = Space.s),

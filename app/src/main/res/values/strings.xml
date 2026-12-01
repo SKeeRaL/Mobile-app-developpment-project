@@ -107,6 +107,106 @@
     <string name="error_dates_invalid">These dates are not valid. Pick them again.</string>
     <string name="error_people_invalid">Check the names: each must be different and 1 to 80 characters long.</string>
 
+    <!-- Trip screen -->
+    <string name="trip_label">Trip · %1$s</string>
+    <string name="trip_error_title">Couldn’t load this trip.</string>
+    <string name="tab_expenses">Expenses</string>
+    <string name="tab_balances">Balances</string>
+    <string name="tab_settle">Settle up</string>
+    <string name="tab_people">People</string>
+
+    <!-- Expenses tab -->
+    <string name="expenses_add">Add expense</string>
+    <string name="expenses_filter_all">All</string>
+    <string name="expenses_empty_title">No expenses yet.</string>
+    <string name="expenses_empty_body">Add the first one: how much, who paid, and who shares it.</string>
+    <string name="expenses_filter_empty_title">Nothing in this category.</string>
+    <string name="expenses_filter_empty_body">Pick another category or show all expenses.</string>
+    <string name="expense_paid_by">Paid by %1$s</string>
+    <!-- java.time pattern of the day headers ("Sat 14 Mar"); shown in uppercase. -->
+    <string name="pattern_day_header" translatable="false">EEE d MMM</string>
+    <string name="pattern_day_header_year" translatable="false">EEE d MMM yyyy</string>
+    <string name="category_food">Food</string>
+    <string name="category_transport">Transport</string>
+    <string name="category_lodging">Lodging</string>
+    <string name="category_activity">Activity</string>
+    <string name="category_shopping">Shopping</string>
+    <string name="category_other">Other</string>
+
+    <!-- Balances tab -->
+    <string name="balances_total_label">Total spent · %1$s</string>
+    <string name="balances_label">Balances</string>
+    <string name="balances_by_category">By category</string>
+    <string name="balances_empty_title">Nothing spent yet.</string>
+    <string name="balances_empty_body">Balances appear here once the first expense is added.</string>
+    <!-- %1$s = category, %2$s = amount, %3$d = percent of the total -->
+    <string name="category_share_spoken">%1$s, %2$s, %3$d percent</string>
+    <string name="percent_value">%1$d %%</string>
+
+    <!-- Settle up tab -->
+    <plurals name="settle_headline">
+        <item quantity="one">%d payment settles everything</item>
+        <item quantity="other">%d payments settle everything</item>
+    </plurals>
+    <plurals name="settle_saves">
+        <item quantity="one">Saves %d payment versus paying each expense separately.</item>
+        <item quantity="other">Saves %d payments versus paying each expense separately.</item>
+    </plurals>
+    <string name="settle_all_settled">All settled.</string>
+    <string name="settle_all_settled_body">Everyone is even. Recorded payments stay listed below.</string>
+    <string name="settle_nothing_title">Nothing to settle yet.</string>
+    <string name="settle_nothing_body">Once expenses are added, this shows the fewest payments that even everyone out.</string>
+    <string name="settle_transfer">%1$s pays %2$s</string>
+    <string name="settle_mark_paid">Mark as paid</string>
+    <string name="settle_confirm_title">Record this payment?</string>
+    <string name="settle_confirm_body">%1$s paid %2$s %3$s. Balances and the plan will update.</string>
+    <string name="settle_history">Payments recorded</string>
+    <string name="settle_payment">%1$s paid %2$s</string>
+    <string name="settle_delete_payment">Delete payment</string>
+    <string name="settle_delete_title">Delete this payment?</string>
+    <string name="settle_delete_body">%1$s paid %2$s %3$s. Deleting it puts this amount back into the balances.</string>
+    <string name="action_delete">Delete</string>
+    <string name="settle_share">Share plan</string>
+    <string name="settle_share_title">%1$s: settle-up plan</string>
+    <string name="settle_share_line">%1$s pays %2$s %3$s</string>
+    <string name="settle_share_settled">%1$s: everyone is settled.</string>
+    <string name="settle_share_chooser">Share the plan</string>
+    <string name="payment_recorded">Payment recorded.</string>
+    <string name="payment_deleted">Payment deleted.</string>
+    <string name="error_too_many_payments">This trip has too many payments. Delete old ones first.</string>
+
+    <!-- People tab -->
+    <string name="people_invite_label">Invite code</string>
+    <string name="people_invite_body">Friends join with this code from “Join with a code”.</string>
+    <string name="people_invite_copy">Copy</string>
+    <string name="people_invite_share">Share</string>
+    <string name="people_invite_new">New code</string>
+    <string name="people_invite_copied">Code copied.</string>
+    <string name="people_invite_share_text">Join “%1$s” on SplitTrip with the code %2$s</string>
+    <string name="people_invite_spoken">Invite code %1$s</string>
+    <string name="people_rotate_title">Replace the invite code?</string>
+    <string name="people_rotate_body">The current code stops working. People already in the trip stay in it.</string>
+    <string name="people_rotate_confirm">Replace</string>
+    <string name="people_label">People</string>
+    <string name="people_linked">Has joined</string>
+    <string name="people_not_linked">Not joined yet</string>
+    <string name="people_owner">Owner</string>
+    <string name="people_subtitle_owner">%1$s · %2$s</string>
+    <string name="people_rename_title">Rename %1$s</string>
+    <string name="people_rename_field">Name</string>
+    <string name="people_rename_save">Save</string>
+    <string name="people_remove">Remove from trip</string>
+    <string name="people_remove_title">Remove %1$s?</string>
+    <string name="people_remove_body">They disappear from this trip. Someone who paid or shares an expense can’t be removed.</string>
+    <string name="people_remove_body_linked">They lose access to this trip and the invite code is replaced. Someone who paid or shares an expense can’t be removed.</string>
+    <string name="people_remove_confirm">Remove</string>
+    <string name="person_added">Person added.</string>
+    <string name="person_renamed">Name changed.</string>
+    <string name="person_removed">Person removed.</string>
+    <string name="invite_code_rotated">New invite code ready.</string>
+    <string name="error_person_in_use">This person paid, shares an expense or is part of a payment, so they can’t be removed.</string>
+    <string name="error_person_is_owner">The trip owner can’t be removed.</string>
+
     <!-- Profile -->
     <string name="profile_label">Profile</string>
     <string name="profile_log_out">Log out</string>

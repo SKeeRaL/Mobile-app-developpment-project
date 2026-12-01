@@ -3,6 +3,7 @@ package com.splittrip.app.ui.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -82,22 +83,36 @@ fun BalanceRow(name: String, netMinor: Long, maxAbsMinor: Long, currency: Curren
     } else {
         stringResource(R.string.balance_spoken, name, words, amount)
     }
-    Row(
+    // Name and amount share the first line; the bar gets the full width below, where its length is readable.
+    // A settled row has no bar at all (a lone axis tick would read as a glitch).
+    Column(
         modifier.fillMaxWidth().heightIn(min = Size.touch).clearAndSetSemantics { contentDescription = spoken },
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            if (isMe) stringResource(R.string.person_you, name) else name,
-            style = SplitTripTheme.type.bodyStrong,
-            color = colors.ink,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(0.3f),
-        )
-        BalanceBar(netMinor, maxAbsMinor, Modifier.weight(0.35f).padding(horizontal = Space.m))
-        Column(Modifier.weight(0.35f), horizontalAlignment = Alignment.End) {
+        val shownName = if (isMe) stringResource(R.string.person_you, name) else name
+        val amount = @Composable {
             if (netMinor != 0L) MoneyText(netMinor, currency, signed = true)
             SectionLabel(words, color = if (netMinor == 0L) colors.muted else colors.ink)
+        }
+        if (isLargeFont()) {
+            // At a large font scale a long amount would squeeze the name into fragments: name first, amount below it.
+            Text(shownName, style = SplitTripTheme.type.bodyStrong, color = colors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) { amount() }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    shownName,
+                    style = SplitTripTheme.type.bodyStrong,
+                    color = colors.ink,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(end = Space.l),
+                )
+                Column(horizontalAlignment = Alignment.End) { amount() }
+            }
+        }
+        if (netMinor != 0L) {
+            Spacer(Modifier.height(Space.s))
+            BalanceBar(netMinor, maxAbsMinor)
         }
     }
 }

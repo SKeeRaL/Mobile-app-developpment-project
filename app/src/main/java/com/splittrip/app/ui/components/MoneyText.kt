@@ -1,5 +1,7 @@
 package com.splittrip.app.ui.components
 
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -27,9 +29,25 @@ fun MoneyText(
     style: TextStyle = SplitTripTheme.type.moneyRow,
     color: Color = SplitTripTheme.colors.ink,
     textAlign: TextAlign = TextAlign.End,
+    /**
+     * Hero amounts: kept on one line, the font steps down (to half size) when the number is wider than the space,
+     * instead of breaking it between two digits.
+     */
+    fitWidth: Boolean = false,
 ) {
     val locale = currentLocale()
     val text = remember(amountMinor, currency, signed, locale) { MoneyFormat.format(amountMinor, currency, signed, locale) }
+    if (fitWidth) {
+        BasicText(
+            text = text,
+            style = style.copy(fontFeatureSettings = TABULAR, color = color, textAlign = textAlign),
+            maxLines = 1,
+            softWrap = false,
+            autoSize = TextAutoSize.StepBased(minFontSize = style.fontSize * 0.5f, maxFontSize = style.fontSize),
+            modifier = modifier,
+        )
+        return
+    }
     Text(
         text = text,
         style = style.copy(fontFeatureSettings = TABULAR),
