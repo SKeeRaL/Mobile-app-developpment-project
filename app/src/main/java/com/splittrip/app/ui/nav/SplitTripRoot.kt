@@ -3,7 +3,6 @@ package com.splittrip.app.ui.nav
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -16,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,6 +41,7 @@ import com.splittrip.app.ui.join.JoinRoute
 import com.splittrip.app.ui.join.JoinViewModel
 import com.splittrip.app.ui.profile.ProfileRoute
 import com.splittrip.app.ui.profile.ProfileViewModel
+import com.splittrip.app.ui.theme.Motion
 import com.splittrip.app.ui.theme.SplitTripTheme
 import com.splittrip.app.ui.trip.TripRoute
 import com.splittrip.app.ui.trip.TripViewModel
@@ -110,7 +111,7 @@ private fun SignedOutGraph(container: AppContainer, expired: Boolean) {
         modifier = Modifier.background(SplitTripTheme.colors.paper),
         enterTransition = slide.enter,
         exitTransition = slide.exit,
-        popEnterTransition = slide.enter,
+        popEnterTransition = slide.popEnter,
         popExitTransition = slide.exit,
     ) {
         composable(Routes.WELCOME) {
@@ -150,7 +151,7 @@ private fun SignedInGraph(container: AppContainer, user: UserDto) {
         modifier = Modifier.background(SplitTripTheme.colors.paper),
         enterTransition = slide.enter,
         exitTransition = slide.exit,
-        popEnterTransition = slide.enter,
+        popEnterTransition = slide.popEnter,
         popExitTransition = slide.exit,
     ) {
         composable(Routes.TRIPS) {
@@ -245,18 +246,25 @@ private inline fun NavBackStackEntry.ifResumed(block: () -> Unit) {
     if (lifecycle.currentState == Lifecycle.State.RESUMED) block()
 }
 
-/** DESIGN §1 motion: 200 ms fade with an 8dp horizontal slide. */
+/**
+ * DESIGN §1 motion: the new screen fades in over 200 ms while sliding 8dp (from the right going forward, from the left
+ * going back), ease-out; the old one fades out in 150 ms. Nothing moves when the system removes animations.
+ */
 private class Slide(
     val enter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition,
     val exit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition,
+    val popEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition,
 )
 
 @Composable
 private fun rememberSlide(): Slide {
-    val offset = with(LocalDensity.current) { 8.dp.roundToPx() }
-    val spec = tween<Float>(durationMillis = 200, easing = FastOutSlowInEasing)
+    if (SplitTripTheme.reducedMotion) return Slide({ EnterTransition.None }, { ExitTransition.None }, { EnterTransition.None })
+    val offset = with(LocalDensity.current) { Motion.SLIDE_DP.dp.roundToPx() }
+    val fade = tween<Float>(Motion.MEDIUM_MS, easing = Motion.EaseOut)
+    val slide = tween<IntOffset>(Motion.MEDIUM_MS, easing = Motion.EaseOut)
     return Slide(
-        enter = { fadeIn(spec) + slideInHorizontally(tween(200, easing = FastOutSlowInEasing)) { offset } },
-        exit = { fadeOut(tween(150)) },
+        enter = { fadeIn(fade) + slideInHorizontally(slide) { offset } },
+        exit = { fadeOut(tween(Motion.SHORT_MS, easing = Motion.EaseOut)) },
+        popEnter = { fadeIn(fade) + slideInHorizontally(slide) { -offset } },
     )
 }

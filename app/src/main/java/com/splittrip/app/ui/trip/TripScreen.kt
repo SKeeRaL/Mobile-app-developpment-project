@@ -2,6 +2,9 @@ package com.splittrip.app.ui.trip
 
 import android.content.ClipData
 import android.content.Intent
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,6 +37,7 @@ import com.splittrip.app.ui.components.SecondaryButton
 import com.splittrip.app.ui.components.SkeletonRows
 import com.splittrip.app.ui.components.SplitTripSnackbarHost
 import com.splittrip.app.ui.components.TextTabs
+import com.splittrip.app.ui.theme.Motion
 import com.splittrip.app.ui.theme.Space
 import com.splittrip.app.ui.theme.SplitTripTheme
 import com.splittrip.core.Category
@@ -170,11 +174,18 @@ fun TripScreen(
                         )
                     }
                 }
-                is TripContent.Loaded -> when (state.tab) {
-                    TripTab.EXPENSES -> ExpensesTab(content.data, state.categoryFilter, today, actions)
-                    TripTab.BALANCES -> BalancesTab(content.data)
-                    TripTab.SETTLE -> SettleTab(content.data, state.locked, today, zone, actions)
-                    TripTab.PEOPLE -> PeopleTab(content.data, state, actions)
+                // DESIGN §1: switching tabs is a 150 ms cross-fade (instant when the system removes animations).
+                is TripContent.Loaded -> Crossfade(
+                    targetState = state.tab,
+                    animationSpec = if (SplitTripTheme.reducedMotion) snap() else tween(Motion.SHORT_MS, easing = Motion.EaseOut),
+                    label = "trip-tab",
+                ) { tab ->
+                    when (tab) {
+                        TripTab.EXPENSES -> ExpensesTab(content.data, state.categoryFilter, today, actions)
+                        TripTab.BALANCES -> BalancesTab(content.data)
+                        TripTab.SETTLE -> SettleTab(content.data, state.locked, today, zone, actions)
+                        TripTab.PEOPLE -> PeopleTab(content.data, state, actions)
+                    }
                 }
             }
             SplitTripSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))

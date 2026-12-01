@@ -24,6 +24,7 @@ fun SplitTripTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composa
     CompositionLocalProvider(
         LocalSplitTripColors provides colors,
         LocalSplitTripType provides type,
+        LocalReducedMotion provides rememberSystemReducedMotion(),
     ) {
         MaterialTheme(
             colorScheme = colors.toMaterial(),
@@ -38,6 +39,10 @@ object SplitTripTheme {
         @Composable @ReadOnlyComposable get() = LocalSplitTripColors.current
     val type: SplitTripType
         @Composable @ReadOnlyComposable get() = LocalSplitTripType.current
+
+    /** The system's "Remove animations" is on: show end states directly (DESIGN §1). See [Motion]. */
+    val reducedMotion: Boolean
+        @Composable @ReadOnlyComposable get() = LocalReducedMotion.current
 }
 
 private fun SplitTripColors.toMaterial(): ColorScheme {

@@ -1,5 +1,8 @@
 package com.splittrip.app.ui.trip
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,14 +13,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -37,6 +44,7 @@ import com.splittrip.app.ui.components.SectionLabel
 import com.splittrip.app.ui.components.TextAction
 import com.splittrip.app.ui.components.currentLocale
 import com.splittrip.app.ui.format.MoneyFormat
+import com.splittrip.app.ui.theme.Motion
 import com.splittrip.app.ui.theme.Space
 import com.splittrip.app.ui.theme.SplitTripTheme
 import com.splittrip.core.Currency
@@ -63,6 +71,7 @@ fun SettleTab(data: TripView, locked: Boolean, today: LocalDate, zone: ZoneId, a
     val locale = currentLocale()
     val dayMonth = stringResource(R.string.pattern_day_month)
     val dayMonthYear = stringResource(R.string.pattern_day_month_year)
+    val reveal = rememberStaggeredReveal(plan.transfers.size)
 
     LazyColumn(Modifier.fillMaxSize()) {
         item(key = "headline") {
@@ -94,8 +103,14 @@ fun SettleTab(data: TripView, locked: Boolean, today: LocalDate, zone: ZoneId, a
                 )
             }
         }
-        items(plan.transfers, key = { "${it.fromParticipantId}>${it.toParticipantId}" }) { transfer ->
-            TransferBlock(transfer, data, enabled = !locked, onMarkPaid = { confirming = transfer })
+        itemsIndexed(plan.transfers, key = { _, it -> "${it.fromParticipantId}>${it.toParticipantId}" }) { index, transfer ->
+            TransferBlock(
+                transfer,
+                data,
+                enabled = !locked,
+                onMarkPaid = { confirming = transfer },
+                modifier = Modifier.graphicsLayer { alpha = reveal.alpha(index) },
+            )
         }
         if (snapshot.payments.isNotEmpty()) {
             item(key = "history") {
@@ -167,9 +182,9 @@ fun SettleTab(data: TripView, locked: Boolean, today: LocalDate, zone: ZoneId, a
 
 /** "Alice pays Chloe" in `title`, the amount in `money` size on the next line, then *Mark as paid*. */
 @Composable
-private fun TransferBlock(transfer: TransferDto, data: TripView, enabled: Boolean, onMarkPaid: () -> Unit) {
+private fun TransferBlock(transfer: TransferDto, data: TripView, enabled: Boolean, onMarkPaid: () -> Unit, modifier: Modifier) {
     val colors = SplitTripTheme.colors
-    Column(Modifier.fillMaxWidth().padding(horizontal = Space.gutter)) {
+    Column(modifier.fillMaxWidth().padding(horizontal = Space.gutter)) {
         Hairline()
         Spacer(Modifier.height(Space.l))
         val from = data.nameOf(transfer.fromParticipantId)
@@ -193,6 +208,35 @@ private fun TransferBlock(transfer: TransferDto, data: TripView, enabled: Boolea
         TextAction(stringResource(R.string.settle_mark_paid), onMarkPaid, enabled = enabled, alignToGutter = true)
         Spacer(Modifier.height(Space.s))
     }
+}
+
+/**
+ * DESIGN §1, the one "delightful" moment: when Settle up opens, transfer `i` fades in over [Motion.MEDIUM_MS] starting
+ * `i ×` [Motion.STAGGER_MS] after the first. One clock drives every row, so a row scrolled away and back does not
+ * replay, and transfers added later (after a payment) simply appear. Nothing fades when the system removes animations.
+ */
+@Stable
+private class StaggeredReveal(private val elapsedMs: () -> Float, private val done: () -> Boolean) {
+    fun alpha(index: Int): Float {
+        if (done()) return 1f
+        val local = (elapsedMs() - index * Motion.STAGGER_MS) / Motion.MEDIUM_MS
+        return Motion.EaseOut.transform(local.coerceIn(0f, 1f))
+    }
+}
+
+@Composable
+private fun rememberStaggeredReveal(count: Int): StaggeredReveal {
+    val reduced = SplitTripTheme.reducedMotion
+    val clock = remember { Animatable(0f) }
+    var done by remember { mutableStateOf(reduced) }
+    LaunchedEffect(Unit) {
+        if (!done) {
+            val total = (Motion.MEDIUM_MS + Motion.STAGGER_MS * (count - 1).coerceAtLeast(0)).toFloat()
+            clock.animateTo(total, tween(total.toInt(), easing = LinearEasing))
+            done = true
+        }
+    }
+    return remember(clock) { StaggeredReveal({ clock.value }, { done }) }
 }
 
 /** A recorded payment: sentence and date, the amount, then *Delete payment* for its creator or the trip owner. */

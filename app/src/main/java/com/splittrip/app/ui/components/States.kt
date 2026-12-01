@@ -2,6 +2,7 @@ package com.splittrip.app.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,7 +20,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -87,10 +90,25 @@ fun SplitMark(modifier: Modifier = Modifier) {
     }
 }
 
-/** Thin 2dp indeterminate line under a header (DESIGN §2 skeleton loading). */
+/**
+ * Thin 2dp indeterminate line under a header (DESIGN §2 skeleton loading). With the system's animations removed it
+ * stands still: a third of the line in ink on the `rule` track, still announced as "in progress" by TalkBack.
+ */
 @Composable
 fun LoadingLine(modifier: Modifier = Modifier) {
     val colors = SplitTripTheme.colors
+    if (SplitTripTheme.reducedMotion) {
+        Box(
+            modifier
+                .fillMaxWidth()
+                .height(Size.emphasisRule)
+                .background(colors.rule)
+                .semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
+        ) {
+            Spacer(Modifier.fillMaxWidth(STILL_FRACTION).height(Size.emphasisRule).background(colors.ink))
+        }
+        return
+    }
     LinearProgressIndicator(
         modifier = modifier.fillMaxWidth().height(Size.emphasisRule),
         color = colors.ink,
@@ -98,6 +116,8 @@ fun LoadingLine(modifier: Modifier = Modifier) {
         gapSize = 0.dp,
     )
 }
+
+private const val STILL_FRACTION = 1f / 3f
 
 /** A `surface` placeholder rectangle (no shimmer); the caller decides its width. */
 @Composable

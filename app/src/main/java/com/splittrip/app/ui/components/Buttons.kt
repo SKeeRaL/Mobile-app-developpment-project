@@ -61,13 +61,19 @@ fun PrimaryButton(
         ),
         elevation = null,
     ) {
-        if (loading) {
+        if (loading && SplitTripTheme.reducedMotion) {
+            // A still three-quarter ring: the same "working" shape without the spin (system animations removed).
+            CircularProgressIndicator(progress = { STILL_PROGRESS }, Modifier.size(20.dp), color = content, strokeWidth = 2.dp,
+                trackColor = Color.Transparent)
+        } else if (loading) {
             CircularProgressIndicator(Modifier.size(20.dp), color = content, strokeWidth = 2.dp)
         } else {
             Text(text, style = SplitTripTheme.type.bodyStrong, textAlign = TextAlign.Center)
         }
     }
 }
+
+private const val STILL_PROGRESS = 0.75f
 
 /** 1dp ink outline, same metrics as [PrimaryButton]. */
 @Composable
