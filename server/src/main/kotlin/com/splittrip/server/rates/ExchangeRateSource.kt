@@ -6,8 +6,10 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.get
-import io.ktor.client.statement.bodyAsText
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.isSuccess
+import io.ktor.utils.io.readRemaining
+import kotlinx.io.readByteArray
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -22,7 +24,19 @@ import java.time.Instant
  */
 data class RateTable(val asOf: String, val perUsd: Map<Currency, BigDecimal>) {
     init {
-        require(Currency.entries.all { (perUsd[it]?.signum() ?: 0) > 0 }) { "every supported currency needs a positive rate" }
+        require(Currency.entries.all { perUsd[it]?.let(::isSane) == true }) { "every supported currency needs a sane positive rate" }
+    }
+
+    companion object {
+        private val MIN = BigDecimal("0.000001")
+        private val MAX = BigDecimal("1000000000")
+
+        /**
+         * Bounds that keep the cross-rate division cheap and meaningful: 10^-6 ≤ value ≤ 10^9 with at most 20 decimals
+         * (a value like `1e-999999999` from a broken provider would otherwise make the division build a huge number).
+         */
+        private fun isSane(value: BigDecimal): Boolean =
+            value.precision() <= 30 && value.scale() <= 20 && value >= MIN && value <= MAX
     }
 }
 
@@ -40,11 +54,16 @@ class OpenErApiSource(private val baseUrl: String, private val client: HttpClien
     override suspend fun fetch(): RateTable {
         val response = client.get(baseUrl.trimEnd('/') + "/USD")
         check(response.status.isSuccess()) { "rate provider answered ${response.status.value}" }
-        return parse(response.bodyAsText())
+        val bytes = response.bodyAsChannel().readRemaining(MAX_BODY_BYTES + 1).readByteArray()
+        check(bytes.size <= MAX_BODY_BYTES) { "rate provider answer is too large" }
+        return parse(bytes.decodeToString())
     }
 
     companion object {
         private const val TIMEOUT_MS = 5_000L
+
+        /** The real answer is about 4 KB; anything much bigger is not a rate table. */
+        private const val MAX_BODY_BYTES = 256L * 1024
 
         fun defaultClient() = HttpClient(OkHttp) {
             install(HttpTimeout) {

@@ -94,9 +94,29 @@ class RatesTest {
 
     @Test
     fun `absurd provider data is refused like an outage`() = runBlocking {
-        val absurd = RateTable(TEST_RATES.asOf, TEST_RATES.perUsd + (Currency.KRW to BigDecimal("1E-12")))
+        // Values outside 1e-6..1e9 or with huge exponents cannot even form a table.
+        for (bad in listOf("1E-12", "1E-999999999", "2E+9", "0.000000000000000000001")) {
+            assertFailsWith<IllegalArgumentException>(bad) { RateTable(TEST_RATES.asOf, TEST_RATES.perUsd + (Currency.KRW to BigDecimal(bad))) }
+        }
+        // In range one by one, but 1 KRW would be worth 10^15 JPY: refused like an outage.
+        val absurd = RateTable(
+            TEST_RATES.asOf,
+            TEST_RATES.perUsd + (Currency.KRW to BigDecimal("0.000001")) + (Currency.JPY to BigDecimal("1000000000")),
+        )
         val service = RateService(database(), FakeRateSource(absurd), MutableClock())
         assertEquals(FallbackRates.TABLE to RateSource.FALLBACK, service.table())
+    }
+
+    @Test
+    fun `a corrupt rate cache is ignored instead of failing every request`() = runBlocking {
+        val clock = MutableClock()
+        val db = database()
+        RateService(db, FakeRateSource(), clock).table()
+        org.jetbrains.exposed.v1.jdbc.transactions.transaction(db) {
+            exec("UPDATE rate_cache SET rate = 'not-a-number' WHERE quote = 'KRW'")
+        }
+        val restarted = RateService(db, FakeRateSource(table = null), clock)
+        assertEquals(FallbackRates.TABLE to RateSource.FALLBACK, restarted.table())
     }
 
     @Test

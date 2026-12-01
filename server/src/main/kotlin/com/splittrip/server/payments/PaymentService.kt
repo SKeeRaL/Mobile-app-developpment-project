@@ -40,7 +40,8 @@ class PaymentService(private val db: Database, private val clock: Clock) {
         validate {
             check(isId(request.fromParticipantId), "fromParticipantId", "Unknown person")
             check(isId(request.toParticipantId), "toParticipantId", "Unknown person")
-            check(note == null || Limits.isNote(note), "note", "Notes have at most ${Limits.NOTE_MAX} characters")
+            check(note == null || Limits.isNoteLength(note), "note", "Notes have at most ${Limits.NOTE_MAX} characters")
+            check(note == null || Limits.isNoteText(note), "note", "Notes cannot contain control characters")
             Money.validatePayment(request.fromParticipantId, request.toParticipantId, request.amountMinor)
                 ?.let { check(false, it.field, it.describe()) }
         }

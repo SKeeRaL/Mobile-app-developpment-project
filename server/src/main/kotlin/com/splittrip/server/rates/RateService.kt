@@ -61,17 +61,20 @@ class RateService(
         cached?.takeIf { Duration.between(it.fetchedAt, now) < ttl }?.let { return@withLock it.table to RateSource.LIVE }
         val failedRecently = lastFailure?.let { Duration.between(it, now) < retryAfterFailure } ?: false
         if (!failedRecently) {
-            try {
-                val fresh = Cached(source.fetch().also(::requireUsable), now)
-                saveCache(fresh)
-                cached = fresh
-                lastFailure = null
-                return@withLock fresh.table to RateSource.LIVE
+            val fresh = try {
+                Cached(source.fetch().also(::requireUsable), now)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 lastFailure = now
                 log.warn("live exchange rates unavailable: {}", e.toString())
+                null
+            }
+            if (fresh != null) {
+                cached = fresh
+                lastFailure = null
+                saveCache(fresh)
+                return@withLock fresh.table to RateSource.LIVE
             }
         }
         cached?.let { it.table to RateSource.CACHE } ?: (FallbackRates.TABLE to RateSource.FALLBACK)
@@ -91,30 +94,47 @@ class RateService(
         return RatesDto(base = base, asOf = table.asOf, source = source, rates = rates)
     }
 
-    private suspend fun loadCache(): Cached? = db.tx {
-        val rows = RateCacheTable.selectAll().where { RateCacheTable.base eq PIVOT }.toList()
-        val perUsd = rows.mapNotNull { row ->
-            Currency.fromCode(row[RateCacheTable.quote])?.let { it to BigDecimal(row[RateCacheTable.rate]) }
-        }.toMap()
-        if (rows.isEmpty() || !Currency.entries.all { (perUsd[it]?.signum() ?: 0) > 0 }) {
-            null
-        } else {
-            val first = rows.first()
-            Cached(RateTable(first[RateCacheTable.asOf], perUsd), Timestamps.parse(first[RateCacheTable.fetchedAt]))
+    /** The persisted table, or `null` when there is none or it cannot be used (a bad cache is ignored, never fatal). */
+    private suspend fun loadCache(): Cached? = try {
+        db.tx {
+            val rows = RateCacheTable.selectAll().where { RateCacheTable.base eq PIVOT }.toList()
+            val perUsd = rows.mapNotNull { row ->
+                Currency.fromCode(row[RateCacheTable.quote])?.let { it to BigDecimal(row[RateCacheTable.rate]) }
+            }.toMap()
+            if (rows.isEmpty() || !Currency.entries.all { (perUsd[it]?.signum() ?: 0) > 0 }) {
+                null
+            } else {
+                val first = rows.first()
+                Cached(RateTable(first[RateCacheTable.asOf], perUsd).also(::requireUsable), Timestamps.parse(first[RateCacheTable.fetchedAt]))
+            }
         }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        log.warn("ignoring unusable rate cache: {}", e.toString())
+        null
     }
 
-    private suspend fun saveCache(fresh: Cached) = db.tx {
-        RateCacheTable.deleteWhere { RateCacheTable.base eq PIVOT }
-        fresh.table.perUsd.forEach { (currency, value) ->
-            RateCacheTable.insert {
-                it[base] = PIVOT
-                it[quote] = currency.name
-                it[rate] = value.toPlainString()
-                it[asOf] = fresh.table.asOf
-                it[fetchedAt] = Timestamps.format(fresh.fetchedAt)
-                it[rateSource] = RateSource.LIVE.name
+    /** Persists a fresh table; a failure only costs the cache after a restart, so it is logged, not propagated. */
+    private suspend fun saveCache(fresh: Cached) {
+        try {
+            db.tx {
+                RateCacheTable.deleteWhere { RateCacheTable.base eq PIVOT }
+                fresh.table.perUsd.forEach { (currency, value) ->
+                    RateCacheTable.insert {
+                        it[base] = PIVOT
+                        it[quote] = currency.name
+                        it[rate] = value.toPlainString()
+                        it[asOf] = fresh.table.asOf
+                        it[fetchedAt] = Timestamps.format(fresh.fetchedAt)
+                        it[rateSource] = RateSource.LIVE.name
+                    }
+                }
             }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            log.warn("could not persist the rate cache: {}", e.toString())
         }
     }
 

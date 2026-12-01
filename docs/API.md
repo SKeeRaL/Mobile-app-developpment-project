@@ -44,7 +44,7 @@ amounts 1 … 10^12 minor units; rates > 0, ≤ 10^6, ≤ 8 decimals.
 | Read the trip and everything in it | ✓ | | ✓ |
 | Add or rename people, add expenses and payments | ✓ | | ✓ |
 | Edit / delete an expense, delete a payment | | ✓ | ✓ |
-| Edit / delete the trip, remove a person | | | ✓ |
+| Edit / delete the trip, remove a person, new invite code | | | ✓ |
 
 A *member* is an account linked to one of the trip's participants (by creating the trip or joining it).
 
@@ -126,6 +126,9 @@ The code is case-insensitive. With `claimParticipantId`, the caller takes over t
 without it, a new person named after the account is added. Answers the trip detail. Joining a trip one is already in
 returns it unchanged. Errors: `404` unknown code, `409 PARTICIPANT_LINKED`, `409 ALREADY_MEMBER`, `409 TRIP_FULL`.
 
+### `POST /trips/{tripId}/invite-code` (owner)
+No body. Replaces the invite code and answers the trip detail with the new `inviteCode`; the old code stops working.
+
 ## People
 
 ### `POST /trips/{tripId}/participants` → 201
@@ -136,7 +139,8 @@ returns it unchanged. Errors: `404` unknown code, `409 PARTICIPANT_LINKED`, `409
 
 ### `DELETE /trips/{tripId}/participants/{participantId}` (owner) → 204
 `409 PARTICIPANT_IN_USE` if the person paid, shares an expense or appears in a payment; `409 PARTICIPANT_IS_OWNER` for
-the owner's own participant. Removing a linked person removes that account's access to the trip.
+the owner's own participant. Removing a linked person removes that account's access to the trip and replaces the
+invite code, so they cannot rejoin with the code they knew.
 
 ## Expenses
 

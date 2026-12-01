@@ -46,9 +46,11 @@ object Limits {
         return date.takeIf { it.year in 1900..2999 }
     }
 
-    /** A free-text note: at most [NOTE_MAX] code points, no control characters other than line breaks and tabs. */
-    fun isNote(value: String): Boolean =
-        value.codePointCount(0, value.length) <= NOTE_MAX && !NOTE_FORBIDDEN.containsMatchIn(value)
+    /** A free-text note of at most [NOTE_MAX] code points. */
+    fun isNoteLength(value: String): Boolean = value.codePointCount(0, value.length) <= NOTE_MAX
 
-    private val NOTE_FORBIDDEN = Regex("""[\p{Cc}\p{Cf}&&[^\n\t]]""")
+    /** No control or format characters other than line breaks (`\n`, `\r`) and tabs. */
+    fun isNoteText(value: String): Boolean = !NOTE_FORBIDDEN.containsMatchIn(value)
+
+    private val NOTE_FORBIDDEN = Regex("""[\p{Cc}\p{Cf}&&[^\n\r\t]]""")
 }

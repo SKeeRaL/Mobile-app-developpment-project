@@ -8,8 +8,18 @@ import com.splittrip.core.api.ExpenseDto
 import com.splittrip.core.api.ExpenseSplitDto
 import com.splittrip.core.api.SplitInputDto
 import com.splittrip.core.api.UpdateTripRequest
+import com.splittrip.server.db.ExpenseSplitsTable
+import com.splittrip.server.db.ExpensesTable
+import com.splittrip.server.db.ParticipantsTable
+import com.splittrip.server.db.PaymentsTable
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+import org.jetbrains.exposed.v1.jdbc.selectAll
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.junit.jupiter.api.io.TempDir
 import java.math.BigDecimal
 import java.nio.file.Path
@@ -189,10 +199,56 @@ class ExpenseRoutesTest {
         val t = client.sharedTrip()
         val ok = client.addExpense(t.owner.token, t.trip.id, equalExpense("Bus", 1_500, t.ownerPid, t.allPids, category = Category.TRANSPORT))
         assertEquals(Category.TRANSPORT, ok.category)
-        val raw = mapOf(
-            "title" to "Bus", "category" to "PLANE", "amountMinor" to "1500", "currency" to "KRW",
-            "paidByParticipantId" to t.ownerPid, "mode" to "EQUAL", "spentOn" to "2026-12-04",
+        fun body(category: String) = buildJsonObject {
+            put("title", "Bus")
+            put("category", category)
+            put("amountMinor", 1_500)
+            put("currency", "KRW")
+            put("paidByParticipantId", t.ownerPid)
+            put("mode", "EQUAL")
+            putJsonArray("splits") { t.allPids.forEach { pid -> addJsonObject { put("participantId", pid) } } }
+            put("spentOn", "2026-12-04")
+        }
+        // The same complete body is accepted with a known category, so only the category can cause the 400.
+        client.postJson("${t.base}/expenses", body("FOOD"), t.owner.token).ok<ExpenseDto>(HttpStatusCode.Created)
+        val error = client.postJson("${t.base}/expenses", body("PLANE"), t.owner.token).assertError(HttpStatusCode.BadRequest, "VALIDATION")
+        assertEquals(null, error.error.fields)
+    }
+
+    @Test
+    fun `converted shares distribute the leftover base units by largest remainder`() = withServer(dir) { _, client ->
+        val t = client.sharedTrip(baseCurrency = Currency.EUR)
+        // 1 000 JPY at 0.00533333 EUR = 5.33 EUR. JPY shares 334/333/333 (extra yen to the smallest id); base 533 cents:
+        // 178.022 / 177.489 / 177.489 → floors 178/177/177, one cent left → the larger remainder, tie → smaller id.
+        val expense = client.addExpense(t.owner.token, t.trip.id, equalExpense("Onigiri", 1_000, t.ownerPid, t.allPids, Currency.JPY))
+        assertEquals("0.00533333" to 533L, expense.rate to expense.baseAmountMinor)
+        val ids = t.allPids.sorted()
+        assertEquals(
+            listOf(ExpenseSplitDto(ids[0], null, 334, 178), ExpenseSplitDto(ids[1], null, 333, 178), ExpenseSplitDto(ids[2], null, 333, 177)),
+            expense.splits,
         )
-        client.postJson("${t.base}/expenses", raw, t.owner.token).assertError(HttpStatusCode.BadRequest, "VALIDATION")
+    }
+
+    @Test
+    fun `notes keep line breaks, including CRLF, but no other control characters`() = withServer(dir) { _, client ->
+        val t = client.sharedTrip()
+        val ok = equalExpense("Lunch", 9_000, t.ownerPid, t.allPids)
+        assertEquals("a\r\nb\tc", client.addExpense(t.owner.token, t.trip.id, ok.copy(note = "a\r\nb\tc")).note)
+        val error = client.postJson("${t.base}/expenses", ok.copy(note = "a\u0000b"), t.owner.token).assertError(HttpStatusCode.BadRequest, "VALIDATION")
+        assertEquals("Notes cannot contain control characters", error.error.fields!!["note"])
+    }
+
+    @Test
+    fun `deleting a trip removes its expenses, splits and payments`() = withServer(dir) { ctx, client ->
+        val t = client.sharedTrip()
+        client.addExpense(t.owner.token, t.trip.id, equalExpense("Dinner", 9_000, t.ownerPid, t.allPids))
+        client.addPayment(t.owner.token, t.trip.id, t.secondPid, t.ownerPid, 3_000)
+        assertEquals(HttpStatusCode.NoContent, client.deleteWith(t.base, t.owner.token).status)
+        transaction(ctx.db) {
+            assertEquals(0, ExpensesTable.selectAll().count())
+            assertEquals(0, ExpenseSplitsTable.selectAll().count())
+            assertEquals(0, PaymentsTable.selectAll().count())
+            assertEquals(0, ParticipantsTable.selectAll().count())
+        }
     }
 }

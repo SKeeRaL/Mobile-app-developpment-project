@@ -89,7 +89,8 @@ class ExpenseService(private val db: Database, private val rates: RateService, p
             requireSameBase(membership, base)
             val current = findOr404(tripId, expenseId)
             membership.requireCreatorOrOwner(current.createdByUserId)
-            if (current.updatedAt != existing.updatedAt) {
+            // Whole-content comparison: timestamps alone have only millisecond precision.
+            if (current != existing) {
                 throw ApiException.conflict("EXPENSE_CHANGED", "Someone changed this expense meanwhile; reload it and try again")
             }
             requireTripParticipants(tripId, request.paidByParticipantId, input.spec.participants)
@@ -119,7 +120,8 @@ class ExpenseService(private val db: Database, private val rates: RateService, p
         val spec = SplitCalculator.specOf(request.mode, request.splits.map { it.participantId to it.value })
         validate {
             check(Limits.isName(title, Limits.TITLE_MAX), "title", "Enter a title of 1 to ${Limits.TITLE_MAX} characters")
-            check(note == null || Limits.isNote(note), "note", "Notes have at most ${Limits.NOTE_MAX} characters")
+            check(note == null || Limits.isNoteLength(note), "note", "Notes have at most ${Limits.NOTE_MAX} characters")
+            check(note == null || Limits.isNoteText(note), "note", "Notes cannot contain control characters")
             check(Limits.parseDate(request.spentOn) != null, "spentOn", "Use the format yyyy-MM-dd")
             check(request.rateOverride == null || rateOverride != null, "rateOverride", "Write the rate as a decimal number, e.g. 1480.55")
             check(isId(request.paidByParticipantId), "paidByParticipantId", "Unknown person")

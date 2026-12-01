@@ -45,6 +45,7 @@ class AuthorizationMatrixTest {
             Call(HttpMethod.Get, base),
             Call(HttpMethod.Patch, base, UpdateTripRequest(name = "Hacked")),
             Call(HttpMethod.Delete, base),
+            Call(HttpMethod.Post, "$base/invite-code"),
             Call(HttpMethod.Post, "$base/participants", ParticipantRequest("Eve")),
             Call(HttpMethod.Patch, "$base/participants/${t.secondPid}", ParticipantRequest("Eve")),
             Call(HttpMethod.Delete, "$base/participants/${t.thirdPid}"),
@@ -118,6 +119,7 @@ class AuthorizationMatrixTest {
         // Owner-only routes: 403 for a member.
         client.sendJson(HttpMethod.Patch, t.base, UpdateTripRequest(name = "Mine"), member).assertError(HttpStatusCode.Forbidden, "FORBIDDEN")
         client.deleteWith(t.base, member).assertError(HttpStatusCode.Forbidden, "FORBIDDEN")
+        client.send(Call(HttpMethod.Post, "${t.base}/invite-code"), member).assertError(HttpStatusCode.Forbidden, "FORBIDDEN")
         client.deleteWith("${t.base}/participants/${t.thirdPid}", member).assertError(HttpStatusCode.Forbidden, "FORBIDDEN")
         // Items created by the owner: a member cannot change them.
         client.sendJson(HttpMethod.Put, "${t.base}/expenses/${ownerExpense.id}", equalExpense("Mine", 1, t.secondPid, t.allPids), member)

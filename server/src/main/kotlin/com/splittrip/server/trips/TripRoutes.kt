@@ -30,6 +30,7 @@ fun Route.tripRoutes(trips: TripService) {
                 trips.delete(call.currentUserId(), call.tripId())
                 call.respond(HttpStatusCode.NoContent)
             }
+            post("/invite-code") { call.respond(trips.rotateInviteCode(call.currentUserId(), call.tripId())) }
             route("/participants") {
                 post {
                     val participant = trips.addParticipant(call.currentUserId(), call.tripId(), call.receive<ParticipantRequest>())

@@ -100,6 +100,10 @@ object TripRepository {
         }
     }
 
+    fun updateInviteCode(tripId: String, code: String) {
+        TripsTable.update({ TripsTable.id eq tripId }) { it[inviteCode] = code }
+    }
+
     /** Deletes the trip; participants, expenses (with their splits) and payments go with it (ON DELETE CASCADE). */
     fun deleteTrip(tripId: String) {
         TripsTable.deleteWhere { TripsTable.id eq tripId }

@@ -214,6 +214,36 @@ class TripRoutesTest {
     }
 
     @Test
+    fun `a removed member cannot rejoin with the old code, and the owner can rotate the code`() = withServer(dir) { _, client ->
+        val owner = client.register("owner@example.com", name = "Owner")
+        val mallory = client.register("mallory@example.com", name = "Mallory")
+        val member = client.register("member@example.com", name = "Member")
+        val trip = client.createTrip(owner.token, CreateTripRequest("T", Currency.KRW))
+        val joined: TripDetailDto = client.postJson("/api/v1/trips/join", JoinTripRequest(trip.inviteCode), mallory.token).ok()
+        val malloryPid = joined.participants.first { it.userId == mallory.user.id }.id
+
+        assertEquals(HttpStatusCode.NoContent, client.deleteWith("/api/v1/trips/${trip.id}/participants/$malloryPid", owner.token).status)
+        client.getWith("/api/v1/trips/${trip.id}", mallory.token).assertError(HttpStatusCode.NotFound, "NOT_FOUND")
+        client.postJson("/api/v1/trips/join", JoinTripRequest(trip.inviteCode), mallory.token).assertError(HttpStatusCode.NotFound, "NOT_FOUND")
+        val afterRemoval: TripDetailDto = client.getWith("/api/v1/trips/${trip.id}", owner.token).ok()
+        assertTrue(afterRemoval.inviteCode != trip.inviteCode && TripService.isInviteCode(afterRemoval.inviteCode))
+
+        // Explicit rotation: owner only; the previous code stops working.
+        client.postJson("/api/v1/trips/join", JoinTripRequest(afterRemoval.inviteCode), member.token).ok<TripDetailDto>()
+        client.postJson("/api/v1/trips/${trip.id}/invite-code", "", member.token).assertError(HttpStatusCode.Forbidden, "FORBIDDEN")
+        val rotated: TripDetailDto = client.postJson("/api/v1/trips/${trip.id}/invite-code", "", owner.token).ok()
+        assertTrue(rotated.inviteCode != afterRemoval.inviteCode)
+        val late = client.register("late@example.com", name = "Late")
+        client.postJson("/api/v1/trips/join", JoinTripRequest(afterRemoval.inviteCode), late.token).assertError(HttpStatusCode.NotFound, "NOT_FOUND")
+        client.postJson("/api/v1/trips/join", JoinTripRequest(rotated.inviteCode), late.token).ok<TripDetailDto>()
+
+        // Removing an unlinked person keeps the code.
+        val added: ParticipantDto = client.postJson("/api/v1/trips/${trip.id}/participants", ParticipantRequest("Ghost"), owner.token).ok(HttpStatusCode.Created)
+        client.deleteWith("/api/v1/trips/${trip.id}/participants/${added.id}", owner.token)
+        assertEquals(rotated.inviteCode, client.getWith("/api/v1/trips/${trip.id}", owner.token).ok<TripDetailDto>().inviteCode)
+    }
+
+    @Test
     fun `a trip holds at most 50 people`() = withServer(dir) { _, client ->
         val owner = client.register("owner@example.com", name = "Owner")
         val trip = client.createTrip(owner.token, CreateTripRequest("Big", Currency.KRW, participantNames = (1..49).map { "P$it" }))

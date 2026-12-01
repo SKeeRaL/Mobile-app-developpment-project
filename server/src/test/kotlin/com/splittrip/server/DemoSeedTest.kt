@@ -1,6 +1,7 @@
 package com.splittrip.server
 
 import com.splittrip.core.Currency
+import com.splittrip.core.RateSource
 import com.splittrip.core.SplitMode
 import com.splittrip.core.api.AuthResponse
 import com.splittrip.core.api.BalancesResponse
@@ -46,10 +47,23 @@ class DemoSeedTest {
         assertEquals(SplitMode.entries.toSet(), parisExpenses.map { it.mode }.toSet())
         assertEquals(setOf(Currency.EUR, Currency.KRW), parisExpenses.map { it.currency }.toSet())
         assertEquals(1, client.getWith("/api/v1/trips/${paris.id}/payments", tokens[0]).ok<List<PaymentDto>>().size)
+        val dutyFree = parisExpenses.single { it.currency == Currency.KRW }
+        assertEquals(Triple("0.00069", RateSource.MANUAL, 5_865L), Triple(dutyFree.rate, dutyFree.rateSource, dutyFree.baseAmountMinor))
+        // Hand-computed (€): Erwan paid 480 and received 30; Noah owes 48.16 and paid 30 of it.
+        assertEquals(
+            listOf("Erwan" to 23_234L, "Noah" to -1_816L, "리쥔이" to -15_768L, "Camille" to -5_650L),
+            client.getWith("/api/v1/trips/${paris.id}/balances", tokens[1]).ok<BalancesResponse>().balances.map { it.name to it.netMinor },
+        )
+        assertEquals(3, client.getWith("/api/v1/trips/${paris.id}/settlement", tokens[0]).ok<SettlementDto>().transfers.size)
 
         val busan = trips.first { it.name == "Busan MT" }
         assertEquals(5, busan.memberCount)
         val busanExpenses: List<ExpenseDto> = client.getWith("/api/v1/trips/${busan.id}/expenses", tokens[0]).ok()
-        assertTrue(busanExpenses.any { it.currency == Currency.USD })
+        val souvenirs = busanExpenses.single { it.currency == Currency.USD }
+        assertEquals(Triple("1450", RateSource.MANUAL, 65_250L), Triple(souvenirs.rate, souvenirs.rateSource, souvenirs.baseAmountMinor))
+        assertEquals(
+            listOf("Erwan" to 171_800L, "Noah" to 112_800L, "리쥔이" to -129_825L, "Minji" to -50_200L, "Junho" to -104_575L),
+            client.getWith("/api/v1/trips/${busan.id}/balances", tokens[0]).ok<BalancesResponse>().balances.map { it.name to it.netMinor },
+        )
     }
 }

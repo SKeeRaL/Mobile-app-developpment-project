@@ -20,6 +20,8 @@ import java.time.LocalDate
 /**
  * Demo data of SPEC 10, created through the services (same validation and `:core` computations as the API) when
  * `SEED=true` and the database has no account yet. Dates are relative to today so the data never looks stale.
+ * Foreign-currency expenses carry fixed manual rates, so the demo numbers are the same every day and the server
+ * start never waits for the rate provider (DECISIONS D-032).
  */
 object DemoSeed {
     const val PASSWORD = "demo-1234"
@@ -82,10 +84,11 @@ object DemoSeed {
             )
             expense(
                 rijun, trip, "Duty-free cosmetics", Category.SHOPPING, 85_000, Currency.KRW, r, listOf(e, n, r), start.minusDays(1),
-                SplitMode.PERCENT, listOf(2_500, 2_500, 5_000),
+                SplitMode.PERCENT, listOf(2_500, 2_500, 5_000), rateOverride = "0.00069",
             )
             expense(noah, trip, "Taxi to the airport", Category.TRANSPORT, 6_000, Currency.EUR, n, all, start.plusDays(4))
-            context.payments.create(noah, trip.id, PaymentRequest(n, e, 5_000, "Bank transfer"))
+            // Noah owes €48.16; he has paid €30 of it so far.
+            context.payments.create(noah, trip.id, PaymentRequest(n, e, 3_000, "Bank transfer"))
         }
 
         /** SPEC 10 #3: KRW trip with five people and a USD expense. */
@@ -98,7 +101,10 @@ object DemoSeed {
             expense(noah, trip, "Pension by the beach", Category.LODGING, 250_000, Currency.KRW, n, all, start)
             expense(erwan, trip, "BBQ groceries", Category.FOOD, 87_000, Currency.KRW, m, all, start)
             expense(rijun, trip, "Karaoke", Category.ACTIVITY, 40_000, Currency.KRW, r, listOf(n, r, m, j), start.plusDays(1))
-            expense(rijun, trip, "Souvenirs (online, USD)", Category.SHOPPING, 4_500, Currency.USD, j, listOf(r, j), start.plusDays(1))
+            expense(
+                rijun, trip, "Souvenirs (online, USD)", Category.SHOPPING, 4_500, Currency.USD, j, listOf(r, j), start.plusDays(1),
+                rateOverride = "1450",
+            )
         }
 
         private suspend fun trip(name: String, base: Currency, start: LocalDate, end: LocalDate, others: List<String>): TripDetailDto {
@@ -123,11 +129,12 @@ object DemoSeed {
             spentOn: LocalDate,
             mode: SplitMode = SplitMode.EQUAL,
             values: List<Long>? = null,
+            rateOverride: String? = null,
         ) {
             val splits = sharedBy.mapIndexed { i, id -> SplitInputDto(id, values?.get(i)) }
             context.expenses.create(
                 creator, trip.id,
-                ExpenseRequest(title, category, amountMinor, currency, paidBy, mode, splits, spentOn.toString()),
+                ExpenseRequest(title, category, amountMinor, currency, paidBy, mode, splits, spentOn.toString(), rateOverride = rateOverride),
             )
         }
 

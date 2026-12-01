@@ -194,7 +194,10 @@ class TripService(
         }
     }
 
-    /** Owner only. People referenced by an expense or a payment stay (409); the owner cannot remove themselves. */
+    /**
+     * Owner only. People referenced by an expense or a payment stay (409); the owner cannot remove themselves.
+     * Removing a linked person also replaces the invite code, so that they cannot simply join again with the old one.
+     */
     suspend fun removeParticipant(userId: String, tripId: String, participantId: String) = db.tx {
         val membership = requireMembership(tripId, userId)
         membership.requireOwner()
@@ -206,6 +209,16 @@ class TripService(
             throw ApiException.conflict("PARTICIPANT_IN_USE", "${participant.name} appears in expenses or payments")
         }
         TripRepository.deleteParticipant(participant.id)
+        if (participant.userId != null) TripRepository.updateInviteCode(tripId, newInviteCode())
+    }
+
+    /** Owner only: replaces the invite code (the old one stops working). */
+    suspend fun rotateInviteCode(userId: String, tripId: String): TripDetailDto = db.tx {
+        val membership = requireMembership(tripId, userId)
+        membership.requireOwner()
+        val code = newInviteCode()
+        TripRepository.updateInviteCode(tripId, code)
+        membership.trip.copy(inviteCode = code).toDetailDto(TripRepository.participants(tripId))
     }
 
     private fun validName(raw: String): String {
