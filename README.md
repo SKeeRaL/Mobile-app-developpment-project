@@ -18,7 +18,8 @@ Course project — Chung-Ang University, *Application Development for Mobile Com
   converted once with a rate snapshot (automatic from a public exchange-rate API, or typed by hand).
 - Balances per person, spending by category, and a **settle-up plan with the minimum number of payments**
   (the Jeju demo: 2 payments instead of 6). Payments can be marked as paid and the plan updates.
-- Light and dark theme (or follow the system), layouts that hold at font scale 1.5 and on 320 × 640 dp screens.
+- English, Korean and French (switchable in the app), light and dark theme (or follow the system), layouts that hold at
+  font scale 1.5 and on 320 × 640 dp screens.
 
 ## Architecture
 

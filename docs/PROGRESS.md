@@ -13,8 +13,8 @@ STATUS: IN_PROGRESS
 | M3 Server domain | done | 2026-12-02; 65 server tests, `scripts/smoke.sh` green (in `check.sh --full`); code-reviewer: no HIGH, all MEDIUM + most LOW fixed (D-032) |
 | M4 Android foundation + design system | done | 2026-12-02; `check.sh --full` green; code-reviewer HIGH/MEDIUM fixed, two ui-reviewer passes, no S1/S2 left (D-042) |
 | M5 Android core flows | done | 2026-12-02; `check.sh --full` green; `JejuDemoPathTest` (QA.md 2–12 against the real server); ui-reviewer ×2 no S1/S2 left (D-047), code-reviewer no HIGH/MEDIUM (D-045, D-048); tag `demo-ready` |
-| M6 Polish | todo | |
-| M7 Demo hardening and delivery | todo | tag `v1.0` when done |
+| M6 Polish | in progress | 2026-12-02: ko/fr translations (D-050, ui-review fixes D-051), launcher icon + splash done; 6 tasks left |
+| M7 Demo hardening and delivery | in progress | 2026-12-02: minimal M7 done — seed verified, `scripts/build-apk.sh` → `dist/SplitTrip-v1.apk`, README (D-049); docs + `v1.0` left |
 
 ## Environment facts (filled by M0)
 - OS: Linux 6.8 (Ubuntu), 14 GB RAM. git 2.43, python3 3.12.3.
@@ -73,19 +73,31 @@ STATUS: IN_PROGRESS
   `ExpenseFormScreenshotTest`. Record: `./gradlew :app:recordRoborazziDebug` (fast now that the jar is cached, < 1 min).
 - `JejuDemoPathTest` (D-046): QA.md steps 2–12 through the real ViewModels + OkHttp against the real server in-process
   (`:app` has a test-only dependency on `:server`). It prints a harmless OkHttp "android.util.Log not mocked" trace.
+- M6 so far: `values-ko`, `values-fr` (date patterns are translatable; French uses U+202F before `? ! %`);
+  `Screenshots.translated(screen)` → `<screen>_ko_light_1.0` / `<screen>_fr_light_{1.0,1.5}`; `typeFor(language)` in
+  `theme/Type.kt` (Korean labels without tracking; Phrase word breaks everywhere); `SelectChip` reserves a Latin+Hangul
+  line height (never use `fillMaxRowHeight` in a FlowRow, D-050); `OneLineOrStacked` + `ListRow(subtitleStacked)`;
+  `fullDate()` in `ui/format/DateFormat.kt`; `GroupedAmountTransformation(decimal)` shows the locale's decimal mark.
+  Brand: `res/mipmap-anydpi/ic_launcher.xml` (+ `drawable/ic_launcher_foreground|monochrome`), `Theme.SplitTrip.Splash`
+  (`values/themes.xml`, `drawable/splash_icon`), `installSplashScreen()` in `MainActivity` held while the session loads;
+  `BrandScreenshotTest` renders `launcher_icon_light_1.0` and `splash_{light,dark}_1.0`.
+- Delivery: `scripts/build-apk.sh [base-url]` (URL must end with `/`) → `dist/SplitTrip-v1.apk` (git-ignored, 21 MB).
 
 ## Next actions
-Order per the PLAN time-pressure rule (deadline 2026-12-07 18:00): **minimal M7 first** (demoable deliverable), then M6, then rest of M7.
-1. M7 minimal — `scripts/build-apk.sh`: `./gradlew :app:assembleDebug` (optionally `-PapiBaseUrl=…`), copy
-   `app/build/outputs/apk/debug/app-debug.apk` to `dist/SplitTrip-v1.apk` (`dist/` git-ignored? decide + record); document
-   the base URL options (emulator `10.0.2.2`, `adb reverse` + `localhost`, LAN IP) in README; check SPEC 10 seed vs QA.md
-   "Also check" (Jeju / Paris / Busan) with `scripts/demo.sh --reset`.
-2. M7 minimal — README: overview, 3–4 screenshots from `docs/screenshots` (trip_balances_light_1.0, trip_settle_light_1.0,
-   add_expense_light_1.0_full, trips_light_1.0), setup/run/test, links to API.md / QA.md.
-3. M6 — S3 backlog from D-047 (chip min height per FlowRow, payment-row baseline, settled mark, "₩… in KRW" wording,
-   currency prefix in amount field, error-state title, one date-format helper, Join radio in accent, staggered transfer
-   fade-in with reduced motion), then ko/fr strings (`values-ko`, `values-fr`, natural wording; keep "50 %" spacing in fr),
-   dark/1.5/320×640 matrix review.
+Order per the PLAN time-pressure rule (deadline 2026-12-07 18:00): minimal M7 is done → finish M6, then the rest of M7.
+1. M6 — accessibility pass (PLAN task): money read by TalkBack as words ("minus 40,000 won" — `MoneyText` has no
+   `contentDescription` yet; build it from `MoneyFormat` + a plurals/string per currency name, in en/ko/fr), content
+   descriptions on icon buttons, focus order on the expense form; then add the TalkBack line back to the README features.
+2. M6 — motion per DESIGN §1 + reduced motion (`Settings.Global.ANIMATOR_DURATION_SCALE == 0` → no fades/slides),
+   including the staggered transfer fade-in from the D-047 backlog; then loading/empty/error states reviewed one by one.
+3. M6 — remaining D-047 S3: payment-row baseline, settled mark above "All settled.", "₩… in KRW" wording, currency
+   prefix in the amount field, error-state title, Join radio in accent. Then the performance pass (keys on lazy lists,
+   expense form recompositions) and a final full-matrix `ui-reviewer` pass (dark + 1.5 + 320×640 + ko/fr), zero S1/S2.
+4. M7 — `docs/ARCHITECTURE.md`, `docs/DEMO_SCRIPT.md`, `docs/TEAM_BRIEFING.md`, `docs/SELF_EVALUATION.md` (PLAN M7 text).
+- Deferred S2 (D-051): Hangul next to Archivo looks heavier in Robolectric renders; check on an emulator in M7 before
+  deciding whether to bundle a Hangul family.
+- Known S3 left from the translation review: the stacked trip subtitle has a slightly larger gap between its two lines
+  than between title and subtitle (trips_fr_light_1.5).
 - Open LOW from the M3 review, accepted: the demo seed is not one transaction (D-032, `scripts/demo.sh --reset` recovers).
 - Open LOW from the M4 code review, accepted: `KeystoreSessionCipher` has no automated test (Robolectric has no AndroidKeyStore);
   verify login persistence once on an emulator during M7 demo hardening.
@@ -102,3 +114,4 @@ Order per the PLAN time-pressure rule (deadline 2026-12-07 18:00): **minimal M7 
 - 2026-12-02 — s2: finished M3 (trips/participants/join, expenses, payments, balances/settlement/summary, RateService on open.er-api, seed, demo.sh, smoke.sh, API.md, review fixes D-028…D-032) — next: M4 theme + fonts, data layer, auth screens.
 - 2026-12-02 — s3: M4 built (theme + Archivo, DESIGN §2 components, Ktor client + encrypted session, nav, Welcome/Login/Register/Trips/New trip/Profile, 45+ app tests, Roborazzi matrix); join-preview server route (D-041); review fixes incl. the `.gitignore` that hid `app/.../data` (D-042); two ui-reviewer passes, M4 done with `check.sh --full` green — next: M5 trip screen (see Next actions).
 - 2026-12-02 05:00 — s4: recovered an interrupted session (M5 screens committed, QA.md untracked); committed QA.md; added `JejuDemoPathTest` (D-046); ui-reviewer pass + verification (S1 tabs, S2s fixed, D-047), code-reviewer (no HIGH/MEDIUM, LOWs D-048); M5 done, tag `demo-ready` — next: minimal M7 (APK script, README), then M6.
+- 2026-12-02 04:40 — s5: minimal M7 (build-apk.sh, README with screenshots/Mermaid/credits, seed verified; D-049); M6 ko/fr translations (D-050) + ui-review fixes (edge-to-edge tabs, Korean word breaks/tracking, measured subtitles, locale decimal mark, one date format; D-051), chips wrap and share one height, launcher icon + monochrome + splash; `check.sh --full` green — next: M6 accessibility (spoken money), motion/reduced motion, remaining S3.

@@ -31,6 +31,9 @@ ViewModels and HTTP client against the real server started in-process (everythin
 
 ## Also check before a demo (2 minutes)
 - Profile: switch theme to *Dark* — every screen follows; switch back to *System*.
+- Profile: switch language to *한국어*, then *Français* — the app restarts its screen in that language (tabs read 지출 · 잔액 ·
+  정산 · 참여자, then Dépenses · Soldes · Régler · Membres; amounts show `₩40 000` in French); back to *System*. The launcher
+  shows the black icon with the split square; on Android 13+ with themed icons on, the outlined monochrome version.
 - Kill the server while on the trip screen, pull to refresh: the content stays, a snackbar says the server can’t be reached;
   restart it, pull again: fresh data. On a first load with the server down: an error state with *Try again*.
 - Seeded trips (log in as `erwan@demo.splittrip`): **Jeju weekend** shows −40,000 / −10,000 / +50,000 and a 2-payment plan;
