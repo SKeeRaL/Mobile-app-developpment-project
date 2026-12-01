@@ -31,23 +31,33 @@ STATUS: IN_PROGRESS
 - `./gradlew :server:run` uses the repo root as working dir → data in `./data` (git-ignored). Starts in ~0.3 s.
 
 ## Code map (server)
-- `server/.../Application.kt` (`splitTripModule`), `ServerContext.kt` (manual wiring), `config/ServerConfig.kt`,
-  `db/` (DatabaseFactory + `tx {}` helper, Tables, Migrations), `http/` (ApiException + `validate {}`, ErrorHandling, Limits),
-  `auth/` (PasswordHasher, JwtService, LoginRateLimiter, Authentication + `currentUserId()`), `users/` (repo, service, routes).
-- Tests: `ServerTestSupport.kt` (`withServer(dir) { ctx, client -> }`, `register`, `postJson`, `sendJson`, `assertError`, `MutableClock`).
+- `server/.../Application.kt` (`splitTripModule`, seeds when `SEED=true`), `ServerContext.kt` (manual wiring; takes an
+  `ExchangeRateSource` so tests inject a fake), `config/ServerConfig.kt`,
+  `db/` (DatabaseFactory + `tx {}` helper, `Timestamps`, `newId`/`isId`, Tables, Migrations), `http/` (ApiException + `validate {}`,
+  ErrorHandling, Limits incl. `parseDate`/`isNote`, CoreErrors = core `ValidationError` → 400 with field),
+  `auth/` (PasswordHasher, JwtService, RateLimiter, Authentication + `currentUserId()`), `users/` (repo, service, routes).
+- M3: `trips/` (TripRepository, TripService, `Membership` + `requireMembership(tripId, userId)` used by every trip route,
+  TripRoutes + `tripId()`/`pathParam()`), `expenses/` (repository stores `ExpenseDto`, service uses `ExpenseCalculator`),
+  `payments/`, `ledger/` (LedgerRepository loads snapshots → `Ledger.nets()/naiveCount()/totalMinor()`, LedgerService for
+  balances/settlement/summary), `rates/` (`ExchangeRateSource`, `OpenErApiSource`, `FallbackRates`, `RateService` with
+  `quote()`/`rates()`/`crossRate()`, `normalizedRate()`), `seed/DemoSeed.kt`.
+- Tests: `ServerTestSupport.kt` (`withServer(dir, clock, rates) { ctx, client -> }`, `register`, `postJson`, `sendJson`, `getWith`,
+  `deleteWith`, `ok<T>()`, `assertError`, `MutableClock`, `FakeRateSource`, `TEST_RATES` 1 USD = 1500 KRW), `TripFixtures.kt`
+  (`sharedTrip()` = owner + 2 claimed members, `equalExpense`, `addExpense`, `addPayment`).
+- Gotcha: a JUnit test written `= runBlocking { … }` whose last expression is not Unit is silently **not run**; use `runBlocking<Unit>`.
+- `scripts/smoke.sh` (in `check.sh --full`) builds `installDist`, starts the server on a temp dir with the seed, uses curl + python3.
 
 ## Next actions
-1. M3 trips: `trips/` package — TripService (create with caller as first linked participant, invite code 8 chars from
-   `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`, list with `myNetMinor`/`totalMinor`), membership check helper used by every trip route
-   (non-member → 404), owner-only PATCH/DELETE, base currency lock (D-020), participants add/rename/remove (409 `PARTICIPANT_IN_USE`),
-   join/claim (set `participants.linked_at`, D-021). Use `Limits.PARTICIPANTS_PER_TRIP`. `ApiException.forbidden/notFound`
-   and `Limits.TITLE_MAX/NOTE_MAX/*_PER_TRIP` exist for M3 and are still unused — use them (no dead code).
-2. M3 expenses: use `SplitCalculator.specOf` → `ExpenseCalculator.compute`; map `ValidationError.field` to the error body;
-   `RateService` with a `RateSource` interface + fake in tests (ktor-client OkHttp already a server dependency, `RateCacheTable`
-   exists); pick open.er-api.com vs frankfurter (both allowlisted) and record it. Payments: `Money.validatePayment`, ≤ 5 000/trip (D-019).
-3. M3 then: balances/settlement (`SettlementPlanner.plan` + `savedCount`), Jeju HTTP end-to-end test, authorization matrix tests,
-   seed + `scripts/demo.sh` + `scripts/smoke.sh`, `docs/API.md`, code-reviewer.
-- Note for the app (M4): `POST /me/password` returns a new `{token, user}`; store the new token or the session ends (D-026).
+1. M4 theme: Archivo exists in google/fonts only as a **variable** font (`ofl/archivo/Archivo[wdth,wght].ttf` + `OFL.txt`,
+   fetch via `scripts/fetch.sh https://raw.githubusercontent.com/google/fonts/main/ofl/archivo/...`); use it with Compose
+   `Font(R.font.archivo, weight, variationSettings = FontVariation.Settings(FontVariation.weight(w)))` for 400/500/700/800
+   (works from API 26), record in DECISIONS; check that `tnum` gives tabular figures (DESIGN §1).
+2. M4 data layer: API client choice (Ktor client OkHttp is already in the catalog for the server → reuse, record D-0xx),
+   DTOs from `:core` `com.splittrip.core.api`, token store, `AppContainer`, 401 → login. Screenshot harness Roborazzi (D-014).
+3. M4 screens: Welcome, Register, Log in, Trips list, New trip; components gallery; ui-reviewer pass.
+- Notes for the app: `POST /me/password` returns a new `{token, user}`; store the new token or the session ends (D-026).
+  `RateSource.NONE` = base-currency expense → hide the rate row (D-028). Error codes to map: see `docs/API.md` (409 codes).
+  Demo server: `scripts/demo.sh` (prints emulator/USB/LAN URLs and the 3 demo accounts).
 
 ## Blockers
 - (none)
