@@ -1,0 +1,33 @@
+# Gradle / Android
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Runtime data and logs
+data/
+logs/
+.tools/
+.env
+.env.*
+
+# Claude Code local state
+.claude/state/
+.claude/settings.local.json
+
+# Local deliverables (the APK is attached to a release or copied by hand, not versioned)
+dist/*
+!dist/.gitkeep
