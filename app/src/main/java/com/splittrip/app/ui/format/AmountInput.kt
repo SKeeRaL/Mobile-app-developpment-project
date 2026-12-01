@@ -1,7 +1,6 @@
 package com.splittrip.app.ui.format
 
 import com.splittrip.core.Currency
-import com.splittrip.core.Money
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.text.DecimalFormat
@@ -56,6 +55,4 @@ object AmountInput {
 
     /** Longer than any valid amount (10^12 minor units with separators); keeps BigInteger parsing cheap. */
     private const val MAX_LENGTH = 24
-
-    fun isValidAmount(amountMinor: Long?): Boolean = amountMinor != null && Money.isValidAmount(amountMinor)
 }

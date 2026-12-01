@@ -86,7 +86,7 @@ fun PeopleTab(data: TripView, state: TripUiState, actions: TripActions) {
                     if (editingId == null) actions.onClearPersonError()
                 },
                 error = state.personError.takeIf { editingId == null }?.let { stringResource(it) },
-                enabled = !state.busy,
+                enabled = !state.locked,
                 onAdd = { actions.onAddPerson(newPerson) },
             )
         }
@@ -97,7 +97,7 @@ fun PeopleTab(data: TripView, state: TripUiState, actions: TripActions) {
             person = person,
             canRemove = data.isOwner && person.userId != data.trip.ownerUserId,
             error = state.personError?.let { stringResource(it) },
-            busy = state.busy,
+            busy = state.locked,
             onSave = { name -> actions.onRenamePerson(person.id, name) },
             onRemove = {
                 editingId = null

@@ -173,6 +173,7 @@
     <string name="settle_share_settled">%1$s: everyone is settled.</string>
     <string name="settle_share_chooser">Share the plan</string>
     <string name="payment_recorded">Payment recorded.</string>
+    <string name="saved_not_refreshed">Saved, but the new numbers didn’t load. Pull down to refresh before changing anything else.</string>
     <string name="payment_deleted">Payment deleted.</string>
     <string name="error_too_many_payments">This trip has too many payments. Delete old ones first.</string>
 
@@ -259,6 +260,7 @@
     <string name="error_expense_title">Say what it was, in 1 to 120 characters.</string>
     <string name="error_payer_required">Choose who paid.</string>
     <string name="error_note_long">Keep the note under 500 characters.</string>
+    <string name="error_text_invisible">This contains invisible or special characters (for example from a copy-paste). Retype it.</string>
     <string name="error_rate_invalid">Enter a rate above 0 with at most 8 decimals.</string>
     <string name="error_split_none">Choose at least one person to split with.</string>
     <string name="error_split_input">Enter a number for each person.</string>
@@ -293,7 +295,52 @@
     <string name="detail_delete_body">%1$s, %2$s. Everyone’s balance changes accordingly. This can’t be undone.</string>
     <string name="detail_read_only">Only the person who added this expense or the trip owner can change it.</string>
 
+    <!-- Join -->
+    <string name="join_label">Join a trip</string>
+    <string name="join_title">Enter the invite code</string>
+    <string name="field_join_code">Invite code</string>
+    <string name="field_join_code_hint">8 letters and digits</string>
+    <string name="join_find">Find trip</string>
+    <string name="join_submit">Join trip</string>
+    <string name="join_open">Open trip</string>
+    <string name="join_who">Who are you in this trip?</string>
+    <string name="join_new">I’m not on the list</string>
+    <string name="join_new_body">You’re added as a new person, under your name.</string>
+    <string name="join_this_is_me">This is me</string>
+    <string name="join_already_in">You’re already in this trip.</string>
+    <string name="join_trip_meta">%1$s · %2$s</string>
+    <string name="error_join_code_format">An invite code has 8 letters and digits. Check it and try again.</string>
+    <string name="error_join_code_unknown">No trip uses this code. Check it with the person who sent it.</string>
+    <string name="error_join_choose">Choose who you are, or “I’m not on the list”.</string>
+    <string name="error_join_taken">Someone else just took this place. Choose again.</string>
+    <string name="error_join_already_member">You’re already in this trip as another person.</string>
+
     <!-- Profile -->
     <string name="profile_label">Profile</string>
     <string name="profile_log_out">Log out</string>
+    <string name="profile_account">Account</string>
+    <string name="profile_save_name">Save name</string>
+    <string name="profile_name_saved">Name saved.</string>
+    <string name="profile_language">Language</string>
+    <string name="language_system">System</string>
+    <string name="language_en" translatable="false">English</string>
+    <string name="language_ko" translatable="false">한국어</string>
+    <string name="language_fr" translatable="false">Français</string>
+    <string name="profile_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="profile_password">Change password</string>
+    <string name="profile_password_title">Change your password</string>
+    <string name="profile_password_body">Other phones logged in to this account will be logged out.</string>
+    <string name="field_current_password">Current password</string>
+    <string name="field_new_password">New password</string>
+    <string name="profile_password_changed">Password changed.</string>
+    <string name="profile_delete">Delete account</string>
+    <string name="profile_delete_title">Delete your account?</string>
+    <string name="profile_delete_body">Your name stays on the trips you shared, so balances still add up. Trips you own go to another member, or are deleted if nobody else joined. Type your email address and your password to confirm.</string>
+    <string name="field_confirm_email">Your email address</string>
+    <string name="profile_delete_confirm">Delete account</string>
+    <string name="error_delete_email">This is not the email address of this account.</string>
+    <string name="error_password_wrong">This password is not right. Try again.</string>
 </resources>

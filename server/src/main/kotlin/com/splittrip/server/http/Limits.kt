@@ -1,13 +1,14 @@
 package com.splittrip.server.http
 
+import com.splittrip.core.TextRules
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
-/** Input limits (SPEC 7). */
+/** Input limits (SPEC 7). Name, title and note rules live in `:core` [TextRules] so that the app checks the same. */
 object Limits {
-    const val NAME_MAX = 80
-    const val TITLE_MAX = 120
-    const val NOTE_MAX = 500
+    const val NAME_MAX = TextRules.NAME_MAX
+    const val TITLE_MAX = TextRules.TITLE_MAX
+    const val NOTE_MAX = TextRules.NOTE_MAX
     const val EMAIL_MAX = 254
     const val PASSWORD_MIN = 8
 
@@ -20,14 +21,10 @@ object Limits {
 
     private val EMAIL = Regex("""^[^@\s]+@[^@\s]+\.[^@\s]+$""")
 
-    /** Control, format (zero-width, bidi overrides) and line/paragraph separator characters. */
-    private val INVISIBLE = Regex("""[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]""")
-
     fun isEmail(value: String): Boolean = value.length <= EMAIL_MAX && EMAIL.matches(value)
 
     /** A trimmed, non-blank, single-line name of at most [max] characters (code points). */
-    fun isName(value: String, max: Int = NAME_MAX): Boolean =
-        value.isNotBlank() && value.codePointCount(0, value.length) <= max && !INVISIBLE.containsMatchIn(value)
+    fun isName(value: String, max: Int = NAME_MAX): Boolean = TextRules.isName(value, max)
 
     fun isPassword(value: String): Boolean = value.length >= PASSWORD_MIN && fitsBcrypt(value)
 
@@ -47,10 +44,8 @@ object Limits {
     }
 
     /** A free-text note of at most [NOTE_MAX] code points. */
-    fun isNoteLength(value: String): Boolean = value.codePointCount(0, value.length) <= NOTE_MAX
+    fun isNoteLength(value: String): Boolean = TextRules.isNoteLength(value)
 
     /** No control or format characters other than line breaks (`\n`, `\r`) and tabs. */
-    fun isNoteText(value: String): Boolean = !NOTE_FORBIDDEN.containsMatchIn(value)
-
-    private val NOTE_FORBIDDEN = Regex("""[\p{Cc}\p{Cf}&&[^\n\r\t]]""")
+    fun isNoteText(value: String): Boolean = TextRules.isNoteText(value)
 }

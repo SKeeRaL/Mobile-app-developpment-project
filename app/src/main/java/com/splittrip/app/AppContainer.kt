@@ -5,8 +5,13 @@ import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.splittrip.app.data.ApiClient
+import com.splittrip.app.data.AppCompatLanguage
+import com.splittrip.app.data.AppLanguage
 import com.splittrip.app.data.AuthRepository
 import com.splittrip.app.data.DataStoreSessionStore
+import com.splittrip.app.data.DataStoreThemeSettings
+import com.splittrip.app.data.ProfileRepository
+import com.splittrip.app.data.ThemeSettings
 import com.splittrip.app.data.HttpSplitTripApi
 import com.splittrip.app.data.KeystoreSessionCipher
 import com.splittrip.app.data.LastUsedCurrencies
@@ -22,6 +27,12 @@ import java.time.Clock
 /** A corrupt session file is replaced by an empty one (signed out) instead of failing every start. */
 private val Context.sessionDataStore by preferencesDataStore(
     name = "session",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
+
+/** Device settings (theme); not secret, not encrypted. */
+private val Context.settingsDataStore by preferencesDataStore(
+    name = "settings",
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
 )
 
@@ -42,7 +53,10 @@ class AppContainer(context: Context) {
 
     val authRepository = AuthRepository(api, sessionStore)
     val tripRepository = TripRepository(api)
+    val profileRepository = ProfileRepository(api, sessionStore)
     val lastUsedCurrencies = LastUsedCurrencies()
+    val themeSettings: ThemeSettings = DataStoreThemeSettings(context.applicationContext.settingsDataStore, appScope)
+    val appLanguage: AppLanguage = AppCompatLanguage()
     val clock: Clock = Clock.systemDefaultZone()
 
     init {

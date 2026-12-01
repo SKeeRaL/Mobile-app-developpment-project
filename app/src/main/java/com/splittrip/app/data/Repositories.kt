@@ -2,7 +2,9 @@ package com.splittrip.app.data
 
 import com.splittrip.core.api.AuthResponse
 import com.splittrip.core.api.BalancesResponse
+import com.splittrip.core.api.ChangePasswordRequest
 import com.splittrip.core.api.CreateTripRequest
+import com.splittrip.core.api.DeleteAccountRequest
 import com.splittrip.core.api.ExpenseDto
 import com.splittrip.core.api.LoginRequest
 import com.splittrip.core.api.PaymentDto
@@ -11,10 +13,12 @@ import com.splittrip.core.api.SettlementDto
 import com.splittrip.core.api.SummaryDto
 import com.splittrip.core.api.TripDetailDto
 import com.splittrip.core.api.TripSummaryDto
+import com.splittrip.core.api.UpdateMeRequest
+import com.splittrip.core.api.UserDto
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
-/** Log in / register / log out; a successful answer is stored as the session. */
+/** Log in / register; a successful answer is stored as the session (log out is in [ProfileRepository]). */
 class AuthRepository(private val api: SplitTripApi, private val session: SessionStore) {
     suspend fun login(email: String, password: String): ApiResult<AuthResponse> =
         api.login(LoginRequest(email.trim(), password)).alsoSignIn()
@@ -22,10 +26,38 @@ class AuthRepository(private val api: SplitTripApi, private val session: Session
     suspend fun register(email: String, password: String, displayName: String): ApiResult<AuthResponse> =
         api.register(RegisterRequest(email.trim(), password, displayName.trim())).alsoSignIn()
 
-    suspend fun logout() = session.signOut()
-
     private suspend fun ApiResult<AuthResponse>.alsoSignIn(): ApiResult<AuthResponse> {
         if (this is ApiResult.Ok) session.signIn(value)
+        return this
+    }
+}
+
+/**
+ * Profile routes (SPEC 6 `/me`); every success updates the stored session: a new name or locale, the fresh token that
+ * `POST /me/password` returns (every older token stops working, D-026), or signing out after deletion.
+ */
+class ProfileRepository(private val api: SplitTripApi, private val session: SessionStore) {
+    suspend fun updateName(name: String): ApiResult<UserDto> = api.updateMe(UpdateMeRequest(displayName = name.trim())).alsoStore()
+
+    suspend fun updateLocale(locale: String): ApiResult<UserDto> = api.updateMe(UpdateMeRequest(locale = locale)).alsoStore()
+
+    suspend fun changePassword(current: String, new: String): ApiResult<AuthResponse> {
+        val result = api.changePassword(ChangePasswordRequest(current, new))
+        if (result is ApiResult.Ok) session.signIn(result.value)
+        return result
+    }
+
+    suspend fun deleteAccount(password: String): ApiResult<Unit> {
+        val result = api.deleteAccount(DeleteAccountRequest(password))
+        if (result is ApiResult.Ok) session.signOut()
+        return result
+    }
+
+    suspend fun logout() = session.signOut()
+
+    private suspend fun ApiResult<UserDto>.alsoStore(): ApiResult<UserDto> {
+        val token = session.token()
+        if (this is ApiResult.Ok && token != null) session.signIn(AuthResponse(token, value))
         return this
     }
 }

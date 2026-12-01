@@ -12,6 +12,7 @@ import com.splittrip.core.RateConverter
 import com.splittrip.core.RateSource
 import com.splittrip.core.SplitCalculator
 import com.splittrip.core.SplitMode
+import com.splittrip.core.TextRules
 import com.splittrip.core.Validated
 import com.splittrip.core.ValidationError
 import com.splittrip.core.api.ExpenseDto
@@ -78,7 +79,7 @@ data class ExpenseForm(
     fun rateInfo(context: ExpenseContext): RateInfo {
         if (currency == context.base) return RateInfo.None
         rateOverride?.let { text ->
-            return RateConverter.parseRate(text.trim())?.let { RateInfo.Known(it, RateSource.MANUAL, null, saved = false) } ?: RateInfo.Unknown
+            return parseRateInput(text)?.let { RateInfo.Known(it, RateSource.MANUAL, null, saved = false) } ?: RateInfo.Unknown
         }
         val original = context.original
         // PUT keeps the stored rate unless the currency or the date changes (SPEC 6).
@@ -121,6 +122,17 @@ data class ExpenseForm(
         return Preview(shares, baseTotalMinor = null, baseSharesMinor = null)
     }
 
+    /**
+     * Whether dropping the manual rate would change anything. Editing an expense saved with a manual rate keeps that rate
+     * on the server unless the currency or the date changes (SPEC 6 PUT), so "use the automatic rate" is not offered then
+     * (DECISIONS D-045): the user changes the rate itself instead.
+     */
+    fun canUseAutomaticRate(context: ExpenseContext): Boolean {
+        if (rateOverride == null) return false
+        val original = context.original ?: return true
+        return !(original.rateSource == RateSource.MANUAL && original.currency == currency && original.spentOn == spentOn.toString())
+    }
+
     /** The amount in the base currency (SPEC 4.4); it depends only on amount and rate, not on how it is split. */
     fun baseTotal(context: ExpenseContext): Long? {
         val amount = amountMinor()?.takeIf { Money.isValidAmount(it) } ?: return null
@@ -137,11 +149,20 @@ data class ExpenseForm(
             else -> null
         }
         val title = title.trim()
-        val titleError = if (title.isEmpty() || title.codePointCount(0, title.length) > MAX_TITLE) R.string.error_expense_title else null
+        val titleError = when {
+            TextRules.isName(title, TextRules.TITLE_MAX) -> null
+            title.isNotEmpty() && TextRules.hasInvisible(title) -> R.string.error_text_invisible
+            else -> R.string.error_expense_title
+        }
         val payerError = if (payerId == null || context.trip.participants.none { it.id == payerId }) R.string.error_payer_required else null
-        val noteError = if (note.trim().codePointCount(0, note.trim().length) > MAX_NOTE) R.string.error_note_long else null
+        val note = note.trim()
+        val noteError = when {
+            !TextRules.isNoteLength(note) -> R.string.error_note_long
+            !TextRules.isNoteText(note) -> R.string.error_text_invisible
+            else -> null
+        }
         val rateError = rateOverride?.let { text ->
-            val rate = RateConverter.parseRate(text.trim())
+            val rate = parseRateInput(text)
             if (rate == null || !RateConverter.isValidRate(rate, currency, context.base)) R.string.error_rate_invalid else null
         }
         var splitError = splitError(context)
@@ -188,13 +209,11 @@ data class ExpenseForm(
             splits = shared(context).map { SplitInputDto(it, values?.get(it)) },
             spentOn = spentOn.toString(),
             note = note.trim().ifEmpty { null },
-            rateOverride = rateOverride?.trim()?.let(RateConverter::parseRate)?.toPlainString(),
+            rateOverride = rateOverride?.let { parseRateInput(it) }?.toPlainString(),
         )
     }
 
     companion object {
-        const val MAX_TITLE = 120
-        const val MAX_NOTE = 500
         private val MAX_SUM = BigDecimal.valueOf(Long.MAX_VALUE / 2)
 
         /** A new expense: paid by me, shared by everyone, equal split, today, in [currency]. */
@@ -230,6 +249,13 @@ data class ExpenseForm(
             note = expense.note.orEmpty(),
             rateOverride = if (expense.rateSource == RateSource.MANUAL) expense.rate else null,
         )
+
+        /** A typed rate: like amounts, one `,` may be the decimal mark (French keypads); then the core rate syntax. */
+        fun parseRateInput(text: String): BigDecimal? {
+            val trimmed = text.trim()
+            val normalized = if (trimmed.count { it == ',' } == 1 && '.' !in trimmed) trimmed.replace(',', '.') else trimmed
+            return RateConverter.parseRate(normalized)
+        }
 
         fun parseInput(mode: SplitMode, text: String, currency: Currency): Long? = when (mode) {
             SplitMode.EQUAL -> null

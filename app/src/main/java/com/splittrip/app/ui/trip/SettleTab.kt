@@ -46,7 +46,7 @@ import java.time.format.DateTimeParseException
  * with its amount and *Mark as paid* (confirmed first), then the recorded payments, deletable by their creator or the owner.
  */
 @Composable
-fun SettleTab(data: TripView, busy: Boolean, today: LocalDate, zone: ZoneId, actions: TripActions) {
+fun SettleTab(data: TripView, locked: Boolean, today: LocalDate, zone: ZoneId, actions: TripActions) {
     val snapshot = data.snapshot
     val plan = snapshot.settlement
     val base = data.trip.baseCurrency
@@ -87,7 +87,7 @@ fun SettleTab(data: TripView, busy: Boolean, today: LocalDate, zone: ZoneId, act
             }
         }
         items(plan.transfers, key = { "${it.fromParticipantId}>${it.toParticipantId}" }) { transfer ->
-            TransferBlock(transfer, data, enabled = !busy, onMarkPaid = { confirming = transfer })
+            TransferBlock(transfer, data, enabled = !locked, onMarkPaid = { confirming = transfer })
         }
         if (snapshot.payments.isNotEmpty()) {
             item(key = "history") {
@@ -107,7 +107,7 @@ fun SettleTab(data: TripView, busy: Boolean, today: LocalDate, zone: ZoneId, act
                         data.nameOf(payment.toParticipantId),
                     ),
                     subtitle = day?.format(DateTimeFormatter.ofPattern(pattern, locale)),
-                    onClick = if (data.canChange(payment.createdByUserId) && !busy) ({ deleting = payment }) else null,
+                    onClick = if (data.canChange(payment.createdByUserId) && !locked) ({ deleting = payment }) else null,
                     trailing = { MoneyText(payment.amountMinor, base) },
                 )
             }

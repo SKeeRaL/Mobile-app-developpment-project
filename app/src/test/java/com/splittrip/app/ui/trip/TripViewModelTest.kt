@@ -123,6 +123,26 @@ class TripViewModelTest {
     }
 
     @Test
+    fun `a payment saved but not reloaded locks every write until a refresh succeeds`() {
+        vm.refresh()
+        api.expensesAnswer = ApiResult.Err(ApiError.Network)
+        vm.markPaid(TransferDto(P_ERWAN, P_RIJUN, 40_000))
+        assertTrue(vm.uiState.value.stale)
+        assertTrue(vm.uiState.value.locked)
+        assertFalse(vm.uiState.value.busy)
+        assertEquals(R.string.saved_not_refreshed, vm.uiState.value.message)
+
+        // The stale plan still shows the paid transfer: a second tap must not pay twice.
+        vm.markPaid(TransferDto(P_ERWAN, P_RIJUN, 40_000))
+        vm.addPerson("Camille")
+        assertEquals(1, api.calls.size)
+
+        api.jeju()
+        vm.refresh()
+        assertFalse(vm.uiState.value.locked)
+    }
+
+    @Test
     fun `delete payment and rotate invite code call their routes`() {
         vm.refresh()
         vm.deletePayment("pay1")

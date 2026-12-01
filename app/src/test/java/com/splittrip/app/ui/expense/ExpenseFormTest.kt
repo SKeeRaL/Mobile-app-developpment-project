@@ -137,6 +137,33 @@ class ExpenseFormTest {
     }
 
     @Test
+    fun `invisible characters are refused like on the server, with their own message`() {
+        assertEquals(R.string.error_text_invisible, form("5").copy(title = "Family‍dinner").validate(context).title)
+        assertEquals(R.string.error_text_invisible, form("5").copy(note = "paid​cash").validate(context).note)
+        assertNull(form("5").copy(note = "line one\nline two").validate(context).note)
+    }
+
+    @Test
+    fun `a manual rate may use a comma as decimal mark`() {
+        val f = form("24", currency = Currency.EUR).copy(rateOverride = "1480,55")
+        assertTrue(f.validate(context).isEmpty)
+        assertEquals("1480.55", f.toRequest(context).rateOverride)
+        assertEquals(R.string.error_rate_invalid, f.copy(rateOverride = "1,480.55").validate(context).rate)
+    }
+
+    @Test
+    fun `the automatic rate is offered only when dropping the manual one changes something`() {
+        val f = form("24", currency = Currency.EUR)
+        assertEquals(false, f.canUseAutomaticRate(context))
+        assertEquals(true, f.copy(rateOverride = "1500").canUseAutomaticRate(context))
+        val stored = JEJU_DINNER.copy(currency = Currency.EUR, amountMinor = 4_000, rate = "1500", rateSource = RateSource.MANUAL)
+        val edit = ExpenseContext(JEJU, rates, stored)
+        val editing = ExpenseForm.of(stored)
+        assertEquals(false, editing.canUseAutomaticRate(edit))
+        assertEquals(true, editing.copy(spentOn = editing.spentOn.plusDays(1)).canUseAutomaticRate(edit))
+    }
+
+    @Test
     fun `a converted total above the cap is an amount error, not a crash`() {
         val f = form("10000000000.00", currency = Currency.EUR).copy(rateOverride = "1000000")
         assertEquals(R.string.error_amount_range, f.validate(context).amount)

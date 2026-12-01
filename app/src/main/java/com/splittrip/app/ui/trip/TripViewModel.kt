@@ -10,6 +10,7 @@ import com.splittrip.app.data.TripRepository
 import com.splittrip.app.data.TripSnapshot
 import com.splittrip.app.ui.common.messageRes
 import com.splittrip.core.Category
+import com.splittrip.core.TextRules
 import com.splittrip.core.api.ParticipantRequest
 import com.splittrip.core.api.PaymentRequest
 import com.splittrip.core.api.TransferDto
@@ -56,7 +57,15 @@ data class TripUiState(
     @param:StringRes val personError: Int? = null,
     /** Bumped after each successful add/rename, so the screen can clear and close its person form. */
     val personSaved: Int = 0,
-)
+    /**
+     * A write succeeded but the reload after it failed: what is shown is out of date (the plan still lists a transfer
+     * that was just paid), so writes stay disabled until a reload succeeds.
+     */
+    val stale: Boolean = false,
+) {
+    /** Writes are refused while one runs or while the content is out of date. */
+    val locked: Boolean get() = busy || stale
+}
 
 class TripViewModel(
     private val trips: TripRepository,
@@ -74,7 +83,8 @@ class TripViewModel(
         loading = viewModelScope.launch { load(showRefreshing = true) }
     }
 
-    private suspend fun load(showRefreshing: Boolean) {
+    /** @return true when fresh content is on screen. */
+    private suspend fun load(showRefreshing: Boolean): Boolean {
         val hasContent = state.value.content is TripContent.Loaded
         state.update {
             when {
@@ -86,7 +96,8 @@ class TripViewModel(
         val result = trips.snapshot(tripId)
         state.update {
             when (result) {
-                is ApiResult.Ok -> it.copy(content = TripContent.Loaded(TripView(result.value, myUserId)), refreshing = false)
+                is ApiResult.Ok ->
+                    it.copy(content = TripContent.Loaded(TripView(result.value, myUserId)), refreshing = false, stale = false)
                 // Gone (deleted, or this user was removed): no stale copy stays on screen.
                 is ApiResult.Err -> if (hasContent && result.error != ApiError.NotFound) {
                     it.copy(refreshing = false, message = result.error.messageRes())
@@ -95,6 +106,7 @@ class TripViewModel(
                 }
             }
         }
+        return result is ApiResult.Ok
     }
 
     fun selectTab(tab: TripTab) = state.update { it.copy(tab = tab) }
@@ -135,14 +147,14 @@ class TripViewModel(
     /** Same rules as the server (DECISIONS D-030): 1–80 characters, unique in the trip ignoring case. */
     @StringRes
     private fun personNameError(name: String, except: String? = null): Int? {
-        if (name.isEmpty() || name.codePointCount(0, name.length) > MAX_NAME) return R.string.error_name_invalid
+        if (!TextRules.isName(name)) return R.string.error_name_invalid
         val people = (state.value.content as? TripContent.Loaded)?.data?.trip?.participants.orEmpty()
         val taken = people.any { it.id != except && it.name.trim().equals(name, ignoreCase = true) }
         return if (taken) R.string.error_person_duplicate else null
     }
 
     private fun write(@StringRes success: Int, personForm: Boolean = false, call: suspend () -> ApiResult<*>) {
-        if (state.value.busy) return
+        if (state.value.locked) return
         state.update { it.copy(busy = true, personError = null) }
         viewModelScope.launch {
             val result = call()
@@ -152,8 +164,9 @@ class TripViewModel(
                     state.update {
                         it.copy(message = success, personSaved = if (personForm) it.personSaved + 1 else it.personSaved)
                     }
-                    // Stay busy until the new plan is on screen: a second tap on an old transfer would pay twice.
-                    load(showRefreshing = false)
+                    // Stay busy until the new plan is on screen: a second tap on an old transfer would pay twice. If the
+                    // reload fails, the old plan stays visible but locked until a refresh succeeds.
+                    if (!load(showRefreshing = false)) state.update { it.copy(stale = true, message = R.string.saved_not_refreshed) }
                 }
                 is ApiResult.Err -> {
                     val message = result.error.tripMessage()
@@ -171,9 +184,6 @@ class TripViewModel(
     private fun ApiError.isPersonFieldError() =
         this is ApiError.Validation || (this is ApiError.Conflict && code == "NAME_TAKEN")
 
-    private companion object {
-        const val MAX_NAME = 80
-    }
 }
 
 /** Messages for the 409 codes of trip-screen writes (docs/API.md); anything else gets the generic wording. */

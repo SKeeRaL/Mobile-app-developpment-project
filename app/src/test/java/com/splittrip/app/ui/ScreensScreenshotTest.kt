@@ -7,7 +7,15 @@ import com.splittrip.app.ui.auth.LoginUiState
 import com.splittrip.app.ui.auth.RegisterScreen
 import com.splittrip.app.ui.auth.RegisterUiState
 import com.splittrip.app.ui.auth.WelcomeScreen
+import com.splittrip.app.data.ThemeMode
+import com.splittrip.app.ui.join.JoinChoice
+import com.splittrip.app.ui.join.JoinScreen
+import com.splittrip.app.ui.join.JoinUiState
+import com.splittrip.app.ui.profile.ProfileActions
 import com.splittrip.app.ui.profile.ProfileScreen
+import com.splittrip.app.ui.profile.ProfileUiState
+import com.splittrip.core.api.JoinPreviewDto
+import com.splittrip.core.api.JoinPreviewParticipantDto
 import com.splittrip.app.ui.trips.NewTripActions
 import com.splittrip.app.ui.trips.NewTripScreen
 import com.splittrip.app.ui.trips.NewTripUiState
@@ -93,6 +101,36 @@ class ScreensScreenshotTest {
         )
     }
 
+    private val profileActions = ProfileActions(noop, {}, noop, {}, {}, {}, noop, {}, {}, {}, noop, noop, noop)
+
     @Test
-    fun profile() = Screenshots.matrix("profile") { ProfileScreen(ERWAN, noop, noop) }
+    fun profile() = Screenshots.matrix("profile") {
+        ProfileScreen(ProfileUiState(name = ERWAN.displayName, language = "system"), ERWAN, ThemeMode.SYSTEM, profileActions)
+    }
+
+    /** Dialogs are separate windows that Robolectric captures do not include; this shows other selections and a field error. */
+    @Test
+    fun profileSettings() {
+        Screenshots.capture("profile_settings", dark = true, fontScale = 1.0f) {
+            ProfileScreen(
+                ProfileUiState(name = "", nameError = R.string.error_name_invalid, language = "ko"),
+                ERWAN, ThemeMode.DARK, profileActions,
+            )
+        }
+    }
+
+    @Test
+    fun join() {
+        val preview = JoinPreviewDto(
+            "t1", "Jeju weekend", Currency.KRW, "2026-03-12", "2026-03-15",
+            listOf(JoinPreviewParticipantDto("a1", "Erwan", true), JoinPreviewParticipantDto("b2", "Noah", false),
+                JoinPreviewParticipantDto("c3", "리쥔이", false)),
+        )
+        Screenshots.matrix("join") {
+            JoinScreen(JoinUiState(code = "K7QM2XPA", preview = preview, choice = JoinChoice.Claim("c3")), today, noop, {}, {}, noop, noop)
+        }
+        Screenshots.capture("join_empty", dark = false, fontScale = 1.0f) {
+            JoinScreen(JoinUiState(code = "K7Q", codeError = R.string.error_join_code_format), today, noop, {}, {}, noop, noop)
+        }
+    }
 }

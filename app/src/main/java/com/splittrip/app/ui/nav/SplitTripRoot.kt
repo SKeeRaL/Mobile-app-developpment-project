@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -38,7 +37,10 @@ import com.splittrip.app.ui.expense.ExpenseDetailRoute
 import com.splittrip.app.ui.expense.ExpenseDetailViewModel
 import com.splittrip.app.ui.expense.ExpenseFormRoute
 import com.splittrip.app.ui.expense.ExpenseFormViewModel
-import com.splittrip.app.ui.profile.ProfileScreen
+import com.splittrip.app.ui.join.JoinRoute
+import com.splittrip.app.ui.join.JoinViewModel
+import com.splittrip.app.ui.profile.ProfileRoute
+import com.splittrip.app.ui.profile.ProfileViewModel
 import com.splittrip.app.ui.theme.SplitTripTheme
 import com.splittrip.app.ui.trip.TripRoute
 import com.splittrip.app.ui.trip.TripViewModel
@@ -47,7 +49,6 @@ import com.splittrip.app.ui.trips.NewTripViewModel
 import com.splittrip.app.ui.trips.TripsRoute
 import com.splittrip.app.ui.trips.TripsViewModel
 import com.splittrip.core.api.UserDto
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 private object Routes {
@@ -56,6 +57,7 @@ private object Routes {
     const val REGISTER = "register"
     const val TRIPS = "trips"
     const val NEW_TRIP = "new-trip"
+    const val JOIN = "join"
     const val PROFILE = "profile"
     const val TRIP_ARG = "tripId"
     const val TRIP = "trips/{$TRIP_ARG}"
@@ -142,7 +144,6 @@ private fun SignedOutGraph(container: AppContainer, expired: Boolean) {
 private fun SignedInGraph(container: AppContainer, user: UserDto) {
     val nav = rememberNavController()
     val slide = rememberSlide()
-    val scope = rememberCoroutineScope()
     NavHost(
         navController = nav,
         startDestination = Routes.TRIPS,
@@ -158,7 +159,7 @@ private fun SignedInGraph(container: AppContainer, user: UserDto) {
                 userName = user.displayName,
                 today = LocalDate.now(container.clock),
                 onNewTrip = dropUnlessResumed { nav.navigate(Routes.NEW_TRIP) { launchSingleTop = true } },
-                onJoin = null,
+                onJoin = dropUnlessResumed { nav.navigate(Routes.JOIN) { launchSingleTop = true } },
                 onOpenTrip = { id -> it.ifResumed { nav.navigate(Routes.trip(id)) { launchSingleTop = true } } },
                 onProfile = dropUnlessResumed { nav.navigate(Routes.PROFILE) { launchSingleTop = true } },
             )
@@ -170,6 +171,15 @@ private fun SignedInGraph(container: AppContainer, user: UserDto) {
                 onBack = dropUnlessResumed { nav.popBackStack(Routes.TRIPS, inclusive = false) },
                 // The new trip replaces the form: Back from it goes to the list.
                 onCreated = { id -> nav.navigate(Routes.trip(id)) { popUpTo(Routes.TRIPS) { inclusive = false } } },
+            )
+        }
+        composable(Routes.JOIN) {
+            JoinRoute(
+                viewModel = viewModel { JoinViewModel(container.tripRepository) },
+                today = LocalDate.now(container.clock),
+                onBack = dropUnlessResumed { nav.popBackStack(Routes.TRIPS, inclusive = false) },
+                // The joined trip replaces the join form: Back from it goes to the list.
+                onJoined = { id -> nav.navigate(Routes.trip(id)) { popUpTo(Routes.TRIPS) { inclusive = false } } },
             )
         }
         composable(Routes.TRIP) { entry ->
@@ -198,10 +208,17 @@ private fun SignedInGraph(container: AppContainer, user: UserDto) {
             ExpenseForm(container, user, nav, entry, expenseId = entry.arguments?.getString(Routes.EXPENSE_ARG))
         }
         composable(Routes.PROFILE) {
-            ProfileScreen(
+            ProfileRoute(
+                viewModel = viewModel {
+                    ProfileViewModel(
+                        container.profileRepository,
+                        user = { (container.sessionStore.state.value as? SessionState.SignedIn)?.user ?: user },
+                        themeSettings = container.themeSettings,
+                        language = container.appLanguage,
+                    )
+                },
                 user = user,
                 onBack = dropUnlessResumed { nav.popBackStack(Routes.TRIPS, inclusive = false) },
-                onLogout = dropUnlessResumed { scope.launch { container.authRepository.logout() } },
             )
         }
     }

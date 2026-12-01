@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -67,7 +68,8 @@ fun DialogPanel(
             }
             content()
         }
-        Row(
+        // FlowRow: at a large font scale two long labels go on two lines instead of being squeezed.
+        FlowRow(
             Modifier.fillMaxWidth().padding(horizontal = Space.m, vertical = Space.s),
             horizontalArrangement = Arrangement.End,
         ) { buttons() }

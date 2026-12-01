@@ -154,7 +154,8 @@ class ExpenseFormViewModel(
     fun save() {
         val current = state.value
         val ready = current.content as? ExpenseFormContent.Ready ?: return
-        if (current.submitting) return
+        // Saved already: the screen is leaving; a tap during the exit transition must not post a second copy.
+        if (current.submitting || current.savedId != null) return
         val errors = ready.form.validate(ready.context)
         state.update { it.copy(showErrors = true, errors = errors, formError = null) }
         if (!errors.isEmpty) return
@@ -170,7 +171,8 @@ class ExpenseFormViewModel(
             when (result) {
                 is ApiResult.Ok -> {
                     lastUsed[tripId] = request.currency
-                    state.update { it.copy(submitting = false, savedId = result.value.id) }
+                    // `submitting` stays true: the button keeps its spinner until the screen is gone.
+                    state.update { it.copy(savedId = result.value.id) }
                 }
                 is ApiResult.Err -> state.update { it.copy(submitting = false).withServerError(result.error) }
             }

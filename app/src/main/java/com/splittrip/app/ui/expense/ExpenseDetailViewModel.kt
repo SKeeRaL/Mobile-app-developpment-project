@@ -76,7 +76,7 @@ class ExpenseDetailViewModel(
     }
 
     fun delete() {
-        if (state.value.deleting) return
+        if (state.value.deleting || state.value.deleted) return
         state.update { it.copy(deleting = true) }
         viewModelScope.launch {
             when (val result = trips.api.deleteExpense(tripId, expenseId)) {

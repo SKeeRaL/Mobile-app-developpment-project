@@ -188,6 +188,10 @@ class ExpenseFormViewModelTest {
         vm.save()
         gate.complete(Unit)
         assertEquals(1, api.calls.size)
+        // After success the screen is leaving: still no second POST.
+        vm.save()
+        assertEquals(1, api.calls.size)
+        assertTrue(vm.uiState.value.submitting)
     }
 
     @Test

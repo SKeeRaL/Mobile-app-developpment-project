@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -90,6 +91,13 @@ fun SelectChip(
             )
         }
     }
+}
+
+/** The mark of a radio row: a 20dp hairline square, filled with ink when selected (square like the chips, no circle). */
+@Composable
+fun RadioMark(selected: Boolean, modifier: Modifier = Modifier) {
+    val colors = SplitTripTheme.colors
+    Box(modifier.size(20.dp).border(Size.hairline, colors.ink).padding(4.dp).background(if (selected) colors.ink else colors.paper))
 }
 
 /**

@@ -168,7 +168,7 @@ fun TripScreen(
                 is TripContent.Loaded -> when (state.tab) {
                     TripTab.EXPENSES -> ExpensesTab(content.data, state.categoryFilter, today, actions)
                     TripTab.BALANCES -> BalancesTab(content.data)
-                    TripTab.SETTLE -> SettleTab(content.data, state.busy, today, zone, actions)
+                    TripTab.SETTLE -> SettleTab(content.data, state.locked, today, zone, actions)
                     TripTab.PEOPLE -> PeopleTab(content.data, state, actions)
                 }
             }
