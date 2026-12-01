@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DESIGN §5 launcher mark: a white square split by its rising diagonal, the lower-right half in accent blue.
+     108dp adaptive canvas; the 44dp square is the largest whose corners stay inside the 66dp circular safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M32,32 H76 V76 H32 Z" />
+    <path
+        android:fillColor="@color/brand_accent"
+        android:pathData="M32,76 L76,32 L76,76 Z" />
+</vector>

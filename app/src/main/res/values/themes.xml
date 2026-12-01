@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- System splash (DESIGN §5): the mark on `paper`, no animation; then the app's Compose theme takes over. -->
+    <style name="Theme.SplitTrip.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brand_paper</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="postSplashScreenTheme">@style/Theme.AppCompat.DayNight.NoActionBar</item>
+    </style>
+</resources>
