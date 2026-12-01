@@ -37,7 +37,8 @@ violations=$(grep -rIiE 'firebase|supabase|appwrite|amplify|parse-server|splitwi
 if [ -n "$violations" ]; then echo "forbidden BaaS reference in build files:"; echo "$violations" | head -n 10; fail=1; else echo "ok (no BaaS dependencies)"; fi
 
 if [ -d core/src/main ]; then
-  floats=$(grep -rnE '\b(Double|Float)\b' core/src/main --include='*.kt' 2>/dev/null | grep -viE 'rate|//|\*' || true)
+  # Only comment-only lines are exempt (D-060): a rate is BigDecimal like any money value.
+  floats=$(grep -rnE '\b(Double|Float)\b' core/src/main --include='*.kt' 2>/dev/null | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(//|/?\*)' || true)
   if [ -n "$floats" ]; then echo "Double/Float used in :core main code (money must be Long/BigDecimal):"; echo "$floats" | head -n 10; fail=1; else echo "ok (no Double/Float in :core)"; fi
 fi
 

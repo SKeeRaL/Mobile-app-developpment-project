@@ -17,8 +17,9 @@ to 9:30, which leaves 30 seconds of margin. Rehearse it once with a stopwatch. T
 
 1. Laptop: `scripts/demo.sh --reset` (fresh seed: the Jeju numbers are exactly −40,000 / −10,000 / +50,000).
    Keep the terminal visible on a second screen: the server log is a nice "it's really our server" moment.
-2. Emulator (or phone with `adb reverse tcp:8080 tcp:8080`): `adb install -r dist/SplitTrip-v1.apk`. Clear the app's
-   data. Log in as `erwan@demo.splittrip` / `demo-1234`, which lands on the Trips list. Phone language English, light
+2. Build the APK for the device (README "Run the demo"). Emulator: `scripts/build-apk.sh`. Phone over USB:
+   `scripts/build-apk.sh http://localhost:8080/`, then `adb reverse tcp:8080 tcp:8080`. Then
+   `adb install -r dist/SplitTrip-v1.apk` and clear the app's data. Log in as `erwan@demo.splittrip` / `demo-1234`, which lands on the Trips list. Phone language English, light
    theme, default font size, **Do Not Disturb on**.
 3. Check the rate provider once: open Paris in spring → *Add expense* → pick USD. If the rate row says *live rate*,
    good. If it says *last known rate* or *approximate rate*, that is fine too (see the end of this file). Back out
@@ -44,8 +45,8 @@ to 9:30, which leaves 30 seconds of margin. Rehearse it once with a stopwatch. T
 ## 3. Background: related apps and technology (1:00, Noah)
 
 > "Apps like Splitwise, Tricount or Settle Up already exist. They are what people use today, and they set the
-> bar. Two things we do differently: first, each foreign expense keeps the exchange rate **of its day**, so balances do not move
-> with the market. Second, our settle-up is provably **optimal**: it finds the minimum number of payments, not just
+> bar. Two things we do differently: first, each foreign expense keeps the exchange rate **it was saved with**, so balances
+> do not move with the market afterwards. Second, our settle-up is provably **optimal**: it finds the minimum number of payments, not just
 > a good one, and tells you how many payments it saved."
 >
 > "Technology: native Android in Kotlin with Jetpack Compose, our own server in Kotlin with Ktor, SQLite through
@@ -69,24 +70,27 @@ Click path. What to **say** is in quotes; what to **show** is in the right colum
 
 | # | Click | Say | Point at |
 |---|---|---|---|
-| 1 | Trips list (already open). | "These are Erwan's trips, loaded from our server. Each row shows where I stand." | The Jeju row: "You owe ₩40,000". |
+| 1 | Trips list (already open). | "These are Erwan's trips, loaded from our server. Each row shows where I stand." | The Jeju row: −₩40,000 with YOU OWE under it. |
 | 2 | Tap **Jeju weekend** → **Expenses** tab. | "Three expenses: I paid the taxi, Noah the dinner, 리쥔이 the hotel, all split equally." | Day headers, "Paid by …", category chips (tap *Food*, then *All*). |
 | 3 | **Balances** tab. | (Erwan) "₩210,000 in total. I owe 40,000, Noah owes 10,000, 리쥔이 is owed 50,000. Always a sign, a word and a bar, never colour alone." | −₩40,000 YOU OWE, outline vs solid bars, By category. |
-| 4 | **Settle up** tab. | (Erwan) "Paying expense by expense would take **six** transfers. Our algorithm finds the minimum: **two**. It splits people into the largest number of groups that cancel out, and we proved it optimal for up to 12 people." | "2 payments settle everything", "Saves 4 payments". |
-| 5 | **Expenses** → **Add expense**. Type `24` · currency **EUR** · title `Museum tickets` · category *Activity* · paid by **Erwan** · mode **Percent**, set Erwan `50`, Noah `25`, 리쥔이 `25`. | (Erwan) "Shares update **while I type**: the app runs the same Kotlin module as the server. The rate row shows the rate, its source and date. If the provider is down, the server falls back to its cache and says so. I can also type a rate by hand." | Per-person shares, REMAINING reaching 0 %, "1 EUR = … KRW · live rate". |
+| 4 | **Settle up** tab. | (Erwan) "Paying expense by expense would take **six** transfers. Our algorithm finds the minimum: **two**. It splits people into the largest number of groups that cancel out, which is provably minimal. The exact search runs for up to 12 people with a balance, which is any real trip." | "2 payments settle everything", "Saves 4 payments". |
+| 5 | **Expenses** → **Add expense**. Type `24` · currency **EUR** · title `Museum tickets` · category *Activity* · paid by **Erwan** · mode **Percent**, set Erwan `50`, Noah `25`, 리쥔이 `25`. | (Erwan) "Shares update **while I type**: the app runs the same Kotlin module as the server. The rate row shows the rate, its source and date. If the provider is down, the server falls back to its cache and says so. I can also type a rate by hand." | Per-person shares, REMAINING reaching 0%, the rate row "1 EUR = … KRW" with "live rate · date" under it. |
 | 6 | **Save expense** → tap the new expense. | "The expense keeps €24, the converted amount and the rate it was saved with, for good. If the euro moves tomorrow, this debt does not." | "Counts as ₩… in balances", "Live rate, kept with this expense", shares in € and ₩. |
 | 7 | Back → **Settle up**. | "The plan updated from the server: still the minimum number of payments." | New amounts. |
 | 8 | **Mark as paid** on "You pay 리쥔이" → confirm. | "Recording a payment changes the balances, and the plan shrinks." | Snackbar "Payment recorded.", PAYMENTS RECORDED. |
-| 9 | **People** tab. | "Friends join with this 8-character code, and can say 'this is me' to claim their name. Only members can see a trip: the server checks membership on every request." | Invite code, *Copy*, "Has joined". |
-| 10 | Back → profile square (top right) → language **한국어**. | (리쥔이) "The whole app in Korean, and in French. Amounts are read aloud correctly by TalkBack in each language." | Tabs 지출 · 잔액 · 정산 · 참여자. Then back to **System**. |
-| 11 | Profile → theme **Dark** → back to the trip. | "Dark mode, designed rather than inverted. Every screen also works at 150 % font size." | Balances in dark. Then theme back to **System**. |
+| 9 | **People** tab. | "Friends join with this 8-character code and pick their own name in the list. Only members can see a trip: the server checks membership on every request." | Invite code, *Copy*, "Has joined". |
+| 10 | Back → profile square (top right) → language **한국어**. | (리쥔이) "The whole app in Korean, and in French. Every amount also carries a spoken label for TalkBack in each language: 'minus 40,000 won'." | Tabs 지출 · 잔액 · 정산 · 참여자. Then back to **System**. |
+| 11 | Profile → theme **Dark** → back to the trip. | "Dark mode, designed rather than inverted. The key screens also work at 150 % font size." | Balances in dark. Then theme back to **System**. |
 
 If time is short, skip 9 and 11 (they save 40 seconds). Never skip 4 or 5: they are the creativity points.
 
 Questions likely right after the demo, and the short answers:
 - *Why not just use floats?* "0.1 + 0.2 is not 0.3 in floating point. Money is an integer number of won or cents;
   rounding happens once, with one rule, and the shares always add up."
-- *What if two people edit the same expense?* "The server detects it and answers 'changed meanwhile, reload'."
+- *What if two people edit the same expense?* "Each save is checked and written in one transaction, so the data never
+  ends up half-written, and a change that lands while a save is in progress is refused with 'changed meanwhile, reload'.
+  But if you had the form open while your friend saved, your save wins: last write wins. Full versioning is a known
+  limit of v1."
 - *Is the optimal algorithm slow?* "3^12 is about half a million steps; above 12 people with a balance we switch to the greedy plan, and the server reports which one it used."
 
 ## 6. Project-management status and self-evaluation (1:15, Noah)
@@ -95,8 +99,8 @@ Questions likely right after the demo, and the short answers:
 > feature branch with about fifty small commits, each one green on our check script; every decision is written down
 > with its reason in `DECISIONS.md` (about sixty of them)."
 >
-> "Self-evaluation against the grading: **functionality**: full login and account management, and create, read,
-> update and delete on trips, people, expenses and payments, with the maths proven by tests against an independent
+> "Self-evaluation against the grading: **functionality**: full login and account management, full create, read,
+> update and delete on trips, people and expenses, recording and deleting payments, with the maths proven by tests against an independent
 > implementation. **UI/UX**: one design system, dark mode, three languages, accessibility, every screen with loading,
 > empty and error states. **Creativity**: the rate snapshot and the optimal settle-up."
 >
@@ -110,13 +114,15 @@ Questions likely right after the demo, and the short answers:
 > "The live server is not reachable from this room, so here is the same path from our recorded screens."
 
 Then switch to the images below (the app itself also shows its error state with *Try again*, which is worth
-three seconds: "even failures are designed"). The images come from the screenshot tests, so their numbers include one
-extra €24 museum expense and a ₩5,000 payment; the story is the same.
+three seconds: "even failures are designed"). The images come from the screenshot tests, which render each screen from
+a fixed sample, not from one consistent trip: the total spent includes a €24 museum expense that the sample balances
+leave out, and the settle-up image lists a ₩5,000 payment next to the original plan. Show them as screens, and do not
+add up their numbers aloud.
 
 | Order | Image (`docs/screenshots/`) | Say (≈ 8 s each) |
 |---|---|---|
 | 1 | `trip_expenses_light_1.0.png` | "Expenses of the Jeju trip, each in its own currency." |
-| 2 | `add_expense_light_1.0_full.png` | "Adding an expense: four split modes, live preview, rate with its source." |
+| 2 | `add_expense_light_1.0_full.png` | "Adding an expense: four split modes; the percentages must add up to 100 %, and what remains is shown as you type; the rate with its source." |
 | 3 | `expense_detail_light_1.0_full.png` | "€24 kept with its rate: counts as ₩35,412 forever." |
 | 4 | `trip_balances_light_1.0.png` | "Balances: sign, word and bar." |
 | 5 | `trip_settle_light_1.0.png` | "Two payments instead of six." |

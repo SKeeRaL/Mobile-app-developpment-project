@@ -28,7 +28,7 @@ flowchart TB
 
 | Module | Depends on | Contains | Never contains |
 |---|---|---|---|
-| `core/` | kotlinx.serialization only | `Money.distribute`, `SplitCalculator`, `RateConverter`, `ExpenseCalculator`, `BalanceCalculator`, `SettlementPlanner`, `TextRules`, `ValidationError`, `api/Dtos.kt` + `ApiJson` | I/O, Android, Ktor, `Double`/`Float` (a grep in `scripts/check.sh` fails the build) |
+| `core/` | kotlinx.serialization only | `Money.distribute`, `SplitCalculator`, `RateConverter`, `ExpenseCalculator`, `BalanceCalculator`, `SettlementPlanner`, `TextRules`, `ValidationError`, `api/Dtos.kt` + `ApiJson` | I/O, Android, Ktor, `Double`/`Float` (`scripts/check.sh` fails if one appears outside a comment) |
 | `server/` | `:core`, Ktor, Exposed, sqlite-jdbc, bcrypt | HTTP, auth, authorization, persistence, exchange rates, demo seed | its own maths: every share, conversion, net and plan comes from `:core` |
 | `app/` | `:core`, Compose, Ktor client | screens, design system, formatting, the session | its own maths: the live preview calls the same `:core` functions as the server |
 
@@ -109,8 +109,8 @@ Points worth knowing:
   other session (D-026). The secret comes from `JWT_SECRET`, or is generated once into `DATA_DIR/jwt.secret` (mode 600).
 - **Every trip route starts with `requireMembership(tripId, userId)`**, inside the same transaction as the work. A
   non-member gets `404`, the same answer as for a trip that does not exist, so the existence of a trip never leaks. Then
-  `requireOwner()` (trip edit/delete, remove person, new invite code) or `requireCreatorOrOwner()` (edit/delete an
-  expense or payment) answers `403`. `AuthorizationMatrixTest` calls every trip route as an outsider (404) and without a token (401), checks
+  `requireOwner()` (trip edit/delete, remove person, new invite code) or `requireCreatorOrOwner()` (edit or delete an
+  expense, delete a payment; payments cannot be edited) answers `403`. `AuthorizationMatrixTest` calls every trip route as an outsider (404) and without a token (401), checks
   that a member of two trips cannot reach one trip's items through the other's URL, and checks the owner-only and
   creator-or-owner rules.
 - Limits: in-memory rate limiters (login, registration, password checks, join codes), 64 KB bodies, text rules shared
@@ -123,8 +123,8 @@ Points worth knowing:
 ### 4.1 Integer money (D-005, SPEC 4.1–4.3)
 
 **Decision.** Every amount is a `Long` in the currency's *minor unit* (won for KRW, cents for EUR). Rates are
-`BigDecimal` and travel as decimal **strings** in JSON (D-016). No `Double` or `Float` anywhere near money; the build
-fails if one appears in `:core`.
+`BigDecimal` and travel as decimal **strings** in JSON (D-016). No `Double` or `Float` anywhere near money;
+`scripts/check.sh` fails if one appears in `:core`'s main code outside a comment.
 
 **Why.** `0.1 + 0.2 != 0.3` in binary floating point. A debt that ends up as `−0.000000001` instead of `0` breaks the
 settle-up plan, and two devices could round the same expense differently. With integers, rounding happens at exactly
@@ -151,8 +151,9 @@ for a base-currency expense) and the converted `base_amount_minor`, plus each pe
 recomputed**. Balances are built from the stored base shares only. `BalanceCalculator` does not even receive rates.
 
 **Why.** If balances used today's rate, the debts of a trip would move every day with the exchange market, and a
-settled trip could become unsettled overnight. The amount you owe for the dinner in Paris is the one at the time of the
-dinner, the same for everyone.
+settled trip could become unsettled overnight. The amount you owe for the dinner in Paris is the one fixed when the
+dinner was recorded, the same for everyone. (The rate is the latest one at that moment, not a historical rate for the
+expense's date: no free keyless API gives reliable historical KRW rates; D-029.)
 
 **Worked example** (trip in KRW, €24.00 split 50 / 25 / 25, rate `1523.37`):
 
@@ -180,7 +181,8 @@ to zero.
 settles alone with (size − 1) payments, so `m − k` in total. Fewer is impossible: draw any valid plan as a graph (people
 = nodes, payments = edges). Money only moves along edges, so each connected component sums to zero, and a connected
 component of `s` people needs at least `s − 1` edges. A plan with `c` components therefore has at least `m − c`
-payments, and `c` is at most the largest number of zero-sum groups. So **minimum payments = m − (maximum number of
+payments, and `c` is at most the largest number of zero-sum groups. (A plan may route money through someone whose
+net is 0. That only adds nodes, and edges ≥ nodes − components still holds, so the bound does not move.) So **minimum payments = m − (maximum number of
 zero-sum groups)**. Finding that maximum is NP-hard in general (it contains subset-sum), but `m` is small on a trip.
 
 **Algorithm** (`SettlementPlanner.optimal`, O(3^m), used when m ≤ 12, greedy above that):

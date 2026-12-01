@@ -5,14 +5,14 @@ teamwork 10, presentation 10). Each claim points to evidence in the repository. 
 unverified. It is longer than we would like, and it is complete as far as we know.
 
 Numbers at the time of writing (2026-12-02): 319 automated tests (`:core` 86, `:server` 66, `:app` 167), all green in
-`scripts/check.sh --full`; 146 rendered screenshots in `docs/screenshots/`; 59 recorded decisions in `docs/DECISIONS.md`.
+`scripts/check.sh --full`; 146 rendered screenshots in `docs/screenshots/`; 60 recorded decisions in `docs/DECISIONS.md`.
 
 ## 1. Creativity (15)
 
 | What | Evidence |
 |---|---|
-| **Optimal settle-up** with a proof of minimality, and the "saves N payments" message (Jeju: 2 instead of 6). Most expense apps use a greedy heuristic. | `core/.../SettlementPlanner.kt`; proof sketch in `docs/ARCHITECTURE.md` §4.3; `PropertyTest` checks optimal = brute force for m ≤ 7 and optimal ≤ greedy; `HandComputedTest` has a case where greedy needs 4 payments and optimal 3; screenshot `trip_settle_light_1.0.png`. |
-| **Per-expense rate snapshot**: each foreign expense keeps the rate of its day and its source (live / last known / approximate / by hand), so debts do not move with the market. | `ExpenseService`, `RateService`; `ExpenseRoutesTest`, `RatesTest`; screenshot `expense_detail_light_1.0_full.png`. |
+| **Optimal settle-up** with a proof of minimality, and the "saves N payments" message (Jeju: 2 instead of 6). | `core/.../SettlementPlanner.kt`; proof sketch in `docs/ARCHITECTURE.md` §4.3; `PropertyTest` checks optimal = brute force for m ≤ 7 and optimal ≤ greedy; `HandComputedTest` has a case where greedy needs 4 payments and optimal 3; screenshot `trip_settle_light_1.0.png`. |
+| **Per-expense rate snapshot**: each foreign expense keeps the rate it was saved with and its source (live / last known / approximate / by hand), so debts do not move with the market afterwards. | `ExpenseService`, `RateService`; `ExpenseRoutesTest`, `RatesTest`; screenshot `expense_detail_light_1.0_full.png`. |
 | Four split modes with a **live preview** computed by the same library as the server. | `ui/expense/ExpenseForm.kt` → `:core` `ExpenseCalculator`; `ExpenseFormTest`; `add_expense_*` screenshots. |
 | Three languages, including **money read aloud correctly** in each one ("마이너스 40,000원", "moins 40 000 wons"). | `values-ko`, `values-fr`, `SpokenMoneyTest`, D-050, D-052. |
 
@@ -25,17 +25,18 @@ minimality guarantee are what we add.
 | Requirement (course brief / SPEC) | Status | Evidence |
 |---|---|---|
 | Login and user management | Done: register, log in, log out, edit name and language, change password (other sessions revoked), delete account (typed confirmation; trips transferred) | `AuthRoutesTest` (15), `AccountDeletionTest`, `ProfileViewModelTest`, D-023, D-026 |
-| Data CRUD | Done: trips, participants, expenses, payments: create, read, update, delete, with 409 rules | `TripRoutesTest`, `ExpenseRoutesTest`, `PaymentRoutesTest`, `docs/API.md` |
+| Data CRUD | Done: create, read, update, delete on trips, participants and expenses; payments are recorded, listed and deleted (a wrong payment is deleted and recorded again, not edited); 409 rules | `TripRoutesTest`, `ExpenseRoutesTest`, `PaymentRoutesTest`, `docs/API.md` |
 | Own server and database, no BaaS | Done: Ktor + SQLite/Exposed; `scripts/check.sh` fails on BaaS dependencies | `server/`, check "constraints" |
 | External API allowed, core logic ours | One public rate API, server-side, cached, with fallback; all split/settle logic in `:core`, no third-party split library | D-029, `RatesTest`, `:core` |
 | Correct maths | Every field of the independent Python oracle's vectors; 10,000-case property tests; ≥ 95 % line coverage enforced | `VectorsTest`, `PropertyTest`, Kover gate |
 | Authorization | Membership re-checked on every trip route; outsiders get 404 everywhere; owner and creator rules | `AuthorizationMatrixTest`, `Membership.kt` |
-| Demo path works end to end | The 12-step QA path through the app's real ViewModels and HTTP client against the real server | `JejuDemoPathTest`, `JejuEndToEndTest`, `docs/QA.md` |
+| Demo path works end to end | Steps 2–12 of the QA path (all but the composables) through the app's real ViewModels and HTTP client against the real server | `JejuDemoPathTest`, `JejuEndToEndTest`, `docs/QA.md` |
 | Stable demo data | Seed with 3 accounts and 3 trips, fixed manual rates so numbers are identical every day | `DemoSeedTest`, `scripts/demo.sh`, D-032 |
 | APK | `scripts/build-apk.sh` → `dist/SplitTrip-v1.apk` (non-debuggable `demo` build type) | D-049, D-056 |
 
 Our assessment: complete against the MUST list of `docs/SPEC.md` §1, and every SHOULD is done (dark mode, ko/fr, share
-plan, category summary, designed states). Of the COULD list, nothing is done (QR invite, CSV export, search, archive, CI).
+plan, category summary, designed states). Of the COULD list, only the category filter on expenses is done; QR invite, CSV export, search, an archive
+screen and CI are not.
 The main risk is section 6.1: the APK has never run on a device.
 
 ## 3. UI/UX (25)
@@ -94,7 +95,10 @@ renders and JVM tests, which cover a lot but not the following. **Run these on a
 - Exchange rates are the **latest** rates, not the rates of the expense's date: no free keyless API gives reliable
   historical KRW rates (D-029). The rate is still frozen at save time, and can be typed by hand.
 - No offline mode, no push notifications, no password reset by email, no receipts (out of scope, SPEC §1).
-- COULD items not done: QR invite, CSV export, search, archive, CI workflow.
+- COULD items not done: QR invite, CSV export, text search, an archive screen, CI workflow.
+- **Concurrent edits are last-write-wins.** If two people open the same expense and both save, the second save
+  replaces the first without a warning. The server only refuses (`409 EXPENSE_CHANGED`) a change that lands while one
+  save is in progress; requests carry no version number (D-031).
 - The trip screen loads its six parts with separate requests. If someone else writes at the same moment, two tabs can
   disagree until the next reload (D-045).
 - French "many" plural wording ("de wons") needs Android 12+; older phones say "1 000 000 wons" (D-057).

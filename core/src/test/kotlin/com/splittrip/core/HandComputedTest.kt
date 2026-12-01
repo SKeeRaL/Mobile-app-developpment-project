@@ -50,10 +50,21 @@ class HandComputedTest {
     }
 
     @Test
-    fun `the Jeju trip saves 4 payments`() {
-        val plan = SettlementPlanner.plan(mapOf("erwan" to -40_000L, "noah" to -10_000L, "rijun" to 50_000L))
+    fun `the Jeju trip needs 2 payments instead of 6`() {
+        val people = listOf("erwan", "noah", "rijun")
+        fun equal(paidBy: String, total: Long): ExpenseShares {
+            val shares = Money.distribute(total, people.associateWith { 1L })
+            return ExpenseShares(paidBy, total, shares, shares)
+        }
+        val expenses = listOf(equal("erwan", 30_000), equal("noah", 60_000), equal("rijun", 120_000))
+
+        val nets = BalanceCalculator.nets(people, expenses, emptyList())
+        assertEquals(mapOf("erwan" to -40_000L, "noah" to -10_000L, "rijun" to 50_000L), nets)
+        val naiveCount = BalanceCalculator.naiveTransferCount(expenses)
+        assertEquals(6, naiveCount)
+        val plan = SettlementPlanner.plan(nets)
         assertEquals(SettlementStrategy.OPTIMAL, plan.strategy)
         assertEquals(listOf(Transfer("erwan", "rijun", 40_000), Transfer("noah", "rijun", 10_000)), plan.transfers)
-        assertEquals(4, SettlementPlanner.savedCount(naiveCount = 6, plan = plan))
+        assertEquals(4, SettlementPlanner.savedCount(naiveCount, plan))
     }
 }

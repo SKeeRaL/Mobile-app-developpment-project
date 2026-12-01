@@ -95,7 +95,7 @@ Shared vocabulary:
 | 7 | `server/.../trips/TripService.kt` | Invite codes (8 chars, no ambiguous letters), join / claim / preview, rotation when a linked person is removed (D-030, D-032, D-041). |
 | 8 | `server/.../expenses/ExpenseService.kt` | Validation, rate quote outside the transaction, `:core` computes, `409 EXPENSE_CHANGED` guard (D-031). |
 | 9 | `server/.../rates/RateService.kt`, `ExchangeRateSource.kt` | LIVE / CACHE / FALLBACK, 6 h TTL, 5 min back-off, cross rates with `BigDecimal` (D-029). |
-| 10 | `server/src/test/.../AuthorizationMatrixTest.kt`, `JejuEndToEndTest.kt`, `ServerTestSupport.kt` | How a test starts a server on a temp DB with a fake clock and fake rates. |
+| 10 | `server/src/test/.../AuthorizationMatrixTest.kt`, `JejuEndToEndTest.kt`, `ServerTestSupport.kt` | How a test starts a server on a temp DB with fake rates (and a movable clock when needed). |
 
 ### Ten likely questions
 1. **How do you stop user A reading trip B?** Every trip route calls `requireMembership(tripId, userId)` in the same
@@ -113,13 +113,16 @@ Shared vocabulary:
    all, a bundled table as `FALLBACK`. After a failure we wait 5 minutes before asking again. The source is stored with
    each expense and shown in the app.
 7. **Two people edit the same expense?** The `PUT` re-reads the expense inside its write transaction and compares it
-   with what it read before the rate lookup; any difference → `409 EXPENSE_CHANGED`.
+   with what it read before the rate lookup; any difference → `409 EXPENSE_CHANGED`. Be precise: this only catches a
+   change that lands *during* one save. If A opens the form, B saves, then A saves, A's version wins (last write wins);
+   requests carry no version number. It is listed as a known limit in `SELF_EVALUATION.md`.
 8. **What happens to my trips if I delete my account?** Your participants keep their names but are unlinked. Trips you
    own go to the earliest-joined other member, or are deleted if there is none.
 9. **Why does the server use `:core`?** The server is the authority: the app sends only the inputs (amount, mode,
    values), never shares, and the server computes and stores them with the same library the preview used.
 10. **How is the server tested?** ~66 integration tests with Ktor's `testApplication`, each on a fresh temp database,
-    with a fake clock and a fake rate source; `NettySmokeTest` and `scripts/smoke.sh` hit a real running server.
+    with a fake rate source, and a movable clock (`MutableClock`) where time matters (token expiry, rate cache,
+    limiters); `NettySmokeTest` and `scripts/smoke.sh` hit a real running server.
 
 ### Change this live
 1. **Version in `/health`.** In `Application.kt` change `SERVER_VERSION = "1.0.0"` to `"1.0.1-live"`. Restart
@@ -128,8 +131,9 @@ Shared vocabulary:
    `maxAttempts = 3`: `RateLimiter(clock, maxAttempts = 3)`. Run `./gradlew :server:test --tests '*AuthRoutesTest*'`:
    "login is rate limited per address and email" fails, because SPEC 7 says 10 attempts and the test pins it. Restore.
 3. **Show authorization live.** With the demo server running, log in as `erwan@demo.splittrip`, copy the token from the
-   response (`POST /api/v1/auth/login`, e.g. with the IDE's HTTP client), then register a new account and call
-   `GET /api/v1/trips/{jejuId}` with the new token: `404 NOT_FOUND`. With Erwan's token: `200`. Say: "the server checks
+   response (`POST /api/v1/auth/login`, e.g. with the IDE's HTTP client), call `GET /api/v1/trips` with it and copy the
+   `id` of *Jeju weekend*. Then register a new account (`POST /api/v1/auth/register`) and call
+   `GET /api/v1/trips/{that id}` with the new token: `404 NOT_FOUND`. With Erwan's token: `200`. Say: "the server checks
    membership on every request, not the app."
 
 ---
@@ -161,9 +165,10 @@ Shared vocabulary:
    old session stays visible; Login says "Your session has ended".
 5. **How do you handle errors and slow networks?** Every screen has loading (skeleton, no spinner), empty, error and
    success states; failures never crash; a write keeps the screen busy until the reload is done.
-6. **Accessibility?** Amounts are read in words ("minus 40,000 won", "moins 40 000 wons", "마이너스 40,000원"),
-   each row is one TalkBack stop, all touch targets ≥ 48dp, contrast ≥ 4.5:1, layouts hold at font scale 1.5 and on
-   320×640 screens, animations follow "Remove animations".
+6. **Accessibility?** Every amount carries a spoken label in words ("minus 40,000 won", "moins 40 000 wons",
+   "마이너스 40,000원"), each row is one TalkBack stop, all touch targets ≥ 48dp, contrast ≥ 4.5:1, the key screens hold
+   at font scale 1.5 and on 320×640 screens, animations follow "Remove animations". Tested as semantics in JVM tests;
+   try it once with TalkBack on the emulator before the demo, so you can say you did.
 7. **Why never colour alone for owe / owed?** Colour-blind users and grayscale screens: each balance has a sign,
    a word (OWES / IS OWED) and a bar that is outlined or solid.
 8. **How does the language switch work?** Android's per-app language API (`AppCompatDelegate.setApplicationLocales`),
@@ -180,8 +185,9 @@ Shared vocabulary:
    names the screens that changed, and writes `*_compare.png` images (old, new, and the difference side by side). Open
    one. Then `git restore .`, and delete any `*_compare.png` that `git status` lists as untracked. Rehearse this one
    once before the demo day, because the full verification takes a few minutes.
-2. **Change a sentence in three languages.** In `res/values/strings.xml` change `settle_headline` ("%d payments
-   settle everything") to "%d payments and you are done", and the same item in `values-ko` / `values-fr`. Install with
+2. **Change a sentence in three languages.** In `res/values/strings.xml`, `settle_headline` is a `<plurals>`: change
+   its `other` item ("%d payments settle everything") to "%d payments and you are done", and the `other` item of the
+   same plurals in `values-ko/` and `values-fr/`. Install with
    `./gradlew :app:installDebug`, open Settle up. Say: "no text is hard-coded in the screens." Restore.
 3. **Slow the motion down to show it.** In `ui/theme/Motion.kt` set `MEDIUM_MS = 1000`. Install, open a trip: the
    fade + 8dp slide is now visible. Then on the phone: Settings › Accessibility › Remove animations: navigation becomes
