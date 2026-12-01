@@ -175,12 +175,15 @@ class ExpenseFormViewModel(
                     // `submitting` stays true: the button keeps its spinner until the screen is gone.
                     state.update { it.copy(savedId = result.value.id) }
                 }
-                is ApiResult.Err -> state.update { it.copy(submitting = false).withServerError(result.error) }
+                is ApiResult.Err -> state.update { it.copy(submitting = false).withServerError(result.error, creating = original == null) }
             }
         }
     }
 
-    private fun ExpenseFormUiState.withServerError(error: ApiError): ExpenseFormUiState = when {
+    private fun ExpenseFormUiState.withServerError(error: ApiError, creating: Boolean): ExpenseFormUiState = when {
+        // No answer: a new expense may have been saved with its answer lost, and saving again would add it twice
+        // (a repeated edit is harmless: PUT replaces).
+        creating && (error == ApiError.Network || error == ApiError.Server) -> copy(formError = R.string.error_expense_unconfirmed)
         error is ApiError.Validation && error.fields.isNotEmpty() -> copy(
             errors = FormErrors(
                 amount = R.string.error_amount_range.takeIf { "amountMinor" in error.fields },

@@ -98,6 +98,17 @@
     <string name="person_you">%1$s (나)</string>
     <string name="remove_person">%1$s 삭제</string>
     <string name="new_trip_submit">여행 만들기</string>
+
+    <string name="edit_trip_label">여행 수정</string>
+    <string name="edit_trip_title">여행 정보</string>
+    <string name="edit_trip_submit">변경 사항 저장</string>
+    <string name="error_base_currency_locked">지출이나 송금 기록이 있는 여행은 정산 통화를 바꿀 수 없어요.</string>
+    <string name="trip_manage_label">이 여행</string>
+    <string name="trip_edit">여행 수정</string>
+    <string name="trip_delete">여행 삭제</string>
+    <string name="trip_delete_title">%1$s 여행을 삭제할까요?</string>
+    <string name="trip_delete_body">모든 지출과 송금 기록이 모두에게서 삭제돼요. 되돌릴 수 없어요.</string>
+    <string name="trip_deleted">여행을 삭제했어요.</string>
     <string name="error_trip_name">여행 이름을 1~80자로 입력해 주세요.</string>
     <string name="error_person_duplicate">이미 여행에 있는 이름이에요. 다른 이름을 써 주세요.</string>
     <string name="error_person_too_many">여행 참여자는 최대 50명이에요.</string>
@@ -262,6 +273,8 @@
     <string name="error_split_percent">비율의 합이 100%여야 해요.</string>
     <string name="error_split_shares">모든 사람의 몫은 1 이상이어야 해요.</string>
     <string name="error_expense_changed">방금 다른 사람이 이 지출을 수정했어요. 뒤로 가서 다시 열어 주세요.</string>
+    <string name="error_expense_unconfirmed">서버가 응답하지 않아 이 지출이 이미 저장됐을 수 있어요. 다시 저장하기 전에 지출 목록을 확인해 주세요.</string>
+    <string name="error_write_unconfirmed">서버가 응답하지 않았어요. 다시 시도하기 전에 새로 불러온 여행에서 반영됐는지 확인해 주세요.</string>
     <string name="error_trip_changed">방금 여행의 통화가 바뀌었어요. 뒤로 가서 다시 시도해 주세요.</string>
     <string name="error_too_many_expenses">이 여행은 지출 한도인 5,000건에 도달했어요.</string>
     <string name="error_expense_forbidden">이 지출을 추가한 사람이나 여행을 만든 사람만 수정할 수 있어요.</string>

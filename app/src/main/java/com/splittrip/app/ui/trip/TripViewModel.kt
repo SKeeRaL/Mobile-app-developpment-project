@@ -63,6 +63,8 @@ data class TripUiState(
      * that was just paid), so writes stay disabled until a reload succeeds.
      */
     val stale: Boolean = false,
+    /** The owner deleted the trip; the screen goes back to the list. */
+    val deleted: Boolean = false,
 ) {
     /** Writes are refused while one runs or while the content is out of date. */
     val locked: Boolean get() = busy || stale
@@ -170,15 +172,33 @@ class TripViewModel(
                     if (!load(showRefreshing = false)) state.update { it.copy(stale = true, message = R.string.saved_not_refreshed) }
                 }
                 is ApiResult.Err -> {
-                    val message = result.error.tripMessage()
+                    val error = result.error
+                    // Something changed under us (removed person, deleted payment): show the current state. After a
+                    // network or server error the write may have gone through with its answer lost: reload before
+                    // anything can be tapped again, and keep writes locked if that fails, so a payment is not recorded twice.
+                    val unknownOutcome = error == ApiError.Network || error == ApiError.Server
+                    val message = if (unknownOutcome) R.string.error_write_unconfirmed else error.tripMessage()
                     state.update {
-                        if (personForm && result.error.isPersonFieldError()) it.copy(personError = message) else it.copy(message = message)
+                        if (personForm && error.isPersonFieldError()) it.copy(personError = message) else it.copy(message = message)
                     }
-                    // Something changed under us (removed person, deleted payment): show the current state.
-                    if (result.error is ApiError.Conflict || result.error == ApiError.NotFound) load(showRefreshing = false)
+                    if (error is ApiError.Conflict || error == ApiError.NotFound || unknownOutcome) {
+                        if (!load(showRefreshing = false) && unknownOutcome) state.update { it.copy(stale = true) }
+                    }
                 }
             }
             state.update { it.copy(busy = false) }
+        }
+    }
+
+    /** Owner only (the server checks it too). On success the screen leaves; it stays busy until then. */
+    fun deleteTrip() {
+        if (state.value.locked) return
+        state.update { it.copy(busy = true) }
+        viewModelScope.launch {
+            when (val result = trips.api.deleteTrip(tripId)) {
+                is ApiResult.Ok -> state.update { it.copy(deleted = true) }
+                is ApiResult.Err -> state.update { it.copy(busy = false, message = result.error.messageRes()) }
+            }
         }
     }
 

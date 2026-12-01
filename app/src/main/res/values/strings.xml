@@ -102,6 +102,18 @@
     <string name="person_you">%1$s (you)</string>
     <string name="remove_person">Remove %1$s</string>
     <string name="new_trip_submit">Create trip</string>
+
+    <!-- Edit / delete trip (owner only; from the People tab) -->
+    <string name="edit_trip_label">Edit trip</string>
+    <string name="edit_trip_title">Trip details</string>
+    <string name="edit_trip_submit">Save changes</string>
+    <string name="error_base_currency_locked">The currency for balances can’t change once the trip has expenses or payments.</string>
+    <string name="trip_manage_label">This trip</string>
+    <string name="trip_edit">Edit trip</string>
+    <string name="trip_delete">Delete trip</string>
+    <string name="trip_delete_title">Delete %1$s?</string>
+    <string name="trip_delete_body">Every expense and payment in it is deleted for everyone. This can’t be undone.</string>
+    <string name="trip_deleted">Trip deleted.</string>
     <string name="error_trip_name">Give the trip a name of 1 to 80 characters.</string>
     <string name="error_person_duplicate">This name is already in the trip. Use another one.</string>
     <string name="error_person_too_many">A trip can have at most 50 people.</string>
@@ -277,6 +289,10 @@
     <string name="error_split_percent">The percentages must add up to 100%.</string>
     <string name="error_split_shares">Each person needs at least 1 share.</string>
     <string name="error_expense_changed">Someone else changed this expense just now. Go back and open it again.</string>
+    <!-- A new expense got no answer: it may be saved already. -->
+    <string name="error_expense_unconfirmed">The server didn’t answer, so this expense may already be saved. Check the expense list before saving again.</string>
+    <!-- A trip-screen write got no answer; the trip was reloaded to show whether it went through. -->
+    <string name="error_write_unconfirmed">The server didn’t answer. Check the updated trip to see whether it went through before trying again.</string>
     <string name="error_trip_changed">The trip’s currency changed just now. Go back and try again.</string>
     <string name="error_too_many_expenses">This trip has reached its limit of 5,000 expenses.</string>
     <string name="error_expense_forbidden">Only the person who added this expense or the trip owner can change it.</string>

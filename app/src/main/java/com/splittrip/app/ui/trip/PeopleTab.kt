@@ -40,11 +40,14 @@ import com.splittrip.app.ui.theme.Size
 import com.splittrip.app.ui.theme.Space
 import com.splittrip.app.ui.theme.SplitTripTheme
 import com.splittrip.app.ui.theme.TABULAR
+import com.splittrip.app.ui.trips.TripEdit
 import com.splittrip.core.api.ParticipantDto
+import com.splittrip.core.api.TripDetailDto
+import java.time.LocalDate
 
 /**
  * SPEC 9 item 5 People: the invite code (copy, share, replace for the owner), the people with whether they joined,
- * rename on tap, remove for the owner (confirmed), and an add field at the end.
+ * rename on tap, remove for the owner (confirmed), an add field, and for the owner *Edit trip* / *Delete trip*.
  */
 @Composable
 fun PeopleTab(data: TripView, state: TripUiState, actions: TripActions) {
@@ -52,6 +55,7 @@ fun PeopleTab(data: TripView, state: TripUiState, actions: TripActions) {
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
     var removingId by rememberSaveable { mutableStateOf<String?>(null) }
     var rotating by rememberSaveable { mutableStateOf(false) }
+    var deletingTrip by rememberSaveable { mutableStateOf(false) }
     // A successful add/rename clears the field and closes the dialog (counted, so a rotation does not clear twice).
     var seenSaved by rememberSaveable { mutableIntStateOf(state.personSaved) }
     LaunchedEffect(state.personSaved) {
@@ -89,6 +93,15 @@ fun PeopleTab(data: TripView, state: TripUiState, actions: TripActions) {
                 enabled = !state.locked,
                 onAdd = { actions.onAddPerson(newPerson) },
             )
+        }
+        if (data.isOwner) {
+            item(key = "manage") {
+                ManageTrip(
+                    enabled = !state.locked,
+                    onEdit = { actions.onEditTrip(data.trip.toEdit()) },
+                    onDelete = { deletingTrip = true },
+                )
+            }
         }
     }
 
@@ -136,7 +149,42 @@ fun PeopleTab(data: TripView, state: TripUiState, actions: TripActions) {
             onDismiss = { rotating = false },
         )
     }
+    if (deletingTrip) {
+        ConfirmDialog(
+            title = stringResource(R.string.trip_delete_title, data.trip.name),
+            message = stringResource(R.string.trip_delete_body),
+            confirmLabel = stringResource(R.string.trip_delete),
+            dismissLabel = stringResource(R.string.action_cancel),
+            destructive = true,
+            onConfirm = {
+                deletingTrip = false
+                actions.onDeleteTrip()
+            },
+            onDismiss = { deletingTrip = false },
+        )
+    }
 }
+
+/** Owner only, at the end of the People tab: edit the trip's name, currency and dates, or delete it (confirmed). */
+@Composable
+private fun ManageTrip(enabled: Boolean, onEdit: () -> Unit, onDelete: () -> Unit) {
+    Column(Modifier.padding(start = Space.gutter, end = Space.gutter, bottom = Space.xl)) {
+        SectionLabel(stringResource(R.string.trip_manage_label), color = SplitTripTheme.colors.ink)
+        Spacer(Modifier.height(Space.s))
+        EmphasisRule()
+        Spacer(Modifier.height(Space.xs))
+        TextAction(stringResource(R.string.trip_edit), onEdit, enabled = enabled, alignToGutter = true)
+        TextAction(stringResource(R.string.trip_delete), onDelete, enabled = enabled, destructive = true, alignToGutter = true)
+    }
+}
+
+private fun TripDetailDto.toEdit() = TripEdit(
+    tripId = id,
+    name = name,
+    baseCurrency = baseCurrency,
+    startDate = startDate?.let(LocalDate::parse),
+    endDate = endDate?.let(LocalDate::parse),
+)
 
 @Composable
 private fun InviteCode(data: TripView, actions: TripActions, onRotate: () -> Unit) {

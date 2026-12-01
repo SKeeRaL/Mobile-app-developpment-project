@@ -171,9 +171,13 @@ class ExpenseFormViewModelTest {
         api.writeError = ApiError.Forbidden
         vm.save()
         assertEquals(R.string.error_expense_forbidden, vm.uiState.value.formError)
+        // No answer to a new expense: it may be saved already, so the message says to check before saving again.
         api.writeError = ApiError.Network
         vm.save()
-        assertEquals(R.string.error_network, vm.uiState.value.formError)
+        assertEquals(R.string.error_expense_unconfirmed, vm.uiState.value.formError)
+        api.writeError = ApiError.Server
+        vm.save()
+        assertEquals(R.string.error_expense_unconfirmed, vm.uiState.value.formError)
         assertFalse(vm.uiState.value.submitting)
     }
 

@@ -14,6 +14,7 @@ import com.splittrip.core.api.SummaryDto
 import com.splittrip.core.api.TripDetailDto
 import com.splittrip.core.api.TripSummaryDto
 import com.splittrip.core.api.UpdateMeRequest
+import com.splittrip.core.api.UpdateTripRequest
 import com.splittrip.core.api.UserDto
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -76,6 +77,8 @@ class TripRepository(val api: SplitTripApi) {
     suspend fun trips(): ApiResult<List<TripSummaryDto>> = api.trips()
 
     suspend fun createTrip(request: CreateTripRequest): ApiResult<TripDetailDto> = api.createTrip(request)
+
+    suspend fun updateTrip(tripId: String, request: UpdateTripRequest): ApiResult<TripDetailDto> = api.updateTrip(tripId, request)
 
     /** The six reads of the trip screen, in parallel; the first failure (in a fixed order) is the result. */
     suspend fun snapshot(tripId: String): ApiResult<TripSnapshot> = coroutineScope {

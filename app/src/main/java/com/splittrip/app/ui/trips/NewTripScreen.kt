@@ -90,7 +90,10 @@ class NewTripActions(
 
 private enum class DateField { START, END }
 
-/** SPEC 9 item 4. The form scrolls; *Create trip* stays pinned at the bottom under a 2dp rule, like the Trips actions. */
+/**
+ * SPEC 9 item 4, New / edit trip. The form scrolls; *Create trip* (or *Save changes*) stays pinned at the bottom under
+ * a 2dp rule, like the Trips actions. Editing hides the people: they are managed on the trip's People tab.
+ */
 @Composable
 fun NewTripScreen(state: NewTripUiState, ownName: String, actions: NewTripActions) {
     val colors = SplitTripTheme.colors
@@ -99,8 +102,8 @@ fun NewTripScreen(state: NewTripUiState, ownName: String, actions: NewTripAction
     Column(Modifier.fillMaxSize().background(colors.paper).safeDrawingPadding().imePadding()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             ScreenHeader(
-                title = stringResource(R.string.new_trip_title),
-                label = stringResource(R.string.new_trip_label),
+                title = stringResource(if (state.editing) R.string.edit_trip_title else R.string.new_trip_title),
+                label = stringResource(if (state.editing) R.string.edit_trip_label else R.string.new_trip_label),
                 onBack = actions.onBack,
                 titleStyle = SplitTripTheme.type.headline,
             )
@@ -108,7 +111,12 @@ fun NewTripScreen(state: NewTripUiState, ownName: String, actions: NewTripAction
         }
         EmphasisRule(Modifier.padding(start = Space.gutter, end = Space.gutter, top = Space.s))
         Column(Modifier.padding(horizontal = Space.gutter, vertical = Space.m)) {
-            PrimaryButton(stringResource(R.string.new_trip_submit), actions.onSubmit, accent = true, loading = state.submitting)
+            PrimaryButton(
+                stringResource(if (state.editing) R.string.edit_trip_submit else R.string.new_trip_submit),
+                actions.onSubmit,
+                accent = true,
+                loading = state.submitting,
+            )
         }
     }
 
@@ -176,35 +184,7 @@ private fun NewTripForm(state: NewTripUiState, ownName: String, actions: NewTrip
             TextAction(stringResource(R.string.action_clear_dates), actions.onClearDates, alignToGutter = true)
         }
 
-        Spacer(Modifier.height(Space.l))
-        SectionLabel(stringResource(R.string.field_people))
-        Spacer(Modifier.height(Space.xs))
-        PersonRow(stringResource(R.string.person_you, ownName), onRemove = null)
-        state.people.forEachIndexed { index, name ->
-            PersonRow(name, onRemove = { actions.onRemovePerson(index) })
-        }
-        Spacer(Modifier.height(Space.l))
-        // *Add* stays next to the field even when the name is refused; the reason is shown below the row.
-        val personError = state.personError?.let { stringResource(it) }
-        Row(verticalAlignment = Alignment.Bottom) {
-            LabeledTextField(
-                value = state.newPerson,
-                onValueChange = actions.onNewPersonChange,
-                label = stringResource(R.string.field_add_person),
-                placeholder = stringResource(R.string.field_add_person_hint),
-                error = personError,
-                showErrorText = false,
-                imeAction = ImeAction.Done,
-                onImeAction = actions.onAddPerson,
-                modifier = Modifier.weight(1f),
-            )
-            Spacer(Modifier.width(Space.s))
-            TextAction(stringResource(R.string.action_add_person), actions.onAddPerson, Modifier.heightIn(min = Size.field))
-        }
-        if (personError != null) {
-            Spacer(Modifier.height(Space.xs))
-            Text(personError, style = SplitTripTheme.type.body, color = colors.error)
-        }
+        if (!state.editing) People(state, ownName, actions)
         if (state.formError != null) {
             Spacer(Modifier.height(Space.l))
             Text(
@@ -215,6 +195,39 @@ private fun NewTripForm(state: NewTripUiState, ownName: String, actions: NewTrip
             )
         }
         Spacer(Modifier.height(Space.xl))
+    }
+}
+
+@Composable
+private fun People(state: NewTripUiState, ownName: String, actions: NewTripActions) {
+    Spacer(Modifier.height(Space.l))
+    SectionLabel(stringResource(R.string.field_people))
+    Spacer(Modifier.height(Space.xs))
+    PersonRow(stringResource(R.string.person_you, ownName), onRemove = null)
+    state.people.forEachIndexed { index, name ->
+        PersonRow(name, onRemove = { actions.onRemovePerson(index) })
+    }
+    Spacer(Modifier.height(Space.l))
+    // *Add* stays next to the field even when the name is refused; the reason is shown below the row.
+    val personError = state.personError?.let { stringResource(it) }
+    Row(verticalAlignment = Alignment.Bottom) {
+        LabeledTextField(
+            value = state.newPerson,
+            onValueChange = actions.onNewPersonChange,
+            label = stringResource(R.string.field_add_person),
+            placeholder = stringResource(R.string.field_add_person_hint),
+            error = personError,
+            showErrorText = false,
+            imeAction = ImeAction.Done,
+            onImeAction = actions.onAddPerson,
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(Modifier.width(Space.s))
+        TextAction(stringResource(R.string.action_add_person), actions.onAddPerson, Modifier.heightIn(min = Size.field))
+    }
+    if (personError != null) {
+        Spacer(Modifier.height(Space.xs))
+        Text(personError, style = SplitTripTheme.type.body, color = SplitTripTheme.colors.error)
     }
 }
 

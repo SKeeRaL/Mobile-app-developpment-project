@@ -8,6 +8,7 @@ import com.splittrip.app.testing.FakeApi
 import com.splittrip.app.testing.MainDispatcherRule
 import com.splittrip.app.testing.trip
 import com.splittrip.core.Currency
+import com.splittrip.core.api.UpdateTripRequest
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -154,6 +155,59 @@ class NewTripViewModelTest {
         vm.submit()
         assertEquals(R.string.error_person_duplicate, vm.uiState.value.personError)
         assertTrue(api.createdTrips.isEmpty())
+    }
+
+    @Test
+    fun `a second submit after success does not create a second trip`() {
+        vm.onNameChange("Jeju weekend")
+        vm.submit()
+        assertTrue(vm.uiState.value.submitting)
+        vm.submit()
+        assertEquals(1, api.createdTrips.size)
+    }
+
+    private val jejuEdit = TripEdit("t1", "Jeju weekend", Currency.KRW, LocalDate.of(2026, 3, 12), LocalDate.of(2026, 3, 15))
+
+    @Test
+    fun `editing starts from the trip and sends only what the server may change`() {
+        api.jeju()
+        val edit = NewTripViewModel(TripRepository(api), ownName = "Erwan", edit = jejuEdit)
+        assertTrue(edit.uiState.value.editing)
+        assertEquals("Jeju weekend", edit.uiState.value.name)
+        edit.onNameChange(" Jeju long weekend ")
+        edit.submit()
+        assertEquals(listOf("PATCH /trips/t1"), api.calls)
+        assertEquals(
+            UpdateTripRequest(name = "Jeju long weekend", baseCurrency = null, startDate = "2026-03-12", endDate = "2026-03-15"),
+            api.bodies.single(),
+        )
+        assertEquals("t1", edit.uiState.value.createdTripId)
+        assertTrue(api.createdTrips.isEmpty())
+    }
+
+    @Test
+    fun `editing sends a changed currency and clears removed dates`() {
+        api.jeju()
+        val edit = NewTripViewModel(TripRepository(api), ownName = "Erwan", edit = jejuEdit)
+        edit.onCurrencyChange(Currency.EUR)
+        edit.clearDates()
+        edit.submit()
+        assertEquals(
+            UpdateTripRequest(name = "Jeju weekend", baseCurrency = Currency.EUR, startDate = null, endDate = null, clearDates = true),
+            api.bodies.single(),
+        )
+    }
+
+    @Test
+    fun `a locked base currency is explained`() {
+        api.jeju()
+        api.writeError = ApiError.Conflict("BASE_CURRENCY_LOCKED", "locked")
+        val edit = NewTripViewModel(TripRepository(api), ownName = "Erwan", edit = jejuEdit)
+        edit.onCurrencyChange(Currency.EUR)
+        edit.submit()
+        assertEquals(R.string.error_base_currency_locked, edit.uiState.value.formError)
+        assertFalse(edit.uiState.value.submitting)
+        assertNull(edit.uiState.value.createdTripId)
     }
 
     @Test

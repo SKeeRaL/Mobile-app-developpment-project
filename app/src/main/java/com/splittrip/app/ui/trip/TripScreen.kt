@@ -44,6 +44,7 @@ import com.splittrip.app.ui.components.TextTabs
 import com.splittrip.app.ui.theme.Motion
 import com.splittrip.app.ui.theme.Space
 import com.splittrip.app.ui.theme.SplitTripTheme
+import com.splittrip.app.ui.trips.TripEdit
 import com.splittrip.core.Category
 import com.splittrip.core.api.TransferDto
 import kotlinx.coroutines.launch
@@ -58,8 +59,11 @@ fun TripRoute(
     onBack: () -> Unit,
     onAddExpense: () -> Unit,
     onOpenExpense: (String) -> Unit,
+    onEditTrip: (TripEdit) -> Unit,
+    onDeleted: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(state.deleted) { if (state.deleted) onDeleted() }
     // Coming back from Add expense or Expense detail shows the new numbers.
     LifecycleResumeEffect(viewModel) {
         viewModel.refresh()
@@ -106,6 +110,8 @@ fun TripRoute(
             onRenamePerson = viewModel::renamePerson,
             onRemovePerson = viewModel::removePerson,
             onClearPersonError = viewModel::clearPersonError,
+            onEditTrip = onEditTrip,
+            onDeleteTrip = viewModel::deleteTrip,
         ),
     )
 }
@@ -127,6 +133,9 @@ class TripActions(
     val onRenamePerson: (String, String) -> Unit,
     val onRemovePerson: (String) -> Unit,
     val onClearPersonError: () -> Unit,
+    /** Owner only: the trip as shown, to prefill the edit form. */
+    val onEditTrip: (TripEdit) -> Unit,
+    val onDeleteTrip: () -> Unit,
 )
 
 /** Content on its way out of a cross-fade: hidden from accessibility, and every pointer event is eaten before it. */

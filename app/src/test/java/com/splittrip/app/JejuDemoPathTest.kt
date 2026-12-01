@@ -17,6 +17,7 @@ import com.splittrip.app.ui.join.JoinViewModel
 import com.splittrip.app.ui.trip.TripContent
 import com.splittrip.app.ui.trip.TripViewModel
 import com.splittrip.app.ui.trips.NewTripViewModel
+import com.splittrip.app.ui.trips.TripEdit
 import com.splittrip.core.Category
 import com.splittrip.core.Currency
 import com.splittrip.core.RateSource
@@ -255,6 +256,50 @@ class JejuDemoPathTest {
         assertEquals(l, (rijunTrip.uiState.value.content as TripContent.Loaded).data.myParticipantId, "리쥔이 is now (you)")
     }
 
+    @Test
+    fun `the owner edits and deletes a trip through the app`() = runBlocking<Unit> {
+        val erwan = Device()
+        erwan.register("Erwan", "erwan+edit@demo.splittrip")
+        val create = NewTripViewModel(erwan.trips, ownName = "Erwan")
+        onMain {
+            create.onNameChange("Jeju")
+            create.onNewPersonChange("Noah")
+            create.submit()
+        }
+        val tripId = create.uiState.await("trip creation") { it.createdTripId != null || (!it.submitting && it.formError != null) }
+            .createdTripId ?: fail("trip not created: ${create.uiState.value}")
+        addExpense(erwan, tripId, "30000", "Taxi from the airport", Category.TRANSPORT, payer = null, eachShare = 15_000, people = 2)
+
+        // Rename and date it; the base currency is refused once money is recorded.
+        val edit = TripEdit(tripId, "Jeju", Currency.KRW, startDate = null, endDate = null)
+        val locked = NewTripViewModel(erwan.trips, ownName = "Erwan", edit = edit)
+        onMain {
+            locked.onCurrencyChange(Currency.EUR)
+            locked.submit()
+        }
+        assertEquals(R.string.error_base_currency_locked, locked.uiState.await("locked currency") { !it.submitting }.formError)
+        val rename = NewTripViewModel(erwan.trips, ownName = "Erwan", edit = edit)
+        onMain {
+            rename.onNameChange("Jeju weekend")
+            rename.onStartDateChange(LocalDate.of(2026, 12, 12))
+            rename.onEndDateChange(LocalDate.of(2026, 12, 15))
+            rename.submit()
+        }
+        assertEquals(tripId, rename.uiState.await("trip saved") { it.createdTripId != null || (!it.submitting && it.formError != null) }.createdTripId)
+        val stored = (erwan.trips.api.trip(tripId) as ApiResult.Ok).value
+        assertEquals(listOf("Jeju weekend", "2026-12-12", "2026-12-15"), listOf(stored.name, stored.startDate, stored.endDate))
+        assertEquals(Currency.KRW, stored.baseCurrency)
+
+        // Delete: the trip and its expense are gone from the list.
+        val tripVm = TripViewModel(erwan.trips, tripId, erwan.userId)
+        onMain { tripVm.refresh() }
+        tripVm.loaded()
+        onMain { tripVm.deleteTrip() }
+        tripVm.uiState.await("trip deleted") { it.deleted || (!it.busy && it.message != null) }
+        assertTrue(tripVm.uiState.value.deleted, "deleted: ${tripVm.uiState.value}")
+        assertTrue((erwan.trips.trips() as ApiResult.Ok).value.none { it.id == tripId })
+    }
+
     private suspend fun addExpense(
         device: Device,
         tripId: String,
@@ -263,6 +308,7 @@ class JejuDemoPathTest {
         category: Category,
         payer: String?,
         eachShare: Long,
+        people: Int = 3,
     ) {
         val vm = ExpenseFormViewModel(device.trips, tripId, null, device.userId, LocalDate.of(2026, 12, 12), device.lastUsed)
         vm.uiState.await("add-expense form") { it.content is ExpenseFormContent.Ready }
@@ -275,7 +321,7 @@ class JejuDemoPathTest {
         val ready = vm.uiState.value.content as ExpenseFormContent.Ready
         assertEquals(Currency.KRW, ready.form.currency, "defaults to the trip currency")
         val preview = assertNotNull(ready.form.preview(ready.context), "live preview for $title")
-        assertEquals(3, preview.sharesMinor.size)
+        assertEquals(people, preview.sharesMinor.size)
         assertTrue(preview.sharesMinor.values.all { it == eachShare }, "equal shares for $title: ${preview.sharesMinor}")
         onMain { vm.save() }
         vm.uiState.await("save of $title") { it.savedId != null || (!it.submitting && it.formError != null) }

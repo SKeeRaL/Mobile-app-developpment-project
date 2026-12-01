@@ -97,7 +97,7 @@ class TripScreenshotTest {
         summary = SummaryDto(Currency.JPY, 987_654_321_000, listOf(CategoryTotalDto(Category.LODGING, 987_654_321_000))),
     )
 
-    private val actions = TripActions({}, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, {}, { _, _ -> }, {}, {})
+    private val actions = TripActions({}, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, {}, { _, _ -> }, {}, {}, {}, {})
 
     @Composable
     private fun Trip(snapshot: TripSnapshot, tab: TripTab, userId: String = ERWAN.id) = TripScreen(
@@ -121,7 +121,11 @@ class TripScreenshotTest {
     }
 
     @Test
-    fun people() = Screenshots.matrix("trip_people") { Trip(jeju, TripTab.PEOPLE) }
+    fun people() {
+        Screenshots.matrix("trip_people") { Trip(jeju, TripTab.PEOPLE) }
+        // The whole tab, down to the owner's *Edit trip* / *Delete trip*.
+        Screenshots.capture("trip_people", dark = false, fontScale = 1.0f, device = Device.TALL) { Trip(jeju, TripTab.PEOPLE) }
+    }
 
     @Test
     fun translated() {

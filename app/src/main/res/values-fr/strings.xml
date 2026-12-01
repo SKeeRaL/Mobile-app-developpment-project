@@ -100,6 +100,17 @@
     <string name="person_you">%1$s (vous)</string>
     <string name="remove_person">Retirer %1$s</string>
     <string name="new_trip_submit">Créer le voyage</string>
+
+    <string name="edit_trip_label">Modifier le voyage</string>
+    <string name="edit_trip_title">Infos du voyage</string>
+    <string name="edit_trip_submit">Enregistrer</string>
+    <string name="error_base_currency_locked">La devise des soldes ne peut plus changer une fois que le voyage a des dépenses ou des remboursements.</string>
+    <string name="trip_manage_label">Ce voyage</string>
+    <string name="trip_edit">Modifier le voyage</string>
+    <string name="trip_delete">Supprimer le voyage</string>
+    <string name="trip_delete_title">Supprimer « %1$s » ?</string>
+    <string name="trip_delete_body">Toutes ses dépenses et tous ses remboursements sont supprimés pour tout le monde. C’est définitif.</string>
+    <string name="trip_deleted">Voyage supprimé.</string>
     <string name="error_trip_name">Donnez au voyage un nom de 1 à 80 caractères.</string>
     <string name="error_person_duplicate">Ce nom est déjà dans le voyage. Choisissez-en un autre.</string>
     <string name="error_person_too_many">Un voyage compte au maximum 50 personnes.</string>
@@ -269,6 +280,8 @@
     <string name="error_split_percent">La somme des pourcentages doit faire 100 %.</string>
     <string name="error_split_shares">Chaque personne doit avoir au moins 1 part.</string>
     <string name="error_expense_changed">Quelqu’un vient de modifier cette dépense. Revenez en arrière et rouvrez-la.</string>
+    <string name="error_expense_unconfirmed">Le serveur n’a pas répondu : cette dépense est peut-être déjà enregistrée. Vérifiez la liste des dépenses avant d’enregistrer à nouveau.</string>
+    <string name="error_write_unconfirmed">Le serveur n’a pas répondu. Vérifiez sur le voyage actualisé si c’est passé avant de réessayer.</string>
     <string name="error_trip_changed">La devise du voyage vient de changer. Revenez en arrière et réessayez.</string>
     <string name="error_too_many_expenses">Ce voyage a atteint sa limite de 5 000 dépenses.</string>
     <string name="error_expense_forbidden">Seuls l’auteur de cette dépense et l’organisateur du voyage peuvent la modifier.</string>

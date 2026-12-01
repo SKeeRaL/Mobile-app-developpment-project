@@ -104,6 +104,21 @@ class ScreensScreenshotTest {
         NewTripScreen(newTripState.copy(name = "", nameError = R.string.error_trip_name), ownName = ERWAN.displayName, actions = newTripActions)
     }
 
+    @Test
+    fun editTrip() {
+        val editing = newTripState.copy(people = emptyList(), editing = true)
+        Screenshots.capture("edit_trip", dark = false, fontScale = 1.0f) {
+            NewTripScreen(editing, ownName = ERWAN.displayName, actions = newTripActions)
+        }
+        Screenshots.capture("edit_trip_locked_currency", dark = true, fontScale = 1.0f) {
+            NewTripScreen(
+                editing.copy(baseCurrency = Currency.EUR, formError = R.string.error_base_currency_locked),
+                ownName = ERWAN.displayName,
+                actions = newTripActions,
+            )
+        }
+    }
+
     private val profileActions = ProfileActions(noop, {}, noop, {}, {}, {}, noop, {}, {}, {}, noop, noop, noop)
 
     @Test

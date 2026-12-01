@@ -144,6 +144,52 @@ class TripViewModelTest {
     }
 
     @Test
+    fun `a write without an answer reloads, so a payment that went through is not offered again`() {
+        vm.refresh()
+        val before = api.snapshotCalls
+        api.writeError = ApiError.Network
+        vm.markPaid(TransferDto(P_ERWAN, P_RIJUN, 40_000))
+        assertEquals(before + 1, api.snapshotCalls)
+        assertEquals(R.string.error_write_unconfirmed, vm.uiState.value.message)
+        assertFalse(vm.uiState.value.locked)
+    }
+
+    @Test
+    fun `a write without an answer whose reload also fails locks writes until a refresh succeeds`() {
+        vm.refresh()
+        api.writeError = ApiError.Server
+        api.expensesAnswer = ApiResult.Err(ApiError.Network)
+        vm.markPaid(TransferDto(P_ERWAN, P_RIJUN, 40_000))
+        assertTrue(vm.uiState.value.stale)
+        vm.markPaid(TransferDto(P_ERWAN, P_RIJUN, 40_000))
+        assertEquals(1, api.calls.size)
+        api.jeju()
+        vm.refresh()
+        assertFalse(vm.uiState.value.locked)
+    }
+
+    @Test
+    fun `deleting the trip calls the route and stays busy until the screen leaves`() {
+        vm.refresh()
+        vm.deleteTrip()
+        assertEquals(listOf("DELETE /trips/t1"), api.calls)
+        assertTrue(vm.uiState.value.deleted)
+        assertTrue(vm.uiState.value.busy)
+        vm.deleteTrip()
+        assertEquals(1, api.calls.size)
+    }
+
+    @Test
+    fun `a refused trip deletion explains why and keeps the trip`() {
+        vm.refresh()
+        api.writeError = ApiError.Forbidden
+        vm.deleteTrip()
+        assertFalse(vm.uiState.value.deleted)
+        assertFalse(vm.uiState.value.busy)
+        assertEquals(R.string.error_forbidden, vm.uiState.value.message)
+    }
+
+    @Test
     fun `delete payment and rotate invite code call their routes`() {
         vm.refresh()
         vm.deletePayment("pay1")

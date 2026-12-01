@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -42,7 +41,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
@@ -53,20 +51,17 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.splittrip.app.R
 import com.splittrip.app.ui.common.labelRes
 import com.splittrip.app.ui.components.DateButton
 import com.splittrip.app.ui.components.DatePickerSheet
-import com.splittrip.app.ui.components.DialogPanel
 import com.splittrip.app.ui.components.EmphasisRule
 import com.splittrip.app.ui.components.ErrorState
 import com.splittrip.app.ui.components.Hairline
 import com.splittrip.app.ui.components.LabeledTextField
 import com.splittrip.app.ui.components.MoneyText
 import com.splittrip.app.ui.components.PrimaryButton
-import com.splittrip.app.ui.components.RadioMark
 import com.splittrip.app.ui.components.Rule
 import com.splittrip.app.ui.components.SectionLabel
 import com.splittrip.app.ui.components.SegmentedControl
@@ -86,16 +81,9 @@ import com.splittrip.app.ui.theme.SplitTripTheme
 import com.splittrip.app.ui.theme.TABULAR
 import com.splittrip.core.Category
 import com.splittrip.core.Currency
-import com.splittrip.core.RateConverter
-import com.splittrip.core.RateSource
 import com.splittrip.core.SplitMode
-import com.splittrip.app.ui.format.RateFormat
-import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeParseException
-import java.util.Locale
 import kotlin.math.abs
 
 @Composable
