@@ -108,7 +108,7 @@ class TripScreenshotTest {
     )
 
     @Test
-    fun expenses() = Screenshots.matrix("trip_expenses") { Trip(jeju, TripTab.EXPENSES) }
+    fun expenses() = Screenshots.matrix("trip_expenses", listOf(Device.PHONE, Device.SMALL)) { Trip(jeju, TripTab.EXPENSES) }
 
     @Test
     fun balances() = Screenshots.matrix("trip_balances", listOf(Device.PHONE, Device.SMALL)) { Trip(jeju, TripTab.BALANCES) }

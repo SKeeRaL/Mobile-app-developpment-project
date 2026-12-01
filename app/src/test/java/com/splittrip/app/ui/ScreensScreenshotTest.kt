@@ -75,7 +75,7 @@ class ScreensScreenshotTest {
     }
 
     @Test
-    fun tripsList() = Screenshots.matrix("trips") { Trips(TripsUiState(TripsContent.Loaded(trips))) }
+    fun tripsList() = Screenshots.matrix("trips", listOf(Device.PHONE, Device.SMALL)) { Trips(TripsUiState(TripsContent.Loaded(trips))) }
 
     @Test
     fun tripsEmpty() = Screenshots.matrix("trips_empty") { Trips(TripsUiState(TripsContent.Empty)) }
