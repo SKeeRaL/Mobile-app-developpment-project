@@ -1,0 +1,81 @@
+package com.splittrip.app.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.window.Dialog
+import com.splittrip.app.ui.theme.Shapes
+import com.splittrip.app.ui.theme.Space
+import com.splittrip.app.ui.theme.SplitTripTheme
+
+/**
+ * DESIGN §2 dialog: paper background, square corners, 2dp ink rule on top, plain text buttons.
+ * [destructive] shows the confirm action in `error` (delete, remove).
+ */
+@Composable
+fun ConfirmDialog(
+    title: String,
+    message: String,
+    confirmLabel: String,
+    dismissLabel: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    destructive: Boolean = false,
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        DialogPanel(title, message) {
+            TextAction(dismissLabel, onDismiss)
+            TextAction(confirmLabel, onConfirm, destructive = destructive)
+        }
+    }
+}
+
+/** The dialog body without the window, so that it can be rendered in screenshot tests and previews. */
+@Composable
+fun DialogPanel(title: String, message: String, modifier: Modifier = Modifier, buttons: @Composable () -> Unit) {
+    val colors = SplitTripTheme.colors
+    Column(modifier.fillMaxWidth().background(colors.paper).semantics { paneTitle = title }) {
+        EmphasisRule()
+        Column(Modifier.padding(start = Space.xl, end = Space.xl, top = Space.xl)) {
+            Text(title, style = SplitTripTheme.type.title, color = colors.ink)
+            Spacer(Modifier.height(Space.m))
+            Text(message, style = SplitTripTheme.type.body, color = colors.ink)
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = Space.m, vertical = Space.s),
+            horizontalArrangement = Arrangement.End,
+        ) { buttons() }
+    }
+}
+
+/** DESIGN §2 snackbar: ink background, paper text, 2dp radius, for transient confirmations. */
+@Composable
+fun SplitTripSnackbarHost(state: SnackbarHostState, modifier: Modifier = Modifier) {
+    SnackbarHost(state, modifier) { data -> SplitTripSnackbar(data.visuals.message) }
+}
+
+@Composable
+fun SplitTripSnackbar(message: String, modifier: Modifier = Modifier) {
+    val colors = SplitTripTheme.colors
+    Snackbar(
+        shape = Shapes.control,
+        containerColor = colors.ink,
+        contentColor = colors.paper,
+        modifier = modifier.padding(horizontal = Space.gutter),
+    ) {
+        Text(message, style = SplitTripTheme.type.body)
+    }
+}

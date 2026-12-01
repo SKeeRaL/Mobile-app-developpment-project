@@ -47,6 +47,23 @@ STATUS: IN_PROGRESS
 - Gotcha: a JUnit test written `= runBlocking { … }` whose last expression is not Unit is silently **not run**; use `runBlocking<Unit>`.
 - `scripts/smoke.sh` (in `check.sh --full`) builds `installDist`, starts the server on a temp dir with the seed, uses curl + python3.
 
+## Code map (app)
+- `SplitTripApplication` → `AppContainer` (manual DI: `DataStoreSessionStore` + `KeystoreSessionCipher`, `ApiClient` on OkHttp,
+  `HttpSplitTripApi`, `AuthRepository`, `TripRepository`, `clock`). `MainActivity` → `SplitTripTheme { SplitTripRoot(container) }`.
+- `data/`: `ApiResult`/`ApiError` (SPEC 6 codes), `ApiClient` (explicit `ApiJson` encode/decode, 401 → `onUnauthorized(token)`),
+  `SplitTripApi` (interface; add M5 routes here and in `HttpSplitTripApi` and `testing/FakeApi`), `SessionStore` (`SessionState`
+  Loading/SignedOut(expired)/SignedIn(user)), `Repositories.kt`.
+- `ui/theme/` (Color tokens `SplitTripTheme.colors`, Type `SplitTripTheme.type`, `Space`/`Size`/`Shapes`), `ui/components/`
+  (ScreenHeader, SectionLabel, InitialsSquare, Hairline/EmphasisRule/Rule, Primary/Secondary/TextAction buttons, LabeledTextField,
+  SelectChip, SegmentedControl, TextTabs, MoneyText, ListRow, BalanceBar, EmptyState/ErrorState/SplitMark/LoadingLine/SkeletonRows,
+  ConfirmDialog/DialogPanel/SplitTripSnackbar(Host), FillingScrollColumn), `ui/format/` (MoneyFormat, DateFormat),
+  `ui/common/Messages.kt` (`ApiError.messageRes()`), `ui/nav/SplitTripRoot.kt` (two NavHosts, routes, 200 ms fade+8dp slide),
+  screens in `ui/auth`, `ui/trips`, `ui/profile` (each: `XxxRoute(viewModel)` + stateless `XxxScreen(state, callbacks)`).
+- Tests: `testing/Fakes.kt` (`MainDispatcherRule`, `FakeApi` with `gate` to observe in-flight states, `FakeSessionStore`, `ERWAN`,
+  `trip()`), `ui/Screenshots.kt` (`matrix(screen, devices) {}` / `capture`), `ScreensScreenshotTest`, `ComponentsScreenshotTest`
+  (gallery in `src/debug/.../ui/gallery`). Record: `./gradlew :app:recordRoborazziDebug` (≈ 10 min for ~45 images, Robolectric
+  launches an activity per capture); the first run downloads the SDK 35 android-all jar.
+
 ## Next actions
 1. M4 theme: Archivo exists in google/fonts only as a **variable** font (`ofl/archivo/Archivo[wdth,wght].ttf` + `OFL.txt`,
    fetch via `scripts/fetch.sh https://raw.githubusercontent.com/google/fonts/main/ofl/archivo/...`); use it with Compose

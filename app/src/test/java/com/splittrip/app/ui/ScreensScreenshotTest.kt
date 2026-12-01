@@ -1,0 +1,99 @@
+package com.splittrip.app.ui
+
+import androidx.compose.runtime.Composable
+import com.splittrip.app.R
+import com.splittrip.app.ui.auth.LoginScreen
+import com.splittrip.app.ui.auth.LoginUiState
+import com.splittrip.app.ui.auth.RegisterScreen
+import com.splittrip.app.ui.auth.RegisterUiState
+import com.splittrip.app.ui.auth.WelcomeScreen
+import com.splittrip.app.ui.profile.ProfileScreen
+import com.splittrip.app.ui.trips.NewTripActions
+import com.splittrip.app.ui.trips.NewTripScreen
+import com.splittrip.app.ui.trips.NewTripUiState
+import com.splittrip.app.ui.trips.TripsContent
+import com.splittrip.app.ui.trips.TripsScreen
+import com.splittrip.app.ui.trips.TripsUiState
+import com.splittrip.app.testing.ERWAN
+import com.splittrip.core.Currency
+import com.splittrip.core.api.TripSummaryDto
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.GraphicsMode
+import java.time.LocalDate
+
+/** DESIGN §6 matrix for the M4 screens: realistic Jeju data plus a long-name / large-number stress case. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class ScreensScreenshotTest {
+    private val today = LocalDate.of(2026, 3, 1)
+
+    private val trips = listOf(
+        TripSummaryDto("t1", "Jeju weekend", Currency.KRW, "2026-03-12", "2026-03-15", 3, 210_000, -40_000, false),
+        TripSummaryDto("t2", "Paris in spring", Currency.EUR, "2026-04-28", "2026-05-03", 4, 184_320, 4_816, false),
+        TripSummaryDto("t3", "Busan MT", Currency.KRW, "2025-11-07", "2025-11-09", 5, 1_250_000, 0, false),
+        TripSummaryDto(
+            "t4", "Graduation trip across the whole of Kyushu with the entire department", Currency.JPY,
+            null, null, 50, 987_654_321_000, 123_456_789_012, false,
+        ),
+    )
+
+    private val noop = {}
+
+    @Composable
+    private fun trips(state: TripsUiState) = TripsScreen(
+        state = state, userName = ERWAN.displayName, today = today, onRefresh = noop, onNewTrip = noop,
+        onJoin = noop, onOpenTrip = {}, onProfile = noop,
+    )
+
+    @Test
+    fun welcome() = Screenshots.matrix("welcome", listOf(Device.PHONE, Device.SMALL)) { WelcomeScreen(noop, noop) }
+
+    @Test
+    fun login() = Screenshots.matrix("login") {
+        LoginScreen(
+            LoginUiState(email = "erwan@demo.splittrip", password = "demo-12", formError = R.string.error_login_failed),
+            {}, {}, noop, noop, noop,
+        )
+    }
+
+    @Test
+    fun register() = Screenshots.matrix("register") {
+        RegisterScreen(
+            RegisterUiState(displayName = "Erwan", email = "erwan@demo", emailError = R.string.error_email_invalid),
+            {}, {}, {}, noop, noop, noop,
+        )
+    }
+
+    @Test
+    fun tripsList() = Screenshots.matrix("trips") { trips(TripsUiState(TripsContent.Loaded(trips))) }
+
+    @Test
+    fun tripsEmpty() = Screenshots.matrix("trips_empty") { trips(TripsUiState(TripsContent.Empty)) }
+
+    @Test
+    fun tripsError() = Screenshots.matrix("trips_error") { trips(TripsUiState(TripsContent.Error(R.string.error_network))) }
+
+    @Test
+    fun tripsLoading() = Screenshots.capture("trips_loading", dark = false, fontScale = 1.0f) { trips(TripsUiState()) }
+
+    @Test
+    fun newTrip() = Screenshots.matrix("new_trip") {
+        NewTripScreen(
+            NewTripUiState(
+                name = "Jeju weekend",
+                startDate = LocalDate.of(2026, 3, 12),
+                endDate = LocalDate.of(2026, 3, 15),
+                people = listOf("Noah", "리쥔이"),
+                newPerson = "noah",
+                personError = R.string.error_person_duplicate,
+            ),
+            ownName = ERWAN.displayName,
+            actions = NewTripActions(noop, {}, {}, {}, {}, noop, {}, noop, {}, noop),
+        )
+    }
+
+    @Test
+    fun profile() = Screenshots.matrix("profile") { ProfileScreen(ERWAN, noop, noop) }
+}

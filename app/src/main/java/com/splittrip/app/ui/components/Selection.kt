@@ -1,0 +1,159 @@
+package com.splittrip.app.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import com.splittrip.app.ui.theme.Shapes
+import com.splittrip.app.ui.theme.Size
+import com.splittrip.app.ui.theme.Space
+import com.splittrip.app.ui.theme.SplitTripTheme
+
+/**
+ * DESIGN §2 Chip: square corners, 1dp border, 40dp high inside a 48dp touch area; selected = ink fill.
+ * [multiSelect] chips are toggles (participants), otherwise radio-like (category, payer).
+ */
+@Composable
+fun SelectChip(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    multiSelect: Boolean = false,
+    enabled: Boolean = true,
+) {
+    val colors = SplitTripTheme.colors
+    val interaction = if (multiSelect) {
+        Modifier.toggleable(value = selected, enabled = enabled, role = Role.Checkbox, onValueChange = { onClick() })
+    } else {
+        Modifier.selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+    }
+    Box(
+        modifier.heightIn(min = Size.touch).then(interaction),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier
+                .heightIn(min = Size.chip)
+                .widthIn(min = Size.touch)
+                .background(if (selected) colors.ink else colors.paper)
+                .border(Size.hairline, if (selected) colors.ink else colors.rule)
+                .padding(horizontal = Space.m, vertical = Space.s),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = text,
+                style = SplitTripTheme.type.bodyStrong,
+                color = if (selected) colors.paper else colors.ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** DESIGN §2 segmented control (split modes): equal cells, 1dp border, selected cell ink fill. */
+@Composable
+fun <T> SegmentedControl(
+    options: List<T>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    label: @Composable (T) -> String,
+    modifier: Modifier = Modifier,
+) {
+    val colors = SplitTripTheme.colors
+    Row(
+        modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .border(Size.hairline, colors.ink, Shapes.control)
+            .selectableGroup(),
+    ) {
+        options.forEachIndexed { index, option ->
+            val isSelected = option == selected
+            Box(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = Size.touch)
+                    .background(if (isSelected) colors.ink else colors.paper)
+                    .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(option) }),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = label(option),
+                    style = SplitTripTheme.type.bodyStrong,
+                    color = if (isSelected) colors.paper else colors.ink,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = Space.xs),
+                )
+            }
+            if (index < options.lastIndex) {
+                Box(Modifier.width(Size.hairline).fillMaxHeight().background(colors.ink))
+            }
+        }
+    }
+}
+
+/** DESIGN §2 tabs: `label`-style text tabs with a 2dp accent underline on the selected one; no pills. */
+@Composable
+fun TextTabs(titles: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val colors = SplitTripTheme.colors
+    Column(modifier.fillMaxWidth()) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = Space.gutter - Space.s)
+                .selectableGroup(),
+            horizontalArrangement = Arrangement.Start,
+        ) {
+            titles.forEachIndexed { index, title ->
+                val isSelected = index == selectedIndex
+                Column(
+                    Modifier
+                        .width(IntrinsicSize.Max)
+                        .heightIn(min = Size.touch)
+                        .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(index) })
+                        .padding(horizontal = Space.s),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box(Modifier.heightIn(min = Size.touch - Size.emphasisRule), contentAlignment = Alignment.Center) {
+                        Text(
+                            text = title.uppercase(),
+                            style = SplitTripTheme.type.label,
+                            color = if (isSelected) colors.ink else colors.muted,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
+                    }
+                    Rule(Size.emphasisRule, if (isSelected) colors.accent else colors.paper)
+                }
+            }
+        }
+        Hairline()
+    }
+}
