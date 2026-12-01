@@ -1,5 +1,9 @@
 package com.splittrip.app.ui.format
 
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import com.splittrip.core.Currency
 import java.math.BigDecimal
 import java.math.BigInteger
@@ -55,4 +59,43 @@ object AmountInput {
 
     /** Longer than any valid amount (10^12 minor units with separators); keeps BigInteger parsing cheap. */
     private const val MAX_LENGTH = 24
+}
+
+/**
+ * Shows a typed amount with its whole part grouped by thousands ("1234567.5" → "1 234 567.5") without changing the text
+ * the form keeps. The separator is a narrow no-break space, not the locale's `,` or `.`: the field accepts both as the
+ * decimal mark, so a grouping comma would make "1,5" ambiguous (DECISIONS D-047). Anything that is not digits with at
+ * most one decimal mark is shown as typed.
+ */
+object GroupedAmountTransformation : VisualTransformation {
+    const val SEPARATOR = ' '
+
+    override fun filter(text: AnnotatedString): TransformedText {
+        val raw = text.text
+        if (raw.isEmpty() || raw.count { it == '.' || it == ',' } > 1 || raw.any { it !in '0'..'9' && it != '.' && it != ',' }) {
+            return TransformedText(text, OffsetMapping.Identity)
+        }
+        val whole = raw.indexOfFirst { it == '.' || it == ',' }.let { if (it < 0) raw.length else it }
+        val separators = if (whole > 3) (whole - 1) / 3 else 0
+        if (separators == 0) return TransformedText(text, OffsetMapping.Identity)
+        val out = StringBuilder(raw.length + separators)
+        val toOut = IntArray(raw.length + 1)
+        val toRaw = IntArray(raw.length + separators + 1)
+        raw.forEachIndexed { i, c ->
+            if (i in 1 until whole && (whole - i) % 3 == 0) {
+                toRaw[out.length] = i
+                out.append(SEPARATOR)
+            }
+            toOut[i] = out.length
+            toRaw[out.length] = i
+            out.append(c)
+        }
+        toOut[raw.length] = out.length
+        toRaw[out.length] = raw.length
+        val mapping = object : OffsetMapping {
+            override fun originalToTransformed(offset: Int) = toOut[offset.coerceIn(0, raw.length)]
+            override fun transformedToOriginal(offset: Int) = toRaw[offset.coerceIn(0, out.length)]
+        }
+        return TransformedText(AnnotatedString(out.toString()), mapping)
+    }
 }

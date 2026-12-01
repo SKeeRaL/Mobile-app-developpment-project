@@ -110,6 +110,8 @@
 
     <!-- Trip screen -->
     <string name="trip_label">Trip · %1$s</string>
+    <!-- Header title while the trip is loading or could not be loaded. -->
+    <string name="trip_title_unloaded">Trip</string>
     <string name="trip_error_title">Couldn’t load this trip.</string>
     <string name="tab_expenses">Expenses</string>
     <string name="tab_balances">Balances</string>
@@ -142,7 +144,7 @@
     <string name="balances_empty_body">Balances appear here once the first expense is added.</string>
     <!-- %1$s = category, %2$s = amount, %3$d = percent of the total -->
     <string name="category_share_spoken">%1$s, %2$s, %3$d percent</string>
-    <string name="percent_value">%1$d %%</string>
+    <string name="percent_value">%1$d%%</string>
 
     <!-- Settle up tab -->
     <plurals name="settle_headline">
@@ -170,7 +172,6 @@
     <string name="settle_share">Share plan</string>
     <string name="settle_share_title">%1$s: settle-up plan</string>
     <string name="settle_share_line">%1$s pays %2$s %3$s</string>
-    <string name="settle_share_settled">%1$s: everyone is settled.</string>
     <string name="settle_share_chooser">Share the plan</string>
     <string name="payment_recorded">Payment recorded.</string>
     <string name="saved_not_refreshed">Saved, but the new numbers didn’t load. Pull down to refresh before changing anything else.</string>
@@ -233,14 +234,14 @@
     <string name="split_input_shares">Shares for %1$s</string>
     <string name="split_unit_percent" formatted="false">%</string>
     <string name="split_unit_shares">×</string>
-    <string name="expense_check_fields">Some details need fixing. Check the fields marked in red.</string>
+    <string name="expense_check_fields">Some details need fixing. Each one is explained under its field above.</string>
     <string name="split_remaining">Remaining</string>
     <string name="split_over">Too much by</string>
     <string name="split_preview_none">Shares appear here once the amount and the split add up.</string>
     <string name="field_note">Note (optional)</string>
     <!-- Rate row: "1 EUR = 1,475.5 KRW"; %1$s = expense currency, %2$s = rate, %3$s = trip currency -->
     <string name="rate_line">1 %1$s = %2$s %3$s</string>
-    <string name="percent_text">%1$s %%</string>
+    <string name="percent_text">%1$s%%</string>
     <string name="amount_placeholder" translatable="false">0</string>
     <string name="share_unknown" translatable="false">—</string>
     <string name="rate_source_live">live rate · %1$s</string>
@@ -265,7 +266,7 @@
     <string name="error_split_none">Choose at least one person to split with.</string>
     <string name="error_split_input">Enter a number for each person.</string>
     <string name="error_split_exact">The amounts must add up to the total.</string>
-    <string name="error_split_percent">The percentages must add up to 100 %.</string>
+    <string name="error_split_percent">The percentages must add up to 100%.</string>
     <string name="error_split_shares">Each person needs at least 1 share.</string>
     <string name="error_expense_changed">Someone else changed this expense just now. Go back and open it again.</string>
     <string name="error_trip_changed">The trip’s currency changed just now. Go back and try again.</string>

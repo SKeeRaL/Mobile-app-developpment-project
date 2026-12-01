@@ -32,9 +32,10 @@ import com.splittrip.app.ui.components.currentLocale
 import com.splittrip.app.ui.format.MoneyFormat
 import com.splittrip.app.ui.theme.Space
 import com.splittrip.app.ui.theme.SplitTripTheme
+import com.splittrip.core.Category
 import com.splittrip.core.Currency
+import com.splittrip.core.Money
 import com.splittrip.core.api.CategoryTotalDto
-import java.math.BigInteger
 import kotlin.math.abs
 
 /** DESIGN §3 Trip → Balances: total spent, one BalanceBar row per person, then spending by category. */
@@ -83,8 +84,9 @@ fun BalancesTab(data: TripView) {
                 SectionHead(stringResource(R.string.balances_by_category))
             }
             val max = snapshot.summary.categories.maxOf { it.totalMinor }
+            val percents = categoryPercents(snapshot.summary.categories)
             items(snapshot.summary.categories, key = { it.category.name }) { total ->
-                CategoryRow(total, snapshot.summary.totalMinor, max, base)
+                CategoryRow(total, percents[total.category] ?: 0, max, base)
             }
         }
         item { Spacer(Modifier.height(Space.xl)) }
@@ -102,10 +104,9 @@ private fun SectionHead(text: String) {
 
 /** Category, amount and share of the total, over a proportional ink bar on a `surface` track (no pie, no colours). */
 @Composable
-private fun CategoryRow(total: CategoryTotalDto, allMinor: Long, maxMinor: Long, base: Currency) {
+private fun CategoryRow(total: CategoryTotalDto, percent: Int, maxMinor: Long, base: Currency) {
     val colors = SplitTripTheme.colors
     val name = stringResource(total.category.labelRes())
-    val percent = percentOf(total.totalMinor, allMinor)
     val amount = MoneyFormat.format(total.totalMinor, base, locale = currentLocale())
     val spoken = stringResource(R.string.category_share_spoken, name, amount, percent)
     Column(
@@ -133,9 +134,13 @@ private fun CategoryRow(total: CategoryTotalDto, allMinor: Long, maxMinor: Long,
     }
 }
 
-/** Whole percent, rounded half up, computed on integers (the amounts can exceed what a Float holds exactly). */
-fun percentOf(part: Long, whole: Long): Int {
-    if (whole <= 0L) return 0
-    val scaled = BigInteger.valueOf(part).multiply(BigInteger.valueOf(200)).add(BigInteger.valueOf(whole))
-    return scaled.divide(BigInteger.valueOf(whole).multiply(BigInteger.valueOf(2))).toInt()
+/**
+ * Whole percent of each category, allocated by largest remainder (`:core` [Money.distribute], ties by category name)
+ * so the column always adds up to exactly 100 — rounding each row on its own can show 99 or 101.
+ */
+fun categoryPercents(categories: List<CategoryTotalDto>): Map<Category, Int> {
+    val weights = categories.filter { it.totalMinor > 0 }.associate { it.category.name to it.totalMinor }
+    if (weights.isEmpty()) return categories.associate { it.category to 0 }
+    val percents = Money.distribute(100, weights)
+    return categories.associate { it.category to (percents[it.category.name] ?: 0L).toInt() }
 }

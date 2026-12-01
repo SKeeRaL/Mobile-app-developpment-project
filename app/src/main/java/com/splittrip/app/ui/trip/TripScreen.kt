@@ -136,18 +136,23 @@ fun TripScreen(
     val colors = SplitTripTheme.colors
     val loaded = (state.content as? TripContent.Loaded)?.data
     Column(Modifier.fillMaxSize().background(colors.paper).safeDrawingPadding()) {
+        // DESIGN §4: a long trip name takes at most 2 lines, so the tabs and the content keep the screen.
         ScreenHeader(
-            title = loaded?.trip?.name.orEmpty(),
+            title = loaded?.trip?.name ?: stringResource(R.string.trip_title_unloaded),
             label = loaded?.let { stringResource(R.string.trip_label, it.trip.baseCurrency.name) },
             onBack = actions.onBack,
             titleStyle = SplitTripTheme.type.headline,
+            titleMaxLines = 2,
         )
-        val tabs = TripTab.entries
-        TextTabs(
-            titles = tabs.map { stringResource(it.titleRes()) },
-            selectedIndex = tabs.indexOf(state.tab),
-            onSelect = { actions.onSelectTab(tabs[it]) },
-        )
+        // No tabs before there is something to switch between: loading and error states sit right under the header.
+        if (loaded != null) {
+            val tabs = TripTab.entries
+            TextTabs(
+                titles = tabs.map { stringResource(it.titleRes()) },
+                selectedIndex = tabs.indexOf(state.tab),
+                onSelect = { actions.onSelectTab(tabs[it]) },
+            )
+        }
         PullToRefreshBox(
             isRefreshing = state.refreshing,
             onRefresh = actions.onRefresh,
@@ -184,7 +189,7 @@ private fun BottomAction(tab: TripTab, data: TripView, actions: TripActions) {
         TripTab.EXPENSES -> BottomBar {
             PrimaryButton(stringResource(R.string.expenses_add), actions.onAddExpense, accent = true)
         }
-        TripTab.SETTLE -> if (data.snapshot.expenses.isNotEmpty() || data.snapshot.payments.isNotEmpty()) {
+        TripTab.SETTLE -> if (data.snapshot.settlement.transfers.isNotEmpty()) {
             val text = sharePlanText(data)
             val chooser = stringResource(R.string.settle_share_chooser)
             BottomBar { SecondaryButton(stringResource(R.string.settle_share), { actions.onShare(text, chooser) }) }

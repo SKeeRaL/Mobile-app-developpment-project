@@ -45,6 +45,7 @@ fun ScreenHeader(
     onBack: (() -> Unit)? = null,
     titleStyle: TextStyle = SplitTripTheme.type.display,
     topLevel: Boolean = false,
+    titleMaxLines: Int = 3,
     actions: @Composable () -> Unit = {},
 ) {
     val colors = SplitTripTheme.colors
@@ -78,7 +79,7 @@ fun ScreenHeader(
                 text = title,
                 style = titleStyle,
                 color = colors.ink,
-                maxLines = 3,
+                maxLines = titleMaxLines,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.semantics { heading() },
             )

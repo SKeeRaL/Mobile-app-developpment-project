@@ -15,8 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -24,11 +24,16 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -37,6 +42,7 @@ import com.splittrip.app.ui.theme.Shapes
 import com.splittrip.app.ui.theme.Size
 import com.splittrip.app.ui.theme.Space
 import com.splittrip.app.ui.theme.SplitTripTheme
+import kotlin.math.roundToInt
 
 /** Font scale from which compact controls switch to a roomier layout (segmented grid, scrolling tabs, stacked fields). */
 const val LARGE_FONT_SCALE = 1.3f
@@ -147,38 +153,60 @@ fun <T> SegmentedControl(
 
 /**
  * DESIGN §2 tabs: `label`-style text tabs with a 2dp accent underline on the selected one; no pills. The tabs share the
- * width inside the gutters; with a large font scale they scroll and the selected tab is kept in view.
+ * width inside the gutters when their labels fit with a gap between them (measured, so a small screen, a large font or a
+ * longer translation all work); otherwise they scroll and the selected tab is scrolled to the start once laid out.
  */
 @Composable
 fun TextTabs(titles: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
-    val large = isLargeFont()
-    val scroll = rememberScrollState()
-    val requesters = remember(titles.size) { List(titles.size) { BringIntoViewRequester() } }
-    if (large) {
-        LaunchedEffect(selectedIndex) { requesters.getOrNull(selectedIndex)?.bringIntoView() }
-    }
-    Column(modifier.fillMaxWidth()) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .then(if (large) Modifier.horizontalScroll(scroll) else Modifier)
-                .padding(horizontal = Space.gutter)
-                .selectableGroup(),
-        ) {
-            titles.forEachIndexed { index, title ->
-                val tabModifier = if (large) Modifier.width(IntrinsicSize.Max) else Modifier.weight(1f)
-                Tab(
-                    title = title,
-                    selected = index == selectedIndex,
-                    onClick = { onSelect(index) },
-                    modifier = tabModifier.bringIntoViewRequester(requesters[index]),
-                    padded = large,
-                )
+    val measurer = rememberTextMeasurer()
+    val style = tabLabelStyle()
+    val density = LocalDensity.current
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val available = with(density) { (maxWidth - Space.gutter * 2).roundToPx() }
+        val widths = remember(titles, style, density) {
+            titles.map { measurer.measure(it.uppercase(), style, maxLines = 1, softWrap = false).size.width }
+        }
+        val gap = with(density) { Space.l.roundToPx() }
+        val gaps = gap * (titles.size - 1).coerceAtLeast(0)
+        // Equal cells when the widest label fits one with a gap; spread out when only the total fits; else scroll.
+        val equalCells = titles.isNotEmpty() && (widths.max() + gap) * titles.size - gap <= available
+        val scrolls = widths.sum() + gaps > available
+        val scroll = rememberScrollState()
+        val starts = remember(titles.size) { mutableStateListOf(*Array<Int?>(titles.size) { null }) }
+        if (scrolls) {
+            val target = starts.getOrNull(selectedIndex)
+            // Keyed on the measured position too: before the first layout there is nothing to scroll to.
+            LaunchedEffect(selectedIndex, target, scroll.maxValue) {
+                if (target != null) scroll.animateScrollTo((target - with(density) { Space.gutter.roundToPx() }).coerceAtLeast(0))
             }
         }
-        Hairline(Modifier.padding(horizontal = Space.gutter))
+        Column(Modifier.fillMaxWidth()) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .then(if (scrolls) Modifier.horizontalScroll(scroll) else Modifier)
+                    .padding(horizontal = Space.gutter)
+                    .selectableGroup(),
+                horizontalArrangement = if (!scrolls && !equalCells) Arrangement.SpaceBetween else Arrangement.Start,
+            ) {
+                titles.forEachIndexed { index, title ->
+                    val tabModifier = if (equalCells) Modifier.weight(1f) else Modifier.width(IntrinsicSize.Max)
+                    Tab(
+                        title = title,
+                        selected = index == selectedIndex,
+                        onClick = { onSelect(index) },
+                        modifier = tabModifier.onGloballyPositioned { starts[index] = it.positionInParent().x.roundToInt() },
+                        padded = scrolls,
+                    )
+                }
+            }
+            Hairline(Modifier.padding(horizontal = Space.gutter))
+        }
     }
 }
+
+@Composable
+private fun tabLabelStyle(): TextStyle = SplitTripTheme.type.label.copy(letterSpacing = 0.05.em)
 
 @Composable
 private fun Tab(title: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier, padded: Boolean) {
@@ -194,7 +222,7 @@ private fun Tab(title: String, selected: Boolean, onClick: () -> Unit, modifier:
             Box(Modifier.heightIn(min = Size.touch - Size.emphasisRule), contentAlignment = Alignment.CenterStart) {
                 Text(
                     text = title.uppercase(),
-                    style = SplitTripTheme.type.label.copy(letterSpacing = 0.05.em),
+                    style = tabLabelStyle(),
                     color = if (selected) colors.ink else colors.muted,
                     maxLines = 1,
                     softWrap = false,

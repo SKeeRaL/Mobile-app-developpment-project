@@ -42,7 +42,11 @@ import java.time.format.DateTimeFormatter
 fun ExpensesTab(data: TripView, filter: Category?, today: LocalDate, actions: TripActions) {
     val expenses = data.snapshot.expenses
     val present = remember(expenses) { Category.entries.filter { c -> expenses.any { it.category == c } } }
-    val shown = remember(expenses, filter) { expenses.filter { filter == null || it.category == filter } }
+    // Sorted here as well as on the server, so the day headers are newest first whatever order the list arrives in.
+    val shown = remember(expenses, filter) {
+        expenses.filter { filter == null || it.category == filter }
+            .sortedWith(compareByDescending<ExpenseDto> { it.spentOn }.thenByDescending { it.createdAt }.thenByDescending { it.id })
+    }
     val days = remember(shown) { shown.groupBy { it.spentOn } }
     val locale = currentLocale()
     val dayPattern = stringResource(R.string.pattern_day_header)

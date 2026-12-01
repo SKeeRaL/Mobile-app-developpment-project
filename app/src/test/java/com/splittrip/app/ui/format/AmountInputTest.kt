@@ -1,5 +1,6 @@
 package com.splittrip.app.ui.format
 
+import androidx.compose.ui.text.AnnotatedString
 import com.splittrip.core.Currency
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -7,6 +8,30 @@ import org.junit.Test
 import java.util.Locale
 
 class AmountInputTest {
+    private fun grouped(text: String) = GroupedAmountTransformation.filter(AnnotatedString(text))
+
+    @Test
+    fun `the amount field shows the whole part grouped by thousands and maps the cursor both ways`() {
+        val s = GroupedAmountTransformation.SEPARATOR
+        assertEquals("1${s}234${s}567.50", grouped("1234567.50").text.text)
+        assertEquals("60${s}000", grouped("60000").text.text)
+        assertEquals("1${s}234,5", grouped("1234,5").text.text)
+        assertEquals("999", grouped("999").text.text)
+        assertEquals("", grouped("").text.text)
+        // Not a plain number: shown exactly as typed.
+        assertEquals("12a345", grouped("12a345").text.text)
+        assertEquals("1.234.5", grouped("1.234.5").text.text)
+
+        val mapping = grouped("1234567").offsetMapping // shown "1 234 567"
+        assertEquals(0, mapping.originalToTransformed(0))
+        assertEquals(2, mapping.originalToTransformed(1)) // after "1" the cursor jumps the separator
+        assertEquals(9, mapping.originalToTransformed(7))
+        assertEquals(1, mapping.transformedToOriginal(1)) // on the separator → before "2"
+        assertEquals(1, mapping.transformedToOriginal(2))
+        assertEquals(7, mapping.transformedToOriginal(9))
+        for (offset in 0..7) assertEquals(offset, mapping.transformedToOriginal(mapping.originalToTransformed(offset)))
+    }
+
     @Test
     fun `amounts become minor units of their currency without floating point`() {
         assertEquals(2450L, AmountInput.parseMinor("24.5", Currency.EUR))

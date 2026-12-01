@@ -76,7 +76,11 @@ class ExpenseFormScreenshotTest {
         )
         val state = ExpenseDetailUiState(ExpenseDetailContent.Loaded(JEJU, museum, canChange = true))
         Screenshots.matrix("expense_detail") { ExpenseDetailScreen(state, {}, {}, {}, {}) }
+        // The whole screen, with the Edit / Delete actions its creator sees, then as another member sees it.
         Screenshots.capture("expense_detail", dark = false, fontScale = 1.0f, device = Device.TALL) {
+            ExpenseDetailScreen(state, {}, {}, {}, {})
+        }
+        Screenshots.capture("expense_detail_readonly", dark = false, fontScale = 1.0f, device = Device.TALL) {
             ExpenseDetailScreen(state.copy(content = ExpenseDetailContent.Loaded(JEJU, museum, canChange = false)), {}, {}, {}, {})
         }
     }

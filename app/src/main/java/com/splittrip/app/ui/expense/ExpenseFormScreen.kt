@@ -74,6 +74,7 @@ import com.splittrip.app.ui.components.TextAction
 import com.splittrip.app.ui.components.currentLocale
 import com.splittrip.app.ui.components.isLargeFont
 import com.splittrip.app.ui.format.AmountInput
+import com.splittrip.app.ui.format.GroupedAmountTransformation
 import com.splittrip.app.ui.format.MoneyFormat
 import com.splittrip.app.ui.theme.Shapes
 import com.splittrip.app.ui.theme.Size
@@ -337,6 +338,7 @@ private fun AmountField(form: ExpenseForm, error: Int?, autoFocus: Boolean, onCh
             textStyle = SplitTripTheme.type.money.copy(color = colors.ink, fontFeatureSettings = TABULAR),
             cursorBrush = SolidColor(colors.ink),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+            visualTransformation = GroupedAmountTransformation,
             modifier = Modifier
                 .weight(1f)
                 .focusRequester(focus)

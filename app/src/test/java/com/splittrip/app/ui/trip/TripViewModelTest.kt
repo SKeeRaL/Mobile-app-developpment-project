@@ -13,6 +13,7 @@ import com.splittrip.app.testing.P_ERWAN
 import com.splittrip.app.testing.P_NOAH
 import com.splittrip.app.testing.P_RIJUN
 import com.splittrip.core.Category
+import com.splittrip.core.api.CategoryTotalDto
 import com.splittrip.core.api.ParticipantRequest
 import com.splittrip.core.api.PaymentRequest
 import com.splittrip.core.api.TransferDto
@@ -209,14 +210,26 @@ class TripViewModelTest {
     }
 
     @Test
-    fun `percent of a category is rounded half up on integers`() {
-        assertEquals(57, percentOf(120_000, 210_000))
-        assertEquals(29, percentOf(60_000, 210_000))
-        assertEquals(14, percentOf(30_000, 210_000))
-        assertEquals(50, percentOf(1, 2))
-        assertEquals(1, percentOf(1, 200))
-        assertEquals(0, percentOf(1, 201))
-        assertEquals(0, percentOf(5, 0))
-        assertEquals(100, percentOf(Long.MAX_VALUE / 2, Long.MAX_VALUE / 2))
+    fun `category percents add up to exactly 100 by largest remainder`() {
+        fun percents(vararg totals: Pair<Category, Long>) = categoryPercents(totals.map { CategoryTotalDto(it.first, it.second) })
+        // Jeju: 57 / 29 / 14.
+        assertEquals(
+            mapOf(Category.LODGING to 57, Category.FOOD to 29, Category.TRANSPORT to 14),
+            percents(Category.LODGING to 120_000, Category.FOOD to 60_000, Category.TRANSPORT to 30_000),
+        )
+        // 48.5 / 24.5 / 14 / 13: rounded one by one that is 49 + 25 + 14 + 13 = 101. Largest remainder gives the one
+        // missing point to one of the two .5 remainders, the first by name (FOOD).
+        assertEquals(
+            mapOf(Category.LODGING to 48, Category.FOOD to 25, Category.TRANSPORT to 14, Category.OTHER to 13),
+            percents(Category.LODGING to 4_850, Category.FOOD to 2_450, Category.TRANSPORT to 1_400, Category.OTHER to 1_300),
+        )
+        // Three equal thirds: 34 / 33 / 33, the extra point to the first name in order (ACTIVITY).
+        assertEquals(
+            mapOf(Category.ACTIVITY to 34, Category.FOOD to 33, Category.SHOPPING to 33),
+            percents(Category.SHOPPING to 1, Category.FOOD to 1, Category.ACTIVITY to 1),
+        )
+        assertEquals(mapOf(Category.FOOD to 100), percents(Category.FOOD to Long.MAX_VALUE / 2))
+        assertEquals(mapOf(Category.FOOD to 0), percents(Category.FOOD to 0))
+        assertEquals(emptyMap<Category, Int>(), percents())
     }
 }

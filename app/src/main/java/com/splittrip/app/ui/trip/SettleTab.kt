@@ -1,11 +1,13 @@
 package com.splittrip.app.ui.trip
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
@@ -14,18 +16,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import com.splittrip.app.R
 import com.splittrip.app.ui.components.ConfirmDialog
 import com.splittrip.app.ui.components.EmphasisRule
 import com.splittrip.app.ui.components.EmptyState
 import com.splittrip.app.ui.components.Hairline
-import com.splittrip.app.ui.components.ListRow
 import com.splittrip.app.ui.components.MoneyText
 import com.splittrip.app.ui.components.SectionLabel
 import com.splittrip.app.ui.components.TextAction
@@ -33,6 +39,7 @@ import com.splittrip.app.ui.components.currentLocale
 import com.splittrip.app.ui.format.MoneyFormat
 import com.splittrip.app.ui.theme.Space
 import com.splittrip.app.ui.theme.SplitTripTheme
+import com.splittrip.core.Currency
 import com.splittrip.core.api.PaymentDto
 import com.splittrip.core.api.TransferDto
 import java.time.Instant
@@ -100,15 +107,18 @@ fun SettleTab(data: TripView, locked: Boolean, today: LocalDate, zone: ZoneId, a
             items(snapshot.payments, key = { it.id }) { payment ->
                 val day = paymentDay(payment.createdAt, zone)
                 val pattern = if (day != null && day.year != today.year) dayMonthYear else dayMonth
-                ListRow(
+                PaymentRow(
                     title = stringResource(
                         R.string.settle_payment,
                         data.nameOf(payment.fromParticipantId),
                         data.nameOf(payment.toParticipantId),
                     ),
-                    subtitle = day?.format(DateTimeFormatter.ofPattern(pattern, locale)),
-                    onClick = if (data.canChange(payment.createdByUserId) && !locked) ({ deleting = payment }) else null,
-                    trailing = { MoneyText(payment.amountMinor, base) },
+                    date = day?.format(DateTimeFormatter.ofPattern(pattern, locale)),
+                    amountMinor = payment.amountMinor,
+                    base = base,
+                    // DESIGN §3: a destructive action is a visible error-coloured text button, confirmed by a dialog.
+                    onDelete = if (data.canChange(payment.createdByUserId)) ({ deleting = payment }) else null,
+                    enabled = !locked,
                 )
             }
         }
@@ -161,10 +171,17 @@ private fun TransferBlock(transfer: TransferDto, data: TripView, enabled: Boolea
     Column(Modifier.fillMaxWidth().padding(horizontal = Space.gutter)) {
         Hairline()
         Spacer(Modifier.height(Space.l))
+        val from = data.nameOf(transfer.fromParticipantId)
+        val to = data.nameOf(transfer.toParticipantId)
+        val spoken = stringResource(R.string.settle_transfer, from, to)
+        // DESIGN §4: at most 2 lines. Each name is shortened on its own first, so a long payer can't push the payee out.
         Text(
-            stringResource(R.string.settle_transfer, data.nameOf(transfer.fromParticipantId), data.nameOf(transfer.toParticipantId)),
-            style = SplitTripTheme.type.title,
+            stringResource(R.string.settle_transfer, shortName(from), shortName(to)),
+            style = SplitTripTheme.type.title.copy(lineBreak = LineBreak.Paragraph, hyphens = Hyphens.Auto),
             color = colors.ink,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.semantics { contentDescription = spoken },
         )
         Spacer(Modifier.height(Space.xs))
         MoneyText(transfer.amountMinor, data.trip.baseCurrency, style = SplitTripTheme.type.money,
@@ -174,13 +191,51 @@ private fun TransferBlock(transfer: TransferDto, data: TripView, enabled: Boolea
     }
 }
 
-/** The text shared by *Share plan*: the trip name, then one line per transfer (or "everyone is settled"). */
+/** A recorded payment: sentence and date, the amount, then *Delete payment* for its creator or the trip owner. */
+@Composable
+private fun PaymentRow(
+    title: String,
+    date: String?,
+    amountMinor: Long,
+    base: Currency,
+    onDelete: (() -> Unit)?,
+    enabled: Boolean,
+) {
+    val colors = SplitTripTheme.colors
+    Column(Modifier.fillMaxWidth().padding(horizontal = Space.gutter)) {
+        Row(Modifier.fillMaxWidth().padding(top = Space.m), verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = SplitTripTheme.type.title, color = colors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (date != null) Text(date, style = SplitTripTheme.type.body, color = colors.muted)
+            }
+            Spacer(Modifier.width(Space.m))
+            MoneyText(amountMinor, base)
+        }
+        if (onDelete != null) {
+            TextAction(stringResource(R.string.settle_delete_payment), onDelete, destructive = true, enabled = enabled, alignToGutter = true)
+        } else {
+            Spacer(Modifier.height(Space.m))
+        }
+        Hairline()
+    }
+}
+
+/** A name for a sentence: long names are cut with an ellipsis so two of them and the verb fit in two lines. */
+private fun shortName(name: String): String =
+    if (name.codePointCount(0, name.length) <= SHORT_NAME_MAX) {
+        name
+    } else {
+        name.substring(0, name.offsetByCodePoints(0, SHORT_NAME_MAX - 1)).trimEnd() + "…"
+    }
+
+private const val SHORT_NAME_MAX = 22
+
+/** The text shared by *Share plan* (offered only while there is something to pay): the trip name, one line per transfer. */
 @Composable
 fun sharePlanText(data: TripView): String {
     val locale = currentLocale()
     val base = data.trip.baseCurrency
     val transfers = data.snapshot.settlement.transfers
-    if (transfers.isEmpty()) return stringResource(R.string.settle_share_settled, data.trip.name)
     val lines = transfers.map {
         stringResource(
             R.string.settle_share_line,
