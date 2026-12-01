@@ -111,6 +111,8 @@
     <string name="trip_label">Voyage · %1$s</string>
     <string name="trip_title_unloaded">Voyage</string>
     <string name="trip_error_title">Impossible de charger ce voyage.</string>
+    <string name="trip_gone_title">Ce voyage n’est plus disponible.</string>
+    <string name="trip_gone_message">Il a peut-être été supprimé, ou vous n’en faites plus partie.</string>
     <string name="tab_expenses">Dépenses</string>
     <string name="tab_balances">Soldes</string>
     <!-- Short on purpose: the four tabs fit on one 360dp row at font scale 1.0 (they scroll above it). -->

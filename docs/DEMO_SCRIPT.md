@@ -125,9 +125,9 @@ add up their numbers aloud.
 | 2 | `add_expense_light_1.0_full.png` | "Adding an expense: four split modes; the percentages must add up to 100 %, and what remains is shown as you type; the rate with its source." |
 | 3 | `expense_detail_light_1.0_full.png` | "€24 kept with its rate: counts as ₩35,412 forever." |
 | 4 | `trip_balances_light_1.0.png` | "Balances: sign, word and bar." |
-| 5 | `trip_settle_light_1.0.png` | "Two payments instead of six." |
+| 5 | `trip_settle_light_1.0_full.png` | "Two payments instead of six." |
 | 6 | `trip_settle_settled_dark_1.0.png` | "After marking them paid: all settled. In dark mode." |
-| 7 | `trip_balances_ko_light_1.0.png`, `trip_settle_fr_light_1.0.png` | "And in Korean and French." |
+| 7 | `trip_balances_ko_light_1.0.png`, `trip_balances_fr_light_1.0.png` | "And in Korean and French." |
 
 No video is committed (it would bloat the repository). During the rehearsal, record one as an extra fallback:
 `adb shell screenrecord /sdcard/splittrip-demo.mp4` (stops itself after 3 minutes; Ctrl+C earlier), then

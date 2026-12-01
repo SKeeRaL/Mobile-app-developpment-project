@@ -194,7 +194,8 @@ private fun <T> SegmentedRows(rows: List<List<T>>, selected: T, onSelect: (T) ->
 /**
  * DESIGN §2 tabs: `label`-style text tabs with a 2dp accent underline on the selected one; no pills. The tabs share the
  * width inside the gutters when their labels fit with a gap between them (measured, so a small screen, a large font or a
- * longer translation all work); otherwise they scroll and the selected tab is scrolled to the start once laid out.
+ * longer translation all work); otherwise they scroll, starting at the first tab, and scroll only as far as needed to
+ * show the selected label whole inside the gutters (D-061).
  */
 @Composable
 fun TextTabs(titles: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
@@ -213,12 +214,21 @@ fun TextTabs(titles: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, 
         val scrolls = widths.sum() + gaps > available
         val scroll = rememberScrollState()
         val starts = remember(titles.size) { mutableStateListOf(*Array<Int?>(titles.size) { null }) }
+        val cellWidths = remember(titles.size) { mutableStateListOf(*Array<Int?>(titles.size) { null }) }
         if (scrolls) {
-            val target = starts.getOrNull(selectedIndex)
-            // Keyed on the measured position too: before the first layout there is nothing to scroll to. `target` is
-            // measured inside the row's gutter padding, so scrolling by exactly `target` puts the tab on the gutter.
-            LaunchedEffect(selectedIndex, target, scroll.maxValue) {
-                if (target != null) scroll.animateScrollTo(target)
+            val start = starts.getOrNull(selectedIndex)
+            val cell = cellWidths.getOrNull(selectedIndex)
+            val viewport = with(density) { maxWidth.roundToPx() }
+            val gutterPx = with(density) { Space.gutter.roundToPx() }
+            // Positions are measured inside the row's gutter padding: at scroll `s` a tab starting at `start` is drawn
+            // at `start - s + gutter`, and its label (the cell minus its end gutter) ends at `start + cell - s`.
+            // Keyed on the measured position too: before the first layout there is nothing to scroll to.
+            LaunchedEffect(selectedIndex, start, cell, scroll.maxValue) {
+                if (start != null && cell != null) {
+                    val leastScroll = start + cell + gutterPx - viewport
+                    val target = if (leastScroll > start) start else scroll.value.coerceIn(leastScroll, start)
+                    scroll.animateScrollTo(target.coerceIn(0, scroll.maxValue))
+                }
             }
         }
         Column(Modifier.fillMaxWidth()) {
@@ -238,7 +248,10 @@ fun TextTabs(titles: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, 
                         title = title,
                         selected = index == selectedIndex,
                         onClick = { onSelect(index) },
-                        modifier = tabModifier.onGloballyPositioned { starts[index] = it.positionInParent().x.roundToInt() },
+                        modifier = tabModifier.onGloballyPositioned {
+                            starts[index] = it.positionInParent().x.roundToInt()
+                            cellWidths[index] = it.size.width
+                        },
                         padded = scrolls,
                     )
                 }
@@ -258,8 +271,7 @@ private fun Tab(title: String, selected: Boolean, onClick: () -> Unit, modifier:
         modifier
             .heightIn(min = Size.touch)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
-            // Scrolling tabs are a gutter apart: with the selected one on the gutter, the previous label ends exactly at
-            // the screen edge instead of leaving a sliver of it in the margin.
+            // Scrolling tabs are a gutter apart, so the label after the last fully visible one starts in the margin.
             .padding(end = if (padded) Space.gutter else 0.dp),
     ) {
         // The underline is as wide as the label, not the whole cell.

@@ -65,9 +65,14 @@ val DefaultType = SplitTripType(
 
 /**
  * The type scale for a UI language. Korean has no capitals, so the wide tracking that makes upper-case labels read as
- * labels only spreads Hangul apart: labels lose it (D-051).
+ * labels only spreads Hangul apart: labels lose it (D-051). Without capitals and tracking a 12sp Hangul label also
+ * reads lighter than the Latin one, so Korean labels are one step larger (D-061).
  */
 fun typeFor(language: String): SplitTripType =
-    if (language == "ko") DefaultType.copy(label = DefaultType.label.copy(letterSpacing = 0.em)) else DefaultType
+    if (language == "ko") {
+        DefaultType.copy(label = DefaultType.label.copy(fontSize = 13.sp, lineHeight = 18.sp, letterSpacing = 0.em))
+    } else {
+        DefaultType
+    }
 
 internal val LocalSplitTripType = staticCompositionLocalOf { DefaultType }

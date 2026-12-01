@@ -82,10 +82,10 @@ fun BalancesTab(data: TripView) {
                 Spacer(Modifier.height(Space.xl))
                 SectionHead(stringResource(R.string.balances_by_category))
             }
-            val max = snapshot.summary.categories.maxOf { it.totalMinor }
+            val allMinor = snapshot.summary.categories.sumOf { it.totalMinor }
             val percents = categoryPercents(snapshot.summary.categories)
             items(snapshot.summary.categories, key = { it.category.name }) { total ->
-                CategoryRow(total, percents[total.category] ?: 0, max, base)
+                CategoryRow(total, percents[total.category] ?: 0, allMinor, base)
             }
         }
         item { Spacer(Modifier.height(Space.xl)) }
@@ -101,9 +101,12 @@ private fun SectionHead(text: String) {
     }
 }
 
-/** Category, amount and share of the total, over a proportional ink bar on a `surface` track (no pie, no colours). */
+/**
+ * Category, amount and share of the total, over an ink bar on a `surface` track (no pie, no colours). The bar is the
+ * share of everything spent, so it agrees with the percentage next to it (D-061).
+ */
 @Composable
-private fun CategoryRow(total: CategoryTotalDto, percent: Int, maxMinor: Long, base: Currency) {
+private fun CategoryRow(total: CategoryTotalDto, percent: Int, allMinor: Long, base: Currency) {
     val colors = SplitTripTheme.colors
     val name = stringResource(total.category.labelRes())
     val amount = spokenMoney(total.totalMinor, base)
@@ -127,7 +130,7 @@ private fun CategoryRow(total: CategoryTotalDto, percent: Int, maxMinor: Long, b
         }
         Spacer(Modifier.height(Space.s))
         Box(Modifier.fillMaxWidth().height(8.dp).background(colors.surface)) {
-            val fraction = if (maxMinor > 0) (total.totalMinor.toFloat() / maxMinor.toFloat()).coerceIn(0f, 1f) else 0f
+            val fraction = if (allMinor > 0) (total.totalMinor.toFloat() / allMinor.toFloat()).coerceIn(0f, 1f) else 0f
             Box(Modifier.fillMaxWidth(fraction).height(8.dp).background(colors.ink))
         }
     }

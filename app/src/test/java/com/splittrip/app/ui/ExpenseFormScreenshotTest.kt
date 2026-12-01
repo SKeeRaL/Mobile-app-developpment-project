@@ -38,6 +38,11 @@ class ExpenseFormScreenshotTest {
         title = "Museum tickets",
         category = Category.ACTIVITY,
         mode = SplitMode.PERCENT,
+        inputs = mapOf(SplitMode.PERCENT to mapOf(P_ERWAN to "50", P_NOAH to "25", P_RIJUN to "25")),
+    )
+
+    /** The same form 12.5 % short, for the error state: REMAINING shows what is left and the shares wait. */
+    private val shortForm = form.copy(
         inputs = mapOf(SplitMode.PERCENT to mapOf(P_ERWAN to "50", P_NOAH to "25", P_RIJUN to "12.5")),
     )
     private val actions = ExpenseFormActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, {})
@@ -97,7 +102,7 @@ class ExpenseFormScreenshotTest {
     @Test
     fun addExpenseStates() {
         Screenshots.capture("add_expense_errors", dark = false, fontScale = 1.0f, device = Device.TALL) {
-            ExpenseFormScreen(state(form.copy(title = ""), showErrors = true), ZoneOffset.UTC, actions)
+            ExpenseFormScreen(state(shortForm.copy(title = ""), showErrors = true), ZoneOffset.UTC, actions)
         }
         Screenshots.capture("add_expense_equal_krw", dark = true, fontScale = 1.0f, device = Device.TALL) {
             ExpenseFormScreen(

@@ -114,6 +114,9 @@
     <!-- Header title while the trip is loading or could not be loaded. -->
     <string name="trip_title_unloaded">Trip</string>
     <string name="trip_error_title">Couldn’t load this trip.</string>
+    <!-- After 404/403 on a trip: it was deleted or the user is no longer a member. -->
+    <string name="trip_gone_title">This trip is no longer available.</string>
+    <string name="trip_gone_message">It may have been deleted, or you are no longer one of its members.</string>
     <string name="tab_expenses">Expenses</string>
     <string name="tab_balances">Balances</string>
     <string name="tab_settle">Settle up</string>

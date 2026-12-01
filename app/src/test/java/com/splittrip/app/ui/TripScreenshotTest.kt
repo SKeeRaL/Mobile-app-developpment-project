@@ -114,7 +114,11 @@ class TripScreenshotTest {
     fun balances() = Screenshots.matrix("trip_balances", listOf(Device.PHONE, Device.SMALL)) { Trip(jeju, TripTab.BALANCES) }
 
     @Test
-    fun settle() = Screenshots.matrix("trip_settle", listOf(Device.PHONE, Device.SMALL)) { Trip(jeju, TripTab.SETTLE) }
+    fun settle() {
+        Screenshots.matrix("trip_settle", listOf(Device.PHONE, Device.SMALL)) { Trip(jeju, TripTab.SETTLE) }
+        // The whole tab, payment history included, for the demo's fallback images (DEMO_SCRIPT.md).
+        Screenshots.capture("trip_settle", dark = false, fontScale = 1.0f, device = Device.TALL) { Trip(jeju, TripTab.SETTLE) }
+    }
 
     @Test
     fun people() = Screenshots.matrix("trip_people") { Trip(jeju, TripTab.PEOPLE) }

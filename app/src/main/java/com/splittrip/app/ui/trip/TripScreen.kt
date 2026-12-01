@@ -179,9 +179,10 @@ fun TripScreen(
                 TripContent.Loading -> SkeletonRows()
                 is TripContent.Error -> LazyColumn(Modifier.fillMaxSize()) {
                     item {
+                        // Retrying cannot help after 404/403: the trip is gone or the user was removed, so say that.
                         ErrorState(
-                            title = stringResource(R.string.trip_error_title),
-                            message = stringResource(content.message),
+                            title = stringResource(if (content.retryable) R.string.trip_error_title else R.string.trip_gone_title),
+                            message = stringResource(if (content.retryable) content.message else R.string.trip_gone_message),
                             retryLabel = stringResource(if (content.retryable) R.string.action_retry else R.string.action_go_back),
                             onRetry = if (content.retryable) actions.onRefresh else actions.onBack,
                         )

@@ -109,6 +109,8 @@
     <string name="trip_label">여행 · %1$s</string>
     <string name="trip_title_unloaded">여행</string>
     <string name="trip_error_title">이 여행을 불러오지 못했어요.</string>
+    <string name="trip_gone_title">더 이상 볼 수 없는 여행이에요.</string>
+    <string name="trip_gone_message">여행이 삭제되었거나 더 이상 참여자가 아니에요.</string>
     <string name="tab_expenses">지출</string>
     <string name="tab_balances">잔액</string>
     <string name="tab_settle">정산</string>
