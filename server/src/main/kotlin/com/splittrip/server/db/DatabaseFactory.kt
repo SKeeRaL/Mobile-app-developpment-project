@@ -43,7 +43,11 @@ suspend fun <T> Database.tx(block: JdbcTransaction.() -> T): T =
 object Timestamps {
     private val FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC)
 
-    fun now(clock: Clock): String = FORMAT.format(Instant.now(clock))
+    fun now(clock: Clock): String = format(Instant.now(clock))
+
+    fun format(instant: Instant): String = FORMAT.format(instant)
+
+    fun parse(text: String): Instant = Instant.from(FORMAT.parse(text))
 }
 
 fun newId(): String = UUID.randomUUID().toString()

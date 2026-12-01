@@ -1,6 +1,10 @@
 package com.splittrip.server
 
+import com.splittrip.core.Currency
 import com.splittrip.core.api.ApiJson
+import com.splittrip.server.rates.ExchangeRateSource
+import com.splittrip.server.rates.RateTable
+import java.math.BigDecimal
 import com.splittrip.core.api.AuthResponse
 import com.splittrip.core.api.ErrorBody
 import com.splittrip.core.api.RegisterRequest
@@ -48,13 +52,38 @@ class MutableClock(var instant: Instant = Instant.parse("2026-12-01T10:00:00Z"))
     override fun instant(): Instant = instant
 }
 
+/** Round test rates (units per 1 USD): 1 USD = 1 500 KRW, 1 EUR = 1 875 KRW, 1 JPY = 10 KRW. */
+val TEST_RATES = RateTable(
+    asOf = "2026-12-01T00:00:00.000Z",
+    perUsd = mapOf(
+        Currency.USD to BigDecimal("1"),
+        Currency.KRW to BigDecimal("1500"),
+        Currency.JPY to BigDecimal("150"),
+        Currency.EUR to BigDecimal("0.8"),
+        Currency.GBP to BigDecimal("0.75"),
+        Currency.CNY to BigDecimal("7.5"),
+    ),
+)
+
+/** A live source tests can switch on and off; counts the calls. */
+class FakeRateSource(var table: RateTable? = TEST_RATES) : ExchangeRateSource {
+    var calls = 0
+        private set
+
+    override suspend fun fetch(): RateTable {
+        calls++
+        return table ?: throw IllegalStateException("provider down")
+    }
+}
+
 /** Runs [block] against a fresh server backed by a SQLite file in [dataDir]. */
 fun withServer(
     dataDir: Path,
     clock: Clock = Clock.systemUTC(),
+    rates: ExchangeRateSource = FakeRateSource(),
     block: suspend ApplicationTestBuilder.(ServerContext, HttpClient) -> Unit,
 ) = testApplication {
-    val context = ServerContext.create(testConfig(dataDir), clock)
+    val context = ServerContext.create(testConfig(dataDir), clock, rates)
     application { splitTripModule(context) }
     val client = createClient { install(ClientContentNegotiation) { json(ApiJson) } }
     block(context, client)

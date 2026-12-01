@@ -26,6 +26,9 @@ enum class Category { FOOD, TRANSPORT, LODGING, ACTIVITY, SHOPPING, OTHER }
 @Serializable
 enum class SplitMode { EQUAL, EXACT, PERCENT, SHARES }
 
-/** Where an expense's exchange rate came from (SPEC 8). */
+/**
+ * Where an expense's exchange rate came from (SPEC 8). [NONE]: the expense is in the trip's base currency, so there was
+ * no conversion and the rate is exactly 1 (DECISIONS D-028).
+ */
 @Serializable
-enum class RateSource { LIVE, CACHE, FALLBACK, MANUAL }
+enum class RateSource { LIVE, CACHE, FALLBACK, MANUAL, NONE }
