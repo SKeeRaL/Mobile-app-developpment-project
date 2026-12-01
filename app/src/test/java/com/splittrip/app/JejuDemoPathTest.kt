@@ -65,16 +65,13 @@ class JejuDemoPathTest {
     @get:Rule
     val folder = TemporaryFolder()
 
-    private lateinit var main: ExecutorCoroutineDispatcher
-    private lateinit var server: EmbeddedServer<NettyApplicationEngine, NettyApplicationEngine.Configuration>
+    private var main: ExecutorCoroutineDispatcher? = null
+    private var server: EmbeddedServer<NettyApplicationEngine, NettyApplicationEngine.Configuration>? = null
     private lateinit var baseUrl: String
+    private val devices = mutableListOf<Device>()
 
     @Before
     fun setUp() {
-        @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-        main = newSingleThreadContext("main")
-        @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-        Dispatchers.setMain(main)
         val config = ServerConfig(
             port = 0,
             dataDir = folder.root.toPath(),
@@ -84,23 +81,45 @@ class JejuDemoPathTest {
             seed = false,
         )
         val context = ServerContext.create(config, rateSource = ExchangeRateSource { RATES })
-        server = embeddedServer(Netty, port = 0) { splitTripModule(context) }.start(wait = false)
-        val port = runBlocking { server.engine.resolvedConnectors().first().port }
+        val started = embeddedServer(Netty, port = 0) { splitTripModule(context) }.start(wait = false)
+        server = started
+        val port = runBlocking { started.engine.resolvedConnectors().first().port }
         baseUrl = "http://127.0.0.1:$port/"
+        // Last, so that a failed start above leaves the shared Main dispatcher untouched.
+        @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+        val thread = newSingleThreadContext("main").also { main = it }
+        @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+        Dispatchers.setMain(thread)
     }
 
     @After
     fun tearDown() {
-        server.stop(gracePeriodMillis = 0, timeoutMillis = 1_000)
-        @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-        Dispatchers.resetMain()
-        main.close()
+        try {
+            devices.forEach { it.close() }
+            server?.stop(gracePeriodMillis = 0, timeoutMillis = 1_000)
+        } finally {
+            main?.let {
+                @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+                Dispatchers.resetMain()
+                it.close()
+            }
+        }
     }
 
     /** One signed-in app: its own session store and HTTP client, like one phone. */
-    private inner class Device {
+    private inner class Device : AutoCloseable {
         val session = FakeSessionStore()
-        private val client = ApiClient(baseUrl, OkHttp.create(), session::token) { }
+        private val engine = OkHttp.create()
+        private val client = ApiClient(baseUrl, engine, session::token) { }
+
+        init {
+            devices += this
+        }
+
+        override fun close() {
+            client.close()
+            engine.close()
+        }
         val auth = AuthRepository(HttpSplitTripApi(client), session)
         val trips = TripRepository(HttpSplitTripApi(client))
         val lastUsed = LastUsedCurrencies()

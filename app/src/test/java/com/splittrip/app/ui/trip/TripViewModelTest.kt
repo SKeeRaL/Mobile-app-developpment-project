@@ -210,6 +210,15 @@ class TripViewModelTest {
     }
 
     @Test
+    fun `long names are cut between whole characters`() {
+        assertNull(graphemeCut("Erwan", 21))
+        assertNull(graphemeCut("a".repeat(22), 21)) // one more character than kept: shown whole
+        assertEquals(21, graphemeCut("a".repeat(23), 21))
+        // "é" typed as e + combining acute is one character of two chars: never split between the two.
+        assertEquals(42, graphemeCut("é".repeat(23), 21))
+    }
+
+    @Test
     fun `category percents add up to exactly 100 by largest remainder`() {
         fun percents(vararg totals: Pair<Category, Long>) = categoryPercents(totals.map { CategoryTotalDto(it.first, it.second) })
         // Jeju: 57 / 29 / 14.

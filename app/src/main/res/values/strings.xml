@@ -160,6 +160,8 @@
     <string name="settle_nothing_title">Nothing to settle yet.</string>
     <string name="settle_nothing_body">Once expenses are added, this shows the fewest payments that even everyone out.</string>
     <string name="settle_transfer">%1$s pays %2$s</string>
+    <!-- A long name cut short in a sentence; %1$s = its beginning. -->
+    <string name="name_shortened">%1$s…</string>
     <string name="settle_mark_paid">Mark as paid</string>
     <string name="settle_confirm_title">Record this payment?</string>
     <string name="settle_confirm_body">%1$s paid %2$s %3$s. Balances and the plan will update.</string>

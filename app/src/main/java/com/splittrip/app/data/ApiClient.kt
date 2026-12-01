@@ -18,6 +18,7 @@ import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationException
+import java.io.Closeable
 import java.io.IOException
 import java.nio.channels.UnresolvedAddressException
 
@@ -33,8 +34,11 @@ class ApiClient(
     engine: HttpClientEngine,
     private val tokenProvider: () -> String?,
     private val onUnauthorized: (refusedToken: String) -> Unit,
-) {
+) : Closeable {
     private val root = baseUrl.trimEnd('/') + "/api/v1"
+
+    /** The app keeps one client for the whole process; tests close theirs. The [engine] belongs to the caller. */
+    override fun close() = http.close()
 
     private val http = HttpClient(engine) {
         expectSuccess = false

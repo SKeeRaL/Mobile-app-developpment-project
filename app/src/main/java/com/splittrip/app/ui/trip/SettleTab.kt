@@ -42,6 +42,7 @@ import com.splittrip.app.ui.theme.SplitTripTheme
 import com.splittrip.core.Currency
 import com.splittrip.core.api.PaymentDto
 import com.splittrip.core.api.TransferDto
+import java.text.BreakIterator
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -220,13 +221,32 @@ private fun PaymentRow(
     }
 }
 
-/** A name for a sentence: long names are cut with an ellipsis so two of them and the verb fit in two lines. */
-private fun shortName(name: String): String =
-    if (name.codePointCount(0, name.length) <= SHORT_NAME_MAX) {
-        name
-    } else {
-        name.substring(0, name.offsetByCodePoints(0, SHORT_NAME_MAX - 1)).trimEnd() + "…"
+/**
+ * A name for a sentence: long names are cut so two of them and the verb fit in two lines. The cut falls between
+ * user-perceived characters (an emoji sequence or a letter with its accent is never split).
+ */
+@Composable
+private fun shortName(name: String): String {
+    val cut = remember(name) { graphemeCut(name, SHORT_NAME_MAX - 1) } ?: return name
+    return stringResource(R.string.name_shortened, name.substring(0, cut).trimEnd())
+}
+
+/**
+ * Where to cut [text] to keep its first [keep] characters as the reader sees them (grapheme clusters), or null when it
+ * has at most `keep + 1` of them — then the ellipsis would save nothing and the name is shown whole.
+ */
+internal fun graphemeCut(text: String, keep: Int): Int? {
+    val breaks = BreakIterator.getCharacterInstance().apply { setText(text) }
+    var count = 0
+    var end = 0
+    while (true) {
+        val next = breaks.next()
+        if (next == BreakIterator.DONE) return null
+        count++
+        if (count == keep) end = next
+        if (count > keep + 1) return end
     }
+}
 
 private const val SHORT_NAME_MAX = 22
 

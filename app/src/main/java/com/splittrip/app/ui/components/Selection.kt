@@ -45,7 +45,10 @@ import com.splittrip.app.ui.theme.Space
 import com.splittrip.app.ui.theme.SplitTripTheme
 import kotlin.math.roundToInt
 
-/** Font scale from which compact controls switch to a roomier layout (segmented grid, scrolling tabs, stacked fields). */
+/**
+ * Font scale from which rows and fields stack (list rows, balance rows, date fields). Tabs and the segmented control
+ * do not use it: they measure their labels.
+ */
 const val LARGE_FONT_SCALE = 1.3f
 
 @Composable
