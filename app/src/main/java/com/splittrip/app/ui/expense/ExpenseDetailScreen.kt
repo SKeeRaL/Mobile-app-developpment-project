@@ -110,8 +110,8 @@ fun ExpenseDetailScreen(
                 is ExpenseDetailContent.Error -> ErrorState(
                     title = stringResource(R.string.detail_error_title),
                     message = stringResource(content.message),
-                    retryLabel = stringResource(R.string.action_retry),
-                    onRetry = onRetry,
+                    retryLabel = stringResource(if (content.retryable) R.string.action_retry else R.string.action_go_back),
+                    onRetry = if (content.retryable) onRetry else onBack,
                 )
                 is ExpenseDetailContent.Loaded -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     DetailBody(content.trip, content.expense)

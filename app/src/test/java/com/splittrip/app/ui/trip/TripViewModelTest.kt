@@ -82,11 +82,11 @@ class TripViewModelTest {
     }
 
     @Test
-    fun `a trip that disappeared replaces the content with not found`() {
+    fun `a trip that disappeared replaces the content with not found, without a retry`() {
         vm.refresh()
         api.tripAnswer = ApiResult.Err(ApiError.NotFound)
         vm.refresh()
-        assertEquals(TripContent.Error(R.string.error_not_found), vm.uiState.value.content)
+        assertEquals(TripContent.Error(R.string.error_not_found, retryable = false), vm.uiState.value.content)
     }
 
     @Test

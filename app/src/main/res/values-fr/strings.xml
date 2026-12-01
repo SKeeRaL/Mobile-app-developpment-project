@@ -9,6 +9,7 @@
     <string name="action_show_password">Afficher le mot de passe</string>
     <string name="action_hide_password">Masquer le mot de passe</string>
     <string name="action_retry">Réessayer</string>
+    <string name="action_go_back">Revenir en arrière</string>
     <string name="action_cancel">Annuler</string>
     <string name="action_ok">OK</string>
     <string name="action_save">Enregistrer</string>

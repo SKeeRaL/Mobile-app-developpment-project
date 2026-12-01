@@ -157,8 +157,8 @@ fun ExpenseFormScreen(state: ExpenseFormUiState, zone: ZoneId, actions: ExpenseF
                 ErrorState(
                     title = stringResource(R.string.expense_error_title),
                     message = stringResource(content.message),
-                    retryLabel = stringResource(R.string.action_retry),
-                    onRetry = actions.onRetry,
+                    retryLabel = stringResource(if (content.retryable) R.string.action_retry else R.string.action_go_back),
+                    onRetry = if (content.retryable) actions.onRetry else actions.onBack,
                 )
             }
             is ExpenseFormContent.Ready -> {

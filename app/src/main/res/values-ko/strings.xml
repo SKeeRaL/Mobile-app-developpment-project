@@ -9,6 +9,7 @@
     <string name="action_show_password">비밀번호 표시</string>
     <string name="action_hide_password">비밀번호 숨기기</string>
     <string name="action_retry">다시 시도</string>
+    <string name="action_go_back">돌아가기</string>
     <string name="action_cancel">취소</string>
     <string name="action_ok">확인</string>
     <string name="action_save">저장</string>

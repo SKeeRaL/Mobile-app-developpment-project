@@ -8,6 +8,7 @@ import com.splittrip.app.data.ApiError
 import com.splittrip.app.data.ApiResult
 import com.splittrip.app.data.TripRepository
 import com.splittrip.app.data.TripSnapshot
+import com.splittrip.app.ui.common.canRetry
 import com.splittrip.app.ui.common.messageRes
 import com.splittrip.core.Category
 import com.splittrip.core.TextRules
@@ -25,7 +26,7 @@ enum class TripTab { EXPENSES, BALANCES, SETTLE, PEOPLE }
 
 sealed interface TripContent {
     data object Loading : TripContent
-    data class Error(@param:StringRes val message: Int) : TripContent
+    data class Error(@param:StringRes val message: Int, val retryable: Boolean = true) : TripContent
     data class Loaded(val data: TripView) : TripContent
 }
 
@@ -102,7 +103,7 @@ class TripViewModel(
                 is ApiResult.Err -> if (hasContent && result.error != ApiError.NotFound) {
                     it.copy(refreshing = false, message = result.error.messageRes())
                 } else {
-                    it.copy(content = TripContent.Error(result.error.messageRes()), refreshing = false)
+                    it.copy(content = TripContent.Error(result.error.messageRes(), result.error.canRetry()), refreshing = false)
                 }
             }
         }

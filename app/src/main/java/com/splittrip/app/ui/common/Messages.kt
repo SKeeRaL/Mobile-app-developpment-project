@@ -16,3 +16,9 @@ fun ApiError.messageRes(): Int = when (this) {
     is ApiError.Conflict -> R.string.error_conflict
     ApiError.Server -> R.string.error_server
 }
+
+/**
+ * Whether loading again can succeed. A 404 (deleted, or a trip you were removed from: the server does not reveal it)
+ * or a 403 will answer the same way, so an error state offers *Go back* instead of *Try again*.
+ */
+fun ApiError.canRetry(): Boolean = this != ApiError.NotFound && this != ApiError.Forbidden

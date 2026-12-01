@@ -7,6 +7,7 @@ import com.splittrip.app.R
 import com.splittrip.app.data.ApiError
 import com.splittrip.app.data.ApiResult
 import com.splittrip.app.data.TripRepository
+import com.splittrip.app.ui.common.canRetry
 import com.splittrip.app.ui.common.messageRes
 import com.splittrip.core.api.ExpenseDto
 import com.splittrip.core.api.TripDetailDto
@@ -21,7 +22,7 @@ import kotlinx.coroutines.launch
 
 sealed interface ExpenseDetailContent {
     data object Loading : ExpenseDetailContent
-    data class Error(@param:StringRes val message: Int) : ExpenseDetailContent
+    data class Error(@param:StringRes val message: Int, val retryable: Boolean = true) : ExpenseDetailContent
 
     /** [canChange]: SPEC 5, the creator of the expense or the trip owner may edit or delete it. */
     data class Loaded(val trip: TripDetailDto, val expense: ExpenseDto, val canChange: Boolean) : ExpenseDetailContent
@@ -67,7 +68,7 @@ class ExpenseDetailViewModel(
                         if (it.content is ExpenseDetailContent.Loaded && error != ApiError.NotFound) {
                             it.copy(message = error.messageRes())
                         } else {
-                            it.copy(content = ExpenseDetailContent.Error(error.messageRes()))
+                            it.copy(content = ExpenseDetailContent.Error(error.messageRes(), error.canRetry()))
                         }
                     }
                 }

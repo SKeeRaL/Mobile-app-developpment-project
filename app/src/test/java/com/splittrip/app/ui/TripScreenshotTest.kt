@@ -150,5 +150,8 @@ class TripScreenshotTest {
         Screenshots.capture("trip_error", dark = false, fontScale = 1.0f) {
             TripScreen(TripUiState(TripContent.Error(R.string.error_network)), today, ZoneOffset.UTC, actions)
         }
+        Screenshots.capture("trip_not_found", dark = true, fontScale = 1.0f) {
+            TripScreen(TripUiState(TripContent.Error(R.string.error_not_found, retryable = false)), today, ZoneOffset.UTC, actions)
+        }
     }
 }

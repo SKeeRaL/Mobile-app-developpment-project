@@ -62,7 +62,7 @@ class ExpenseDetailViewModelTest {
         assertEquals(R.string.error_network, vm.uiState.value.message)
         api.expenseAnswer = ApiResult.Err(ApiError.NotFound)
         vm.refresh()
-        assertEquals(ExpenseDetailContent.Error(R.string.error_not_found), vm.uiState.value.content)
+        assertEquals(ExpenseDetailContent.Error(R.string.error_not_found, retryable = false), vm.uiState.value.content)
     }
 
     @Test

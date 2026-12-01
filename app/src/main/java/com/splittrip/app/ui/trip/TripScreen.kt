@@ -171,8 +171,8 @@ fun TripScreen(
                         ErrorState(
                             title = stringResource(R.string.trip_error_title),
                             message = stringResource(content.message),
-                            retryLabel = stringResource(R.string.action_retry),
-                            onRetry = actions.onRefresh,
+                            retryLabel = stringResource(if (content.retryable) R.string.action_retry else R.string.action_go_back),
+                            onRetry = if (content.retryable) actions.onRefresh else actions.onBack,
                         )
                     }
                 }

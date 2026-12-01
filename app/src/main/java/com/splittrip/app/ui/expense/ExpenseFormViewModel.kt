@@ -8,6 +8,7 @@ import com.splittrip.app.data.ApiError
 import com.splittrip.app.data.ApiResult
 import com.splittrip.app.data.LastUsedCurrencies
 import com.splittrip.app.data.TripRepository
+import com.splittrip.app.ui.common.canRetry
 import com.splittrip.app.ui.common.messageRes
 import com.splittrip.core.Category
 import com.splittrip.core.Currency
@@ -25,7 +26,7 @@ import java.time.LocalDate
 
 sealed interface ExpenseFormContent {
     data object Loading : ExpenseFormContent
-    data class Error(@param:StringRes val message: Int) : ExpenseFormContent
+    data class Error(@param:StringRes val message: Int, val retryable: Boolean = true) : ExpenseFormContent
     data class Ready(val context: ExpenseContext, val form: ExpenseForm) : ExpenseFormContent
 }
 
@@ -73,7 +74,7 @@ class ExpenseFormViewModel(
             }
             val failure = (trip as? ApiResult.Err) ?: (expense as? ApiResult.Err)
             if (failure != null) {
-                state.update { it.copy(content = ExpenseFormContent.Error(failure.error.messageRes())) }
+                state.update { it.copy(content = ExpenseFormContent.Error(failure.error.messageRes(), failure.error.canRetry())) }
                 return@launch
             }
             val detail = (trip as ApiResult.Ok).value

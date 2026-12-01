@@ -75,7 +75,7 @@ If `.claude/state/deadline` exists and is less than 36 h away and M5 is not fini
 ## M6 — Polish
 - [ ] Dark mode verified on every screen; font scale 1.5 and 320×640 verified on key screens.
 - [x] Korean and French translations (`values-ko`, `values-fr`), natural wording; in-app language switch works (per-app locale API).
-- [ ] Loading / empty / error states reviewed one by one; skeletons; retry actions.
+- [x] Loading / empty / error states reviewed one by one; skeletons; retry actions.
 - [x] Motion per DESIGN §1; reduced-motion respected.
 - [x] Adaptive launcher icon + monochrome layer; splash.
 - [x] Accessibility pass: content descriptions, focus order, TalkBack labels on money ("minus 40,000 won").
