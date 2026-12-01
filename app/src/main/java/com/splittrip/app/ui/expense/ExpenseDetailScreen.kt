@@ -99,7 +99,7 @@ fun ExpenseDetailScreen(
     var confirming by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(colors.paper).safeDrawingPadding()) {
         ScreenHeader(
-            title = loaded?.expense?.title.orEmpty(),
+            title = loaded?.expense?.title,
             label = loaded?.let { stringResource(R.string.detail_label, stringResource(it.expense.category.labelRes())) },
             onBack = onBack,
             titleStyle = SplitTripTheme.type.headline,
@@ -175,9 +175,9 @@ private fun DetailBody(trip: TripDetailDto, expense: ExpenseDto) {
     Column(Modifier.padding(horizontal = Space.gutter)) {
         MoneyText(expense.amountMinor, expense.currency, style = SplitTripTheme.type.money, textAlign = TextAlign.Start, fitWidth = true)
         if (converted) {
-            val spoken = stringResource(R.string.detail_base_amount, spokenMoney(expense.baseAmountMinor, base), base.name)
+            val spoken = stringResource(R.string.detail_base_amount, spokenMoney(expense.baseAmountMinor, base))
             Text(
-                stringResource(R.string.detail_base_amount, MoneyFormat.format(expense.baseAmountMinor, base, locale = locale), base.name),
+                stringResource(R.string.detail_base_amount, MoneyFormat.format(expense.baseAmountMinor, base, locale = locale)),
                 style = SplitTripTheme.type.body.copy(fontFeatureSettings = TABULAR),
                 color = colors.muted,
                 modifier = Modifier.semantics { contentDescription = spoken },

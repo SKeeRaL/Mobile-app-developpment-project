@@ -35,11 +35,12 @@ import com.splittrip.app.ui.theme.SplitTripTheme
 
 /**
  * DESIGN §2 ScreenHeader: optional back arrow, `label` line, big left-aligned title, and on top-level screens a 2dp ink
- * rule underneath. [actions] sits on the right of the back-arrow line (e.g. the profile square).
+ * rule underneath. [actions] sits on the right of the back-arrow line (e.g. the profile square). A null [title] (content
+ * still loading or failed) leaves only the label, so the state's own headline is the one headline of the screen.
  */
 @Composable
 fun ScreenHeader(
-    title: String,
+    title: String?,
     modifier: Modifier = Modifier,
     label: String? = null,
     onBack: (() -> Unit)? = null,
@@ -73,17 +74,19 @@ fun ScreenHeader(
         Column(Modifier.padding(horizontal = Space.gutter)) {
             if (label != null) {
                 SectionLabel(label)
-                Spacer(Modifier.height(Space.s))
+                Spacer(Modifier.height(if (title != null) Space.s else Space.l))
             }
-            Text(
-                text = title,
-                style = titleStyle,
-                color = colors.ink,
-                maxLines = titleMaxLines,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.semantics { heading() },
-            )
-            Spacer(Modifier.height(Space.l))
+            if (title != null) {
+                Text(
+                    text = title,
+                    style = titleStyle,
+                    color = colors.ink,
+                    maxLines = titleMaxLines,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Spacer(Modifier.height(Space.l))
+            }
         }
         if (topLevel) EmphasisRule(Modifier.padding(horizontal = Space.gutter))
     }

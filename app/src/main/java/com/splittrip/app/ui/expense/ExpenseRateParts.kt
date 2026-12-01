@@ -19,6 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.window.Dialog
@@ -29,6 +31,7 @@ import com.splittrip.app.ui.components.LabeledTextField
 import com.splittrip.app.ui.components.RadioMark
 import com.splittrip.app.ui.components.TextAction
 import com.splittrip.app.ui.components.currentLocale
+import com.splittrip.app.ui.components.spokenMoney
 import com.splittrip.app.ui.format.MoneyFormat
 import com.splittrip.app.ui.format.RateFormat
 import com.splittrip.app.ui.theme.Size
@@ -75,10 +78,12 @@ internal fun RateRow(context: ExpenseContext, form: ExpenseForm, error: Int?, zo
             }
             Text(source, style = SplitTripTheme.type.body, color = colors.muted)
             form.baseTotal(context)?.let { total ->
+                val spoken = stringResource(R.string.rate_base_total, spokenMoney(total, context.base))
                 Text(
-                    stringResource(R.string.rate_base_total, MoneyFormat.format(total, context.base, locale = locale), context.base.name),
+                    stringResource(R.string.rate_base_total, MoneyFormat.format(total, context.base, locale = locale)),
                     style = SplitTripTheme.type.body.copy(fontFeatureSettings = TABULAR),
                     color = colors.muted,
+                    modifier = Modifier.semantics { contentDescription = spoken },
                 )
             }
         }

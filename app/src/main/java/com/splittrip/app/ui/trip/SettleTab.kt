@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -251,16 +252,14 @@ private fun PaymentRow(
 ) {
     val colors = SplitTripTheme.colors
     Column(Modifier.fillMaxWidth().padding(horizontal = Space.gutter)) {
-        Row(
-            Modifier.fillMaxWidth().padding(top = Space.m).semantics(mergeDescendants = true) {},
-            verticalAlignment = Alignment.Top,
-        ) {
-            Column(Modifier.weight(1f)) {
+        // The amount sits on the first line's baseline of the sentence (they have different sizes).
+        Row(Modifier.fillMaxWidth().padding(top = Space.m).semantics(mergeDescendants = true) {}) {
+            Column(Modifier.weight(1f).alignBy(FirstBaseline)) {
                 Text(title, style = SplitTripTheme.type.title, color = colors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (date != null) Text(date, style = SplitTripTheme.type.body, color = colors.muted)
             }
             Spacer(Modifier.width(Space.m))
-            MoneyText(amountMinor, base)
+            MoneyText(amountMinor, base, modifier = Modifier.alignBy(FirstBaseline))
         }
         if (onDelete != null) {
             TextAction(stringResource(R.string.settle_delete_payment), onDelete, destructive = true, enabled = enabled, alignToGutter = true)

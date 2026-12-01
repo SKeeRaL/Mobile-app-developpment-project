@@ -238,7 +238,7 @@
     <string name="rate_source_manual">직접 입력한 환율</string>
     <string name="rate_source_saved">이 지출에 저장된 환율</string>
     <string name="rate_unknown">오늘 환율을 불러오지 못했어요. 저장할 때 서버가 정하거나, 직접 입력할 수 있어요.</string>
-    <string name="rate_base_total">%2$s 기준 %1$s</string>
+    <string name="rate_base_total">정산 기준 금액 %1$s</string>
     <string name="rate_change">변경</string>
     <string name="rate_dialog_title">환율</string>
     <string name="rate_dialog_field">1 %2$s당 %1$s</string>
@@ -264,7 +264,7 @@
     <!-- Expense detail -->
     <string name="detail_label">지출 · %1$s</string>
     <string name="detail_error_title">이 지출을 불러오지 못했어요.</string>
-    <string name="detail_base_amount">%2$s 기준 %1$s</string>
+    <string name="detail_base_amount">정산 기준 금액 %1$s</string>
     <string name="detail_split">나누는 방법</string>
     <string name="detail_shares">각자 낼 금액</string>
     <string name="detail_note">메모</string>
@@ -294,7 +294,6 @@
     <string name="join_who">이 여행에서 누구인가요?</string>
     <string name="join_new">목록에 없어요</string>
     <string name="join_new_body">내 이름으로 새로 추가돼요.</string>
-    <string name="join_this_is_me">나예요</string>
     <string name="join_already_in">이미 이 여행에 참여하고 있어요.</string>
     <string name="join_trip_meta">%1$s · %2$s</string>
     <string name="error_join_code_format">초대 코드는 영문과 숫자 8자예요. 확인하고 다시 시도해 주세요.</string>

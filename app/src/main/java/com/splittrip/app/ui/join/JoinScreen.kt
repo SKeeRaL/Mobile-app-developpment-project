@@ -140,9 +140,10 @@ private fun Preview(preview: JoinPreviewDto, choice: JoinChoice?, today: LocalDa
     Spacer(Modifier.height(Space.xs))
     Column(Modifier.selectableGroup()) {
         preview.participants.filter { !it.linked }.forEach { person ->
+            // The question above already says "who are you": a name alone is the answer, no repeated "This is me".
             ChoiceRow(
                 title = person.name,
-                subtitle = stringResource(R.string.join_this_is_me),
+                subtitle = null,
                 selected = choice == JoinChoice.Claim(person.id),
                 onClick = { onChoice(JoinChoice.Claim(person.id)) },
             )
@@ -156,9 +157,9 @@ private fun Preview(preview: JoinPreviewDto, choice: JoinChoice?, today: LocalDa
     }
 }
 
-/** A radio row: a square mark (ink fill when selected, like the chips), title and muted line. */
+/** A radio row: a square mark ([RadioMark]), title and an optional muted line. */
 @Composable
-private fun ChoiceRow(title: String, subtitle: String, selected: Boolean, onClick: () -> Unit) {
+private fun ChoiceRow(title: String, subtitle: String?, selected: Boolean, onClick: () -> Unit) {
     val colors = SplitTripTheme.colors
     Column {
         Row(
@@ -173,7 +174,7 @@ private fun ChoiceRow(title: String, subtitle: String, selected: Boolean, onClic
             Spacer(Modifier.width(Space.l))
             Column {
                 Text(title, style = SplitTripTheme.type.title, color = colors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(subtitle, style = SplitTripTheme.type.body, color = colors.muted)
+                if (subtitle != null) Text(subtitle, style = SplitTripTheme.type.body, color = colors.muted)
             }
         }
         Hairline()

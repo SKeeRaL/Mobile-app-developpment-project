@@ -245,7 +245,7 @@
     <string name="rate_source_manual">votre taux</string>
     <string name="rate_source_saved">taux enregistré avec cette dépense</string>
     <string name="rate_unknown">Impossible de charger le taux du jour. Le serveur le fixera à l’enregistrement, ou saisissez le vôtre.</string>
-    <string name="rate_base_total">%1$s en %2$s</string>
+    <string name="rate_base_total">Compte pour %1$s dans les soldes</string>
     <string name="rate_change">Modifier</string>
     <string name="rate_dialog_title">Taux de change</string>
     <string name="rate_dialog_field">%1$s pour 1 %2$s</string>
@@ -271,7 +271,7 @@
     <!-- Expense detail -->
     <string name="detail_label">Dépense · %1$s</string>
     <string name="detail_error_title">Impossible de charger cette dépense.</string>
-    <string name="detail_base_amount">%1$s en %2$s</string>
+    <string name="detail_base_amount">Compte pour %1$s dans les soldes</string>
     <string name="detail_split">Répartition</string>
     <string name="detail_shares">Montant par personne</string>
     <string name="detail_note">Note</string>
@@ -303,7 +303,6 @@
     <string name="join_who">Qui êtes-vous dans ce voyage ?</string>
     <string name="join_new">Je ne suis pas dans la liste</string>
     <string name="join_new_body">Votre nom sera ajouté au voyage comme nouvelle personne.</string>
-    <string name="join_this_is_me">C’est moi</string>
     <string name="join_already_in">Vous faites déjà partie de ce voyage.</string>
     <string name="join_trip_meta">%1$s · %2$s</string>
     <string name="error_join_code_format">Un code d’invitation compte 8 lettres et chiffres. Vérifiez-le et réessayez.</string>

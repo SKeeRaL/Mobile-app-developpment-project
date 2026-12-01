@@ -141,9 +141,11 @@ fun TripScreen(
     val loaded = (state.content as? TripContent.Loaded)?.data
     Column(Modifier.fillMaxSize().background(colors.paper).safeDrawingPadding()) {
         // DESIGN §4: a long trip name takes at most 2 lines, so the tabs and the content keep the screen.
+        // Loading or error: the label "TRIP" only; the skeleton or the error headline takes the title's place.
         ScreenHeader(
-            title = loaded?.trip?.name ?: stringResource(R.string.trip_title_unloaded),
-            label = loaded?.let { stringResource(R.string.trip_label, it.trip.baseCurrency.name) },
+            title = loaded?.trip?.name,
+            label = loaded?.let { stringResource(R.string.trip_label, it.trip.baseCurrency.name) }
+                ?: stringResource(R.string.trip_title_unloaded),
             onBack = actions.onBack,
             titleStyle = SplitTripTheme.type.headline,
             titleMaxLines = 2,

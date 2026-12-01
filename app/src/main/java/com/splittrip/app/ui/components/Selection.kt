@@ -116,11 +116,14 @@ private fun chipLineHeight(style: TextStyle): Dp {
     }
 }
 
-/** The mark of a radio row: a 20dp hairline square, filled with ink when selected (square like the chips, no circle). */
+/**
+ * The mark of a radio row: a 20dp hairline square (square like the chips, no circle), with an accent square inside when
+ * selected (DESIGN §1: accent is the colour of a checked control). The ink border keeps it visible on both themes.
+ */
 @Composable
 fun RadioMark(selected: Boolean, modifier: Modifier = Modifier) {
     val colors = SplitTripTheme.colors
-    Box(modifier.size(20.dp).border(Size.hairline, colors.ink).padding(4.dp).background(if (selected) colors.ink else colors.paper))
+    Box(modifier.size(20.dp).border(Size.hairline, colors.ink).padding(4.dp).background(if (selected) colors.accent else colors.paper))
 }
 
 /**

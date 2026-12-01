@@ -252,7 +252,7 @@
     <string name="rate_source_manual">your rate</string>
     <string name="rate_source_saved">rate saved with this expense</string>
     <string name="rate_unknown">Couldn’t load today’s rate. The server sets it when you save, or enter your own.</string>
-    <string name="rate_base_total">%1$s in %2$s</string>
+    <string name="rate_base_total">Counts as %1$s in balances</string>
     <string name="rate_change">Change</string>
     <string name="rate_dialog_title">Exchange rate</string>
     <string name="rate_dialog_field">%1$s for 1 %2$s</string>
@@ -278,7 +278,7 @@
     <!-- Expense detail -->
     <string name="detail_label">Expense · %1$s</string>
     <string name="detail_error_title">Couldn’t load this expense.</string>
-    <string name="detail_base_amount">%1$s in %2$s</string>
+    <string name="detail_base_amount">Counts as %1$s in balances</string>
     <string name="detail_split">Split</string>
     <string name="detail_shares">Shares</string>
     <string name="detail_note">Note</string>
@@ -309,7 +309,6 @@
     <string name="join_who">Who are you in this trip?</string>
     <string name="join_new">I’m not on the list</string>
     <string name="join_new_body">You’re added as a new person, under your name.</string>
-    <string name="join_this_is_me">This is me</string>
     <string name="join_already_in">You’re already in this trip.</string>
     <string name="join_trip_meta">%1$s · %2$s</string>
     <string name="error_join_code_format">An invite code has 8 letters and digits. Check it and try again.</string>
