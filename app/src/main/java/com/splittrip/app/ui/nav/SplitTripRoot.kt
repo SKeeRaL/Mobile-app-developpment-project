@@ -12,12 +12,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.compose.NavHost
@@ -63,13 +65,21 @@ fun SplitTripRoot(container: AppContainer) {
     }
 }
 
+/**
+ * Welcome is always the bottom of the signed-out stack, so Back from Login/Register always has somewhere to go; an
+ * expired session pushes Login on top of it. Navigation callbacks are wrapped in `dropUnlessResumed`: a double tap
+ * during the 200 ms transition cannot pop twice (blank screen) or push a screen twice.
+ */
 @Composable
 private fun SignedOutGraph(container: AppContainer, expired: Boolean) {
     val nav = rememberNavController()
     val slide = rememberSlide()
+    LaunchedEffect(nav) {
+        if (expired) nav.navigate(Routes.LOGIN) { launchSingleTop = true }
+    }
     NavHost(
         navController = nav,
-        startDestination = if (expired) Routes.LOGIN else Routes.WELCOME,
+        startDestination = Routes.WELCOME,
         modifier = Modifier.background(SplitTripTheme.colors.paper),
         enterTransition = slide.enter,
         exitTransition = slide.exit,
@@ -78,22 +88,26 @@ private fun SignedOutGraph(container: AppContainer, expired: Boolean) {
     ) {
         composable(Routes.WELCOME) {
             WelcomeScreen(
-                onCreateAccount = { nav.navigate(Routes.REGISTER) },
-                onLogIn = { nav.navigate(Routes.LOGIN) },
+                onCreateAccount = dropUnlessResumed { nav.navigate(Routes.REGISTER) { launchSingleTop = true } },
+                onLogIn = dropUnlessResumed { nav.navigate(Routes.LOGIN) { launchSingleTop = true } },
             )
         }
         composable(Routes.LOGIN) {
             LoginRoute(
                 viewModel = viewModel { LoginViewModel(container.authRepository, expired) },
-                onBack = { if (!nav.popBackStack()) nav.navigate(Routes.WELCOME) { popUpTo(Routes.LOGIN) { inclusive = true } } },
-                onSwitchToRegister = { nav.navigate(Routes.REGISTER) { popUpTo(Routes.LOGIN) { inclusive = true } } },
+                onBack = dropUnlessResumed { nav.popBackStack(Routes.WELCOME, inclusive = false) },
+                onSwitchToRegister = dropUnlessResumed {
+                    nav.navigate(Routes.REGISTER) { popUpTo(Routes.WELCOME) { inclusive = false } }
+                },
             )
         }
         composable(Routes.REGISTER) {
             RegisterRoute(
                 viewModel = viewModel { RegisterViewModel(container.authRepository) },
-                onBack = { if (!nav.popBackStack()) nav.navigate(Routes.WELCOME) },
-                onSwitchToLogin = { nav.navigate(Routes.LOGIN) { popUpTo(Routes.REGISTER) { inclusive = true } } },
+                onBack = dropUnlessResumed { nav.popBackStack(Routes.WELCOME, inclusive = false) },
+                onSwitchToLogin = dropUnlessResumed {
+                    nav.navigate(Routes.LOGIN) { popUpTo(Routes.WELCOME) { inclusive = false } }
+                },
             )
         }
     }
@@ -118,25 +132,25 @@ private fun SignedInGraph(container: AppContainer, user: UserDto) {
                 viewModel = viewModel { TripsViewModel(container.tripRepository) },
                 userName = user.displayName,
                 today = LocalDate.now(container.clock),
-                onNewTrip = { nav.navigate(Routes.NEW_TRIP) },
+                onNewTrip = dropUnlessResumed { nav.navigate(Routes.NEW_TRIP) { launchSingleTop = true } },
                 onJoin = null,
                 onOpenTrip = null,
-                onProfile = { nav.navigate(Routes.PROFILE) },
+                onProfile = dropUnlessResumed { nav.navigate(Routes.PROFILE) { launchSingleTop = true } },
             )
         }
         composable(Routes.NEW_TRIP) {
             NewTripRoute(
                 viewModel = viewModel { NewTripViewModel(container.tripRepository, user.displayName) },
                 ownName = user.displayName,
-                onBack = { nav.popBackStack() },
+                onBack = dropUnlessResumed { nav.popBackStack(Routes.TRIPS, inclusive = false) },
                 onCreated = { nav.popBackStack(Routes.TRIPS, inclusive = false) },
             )
         }
         composable(Routes.PROFILE) {
             ProfileScreen(
                 user = user,
-                onBack = { nav.popBackStack() },
-                onLogout = { scope.launch { container.authRepository.logout() } },
+                onBack = dropUnlessResumed { nav.popBackStack(Routes.TRIPS, inclusive = false) },
+                onLogout = dropUnlessResumed { scope.launch { container.authRepository.logout() } },
             )
         }
     }

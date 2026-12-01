@@ -1,6 +1,8 @@
 package com.splittrip.app
 
 import android.content.Context
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.splittrip.app.data.ApiClient
 import com.splittrip.app.data.AuthRepository
@@ -16,7 +18,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.time.Clock
 
-private val Context.sessionDataStore by preferencesDataStore(name = "session")
+/** A corrupt session file is replaced by an empty one (signed out) instead of failing every start. */
+private val Context.sessionDataStore by preferencesDataStore(
+    name = "session",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
 
 /** Manual dependency injection (SPEC 3): one instance per process, owned by [SplitTripApplication]. */
 class AppContainer(context: Context) {

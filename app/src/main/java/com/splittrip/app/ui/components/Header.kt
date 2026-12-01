@@ -50,7 +50,11 @@ fun ScreenHeader(
     val colors = SplitTripTheme.colors
     Column(modifier.fillMaxWidth()) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = Space.xs).height(Size.touch + Space.s),
+            // End inset = gutter − (touch − avatar)/2, so a 32dp square inside its 48dp touch box lines up with the gutter.
+            Modifier
+                .fillMaxWidth()
+                .padding(start = Space.xs, end = Space.gutter - (Size.touch - Size.avatar) / 2)
+                .height(Size.touch + Space.s),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) {

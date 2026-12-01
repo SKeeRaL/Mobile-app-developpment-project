@@ -54,7 +54,7 @@ class TripsViewModelTest {
     }
 
     @Test
-    fun `a failed refresh keeps the list and reports once`() {
+    fun `a failed refresh keeps the list and reports the error until it is shown`() {
         val list = listOf(trip("t1", "Jeju", 0))
         api.tripsResults += ApiResult.Ok(list)
         vm.refresh()

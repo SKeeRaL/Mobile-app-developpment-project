@@ -7,7 +7,6 @@ import com.splittrip.core.api.LoginRequest
 import com.splittrip.core.api.RegisterRequest
 import com.splittrip.core.api.TripDetailDto
 import com.splittrip.core.api.TripSummaryDto
-import com.splittrip.core.api.UserDto
 import io.ktor.http.HttpMethod
 import kotlinx.serialization.builtins.ListSerializer
 
@@ -15,7 +14,6 @@ import kotlinx.serialization.builtins.ListSerializer
 interface SplitTripApi {
     suspend fun register(request: RegisterRequest): ApiResult<AuthResponse>
     suspend fun login(request: LoginRequest): ApiResult<AuthResponse>
-    suspend fun me(): ApiResult<UserDto>
     suspend fun trips(): ApiResult<List<TripSummaryDto>>
     suspend fun createTrip(request: CreateTripRequest): ApiResult<TripDetailDto>
 }
@@ -30,8 +28,6 @@ class HttpSplitTripApi(private val client: ApiClient) : SplitTripApi {
         HttpMethod.Post, "/auth/login", AuthResponse.serializer(),
         ApiJson.encodeToString(LoginRequest.serializer(), request), authenticated = false,
     )
-
-    override suspend fun me() = client.send(HttpMethod.Get, "/me", UserDto.serializer())
 
     override suspend fun trips() = client.send(HttpMethod.Get, "/trips", ListSerializer(TripSummaryDto.serializer()))
 

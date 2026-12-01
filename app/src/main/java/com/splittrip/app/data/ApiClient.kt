@@ -106,14 +106,13 @@ class ApiClient(
                 if (token != null) onUnauthorized(token)
                 ApiError.Unauthorized
             }
+            403 -> ApiError.Forbidden
             404 -> ApiError.NotFound
             409 -> ApiError.Conflict(detail?.code ?: "CONFLICT", detail?.message.orEmpty())
             429 -> ApiError.RateLimited
             else -> ApiError.Server
         }
     }
-
-    fun close() = http.close()
 
     private companion object {
         const val CONNECT_TIMEOUT_MS = 5_000L

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Tone (DESIGN §4): sentence case, typographic apostrophes (’), no exclamation marks; errors say what happened and what to do. -->
 <resources>
     <string name="app_name">SplitTrip</string>
 
@@ -8,14 +9,15 @@
     <string name="action_hide_password">Hide password</string>
     <string name="action_retry">Try again</string>
     <string name="action_cancel">Cancel</string>
+    <string name="action_ok">OK</string>
 
-    <!-- Errors (DESIGN §4: what happened, what to do) -->
-    <string name="error_network">Can\'t reach the server. Check your connection and try again.</string>
+    <!-- Errors -->
+    <string name="error_network">Can’t reach the server. Check your connection and try again.</string>
     <string name="error_server">Something went wrong on the server. Try again in a moment.</string>
     <string name="error_rate_limited">Too many attempts. Wait a few minutes and try again.</string>
     <string name="error_session_expired">Your session has ended. Log in again.</string>
     <string name="error_not_found">This was not found. It may have been deleted.</string>
-    <string name="error_load_title">Couldn\'t load this</string>
+    <string name="error_forbidden">Only the trip owner can do this. Ask them to make the change.</string>
     <string name="error_validation">Some details are not valid. Check them and try again.</string>
     <string name="error_conflict">This changed in the meantime. Reload and try again.</string>
 
@@ -36,14 +38,16 @@
     <string name="field_password_hint">At least 8 characters</string>
     <string name="login_submit">Log in</string>
     <string name="register_submit">Create account</string>
-    <string name="login_switch">No account yet? Create one</string>
-    <string name="register_switch">Already have an account? Log in</string>
+    <string name="login_switch_prompt">No account yet?</string>
+    <string name="login_switch_action">Create one</string>
+    <string name="register_switch_prompt">Already have an account?</string>
+    <string name="register_switch_action">Log in</string>
     <string name="error_email_invalid">Enter a valid email address.</string>
     <string name="error_password_short">Use at least 8 characters.</string>
     <string name="error_password_long">This password is too long. Use a shorter one.</string>
     <string name="error_required">This field is required.</string>
     <string name="error_name_invalid">Use 1 to 80 characters, without special control characters.</string>
-    <string name="error_login_failed">Wrong email or password.</string>
+    <string name="error_login_failed">Wrong email or password. Check both and try again.</string>
     <string name="error_email_taken">An account already uses this email. Log in instead.</string>
 
     <!-- Trips -->
@@ -54,17 +58,28 @@
     <string name="trips_profile">Profile and settings</string>
     <string name="trips_empty_title">No trips yet.</string>
     <string name="trips_empty_body">Create a trip and add the people you travel with, or join one with the code a friend sent you.</string>
+    <string name="trips_error_title">Couldn’t load your trips.</string>
     <string name="trip_owed_to_you">Owed to you</string>
     <string name="trip_you_owe">You owe</string>
     <string name="trip_settled">Settled</string>
+    <!-- Non-breaking spaces keep "· 4 people" from splitting across lines. -->
     <plurals name="trip_people">
-        <item quantity="one">%d person</item>
-        <item quantity="other">%d people</item>
+        <item quantity="one">%d person</item>
+        <item quantity="other">%d people</item>
     </plurals>
-    <string name="trip_subtitle">%1$s · %2$s</string>
+    <string name="trip_subtitle">%1$s · %2$s</string>
+    <!-- Read by TalkBack for a trip row: %1$s = "You owe" / "Owed to you", %2$s = amount without sign. -->
+    <string name="trip_net_spoken">%1$s %2$s</string>
     <!-- java.time patterns: day + short month, and with year. Translators may reorder. -->
     <string name="pattern_day_month" translatable="false">d MMM</string>
     <string name="pattern_day_month_year" translatable="false">d MMM yyyy</string>
+
+    <!-- Balances -->
+    <string name="balance_owes">Owes</string>
+    <string name="balance_is_owed">Is owed</string>
+    <!-- %1$s = person, %2$s = words ("Owes"), %3$s = amount without sign. -->
+    <string name="balance_spoken">%1$s, %2$s %3$s</string>
+    <string name="balance_spoken_settled">%1$s, %2$s</string>
 
     <!-- New trip -->
     <string name="new_trip_label">New trip</string>
@@ -85,10 +100,11 @@
     <string name="remove_person">Remove %1$s</string>
     <string name="new_trip_submit">Create trip</string>
     <string name="error_trip_name">Give the trip a name of 1 to 80 characters.</string>
-    <string name="error_person_duplicate">This name is already in the trip.</string>
+    <string name="error_person_duplicate">This name is already in the trip. Use another one.</string>
     <string name="error_person_too_many">A trip can have at most 50 people.</string>
-    <string name="error_end_before_start">The end date is before the start date.</string>
-    <string name="action_ok">OK</string>
+    <string name="error_end_before_start">The end date is before the start date. Pick a later end date.</string>
+    <string name="error_dates_invalid">These dates are not valid. Pick them again.</string>
+    <string name="error_people_invalid">Check the names: each must be different and 1 to 80 characters long.</string>
 
     <!-- Profile -->
     <string name="profile_label">Profile</string>

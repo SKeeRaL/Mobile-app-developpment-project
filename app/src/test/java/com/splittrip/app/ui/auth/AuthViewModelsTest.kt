@@ -86,8 +86,8 @@ class LoginViewModelTest {
             vm.submit()
             assertEquals(message, vm.uiState.value.formError)
             assertFalse(vm.uiState.value.submitting)
+            assertEquals(null, session.token())
         }
-        assertEquals(SessionState.SignedOut(), session.state.value)
     }
 
     @Test

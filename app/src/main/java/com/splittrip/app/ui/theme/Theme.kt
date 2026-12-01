@@ -10,9 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 
-/** Theme preference stored in settings (SPEC 9 item 9). */
-enum class ThemeMode { SYSTEM, LIGHT, DARK }
-
 /**
  * App theme. Material 3 components are kept but every role of their colour scheme is mapped onto the DESIGN tokens,
  * so no Material default colour (purple, tonal surfaces) can leak into a screen.

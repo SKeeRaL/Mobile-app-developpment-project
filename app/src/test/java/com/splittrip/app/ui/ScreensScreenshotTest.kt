@@ -76,18 +76,17 @@ class ScreensScreenshotTest {
     fun tripsError() = Screenshots.matrix("trips_error") { Trips(TripsUiState(TripsContent.Error(R.string.error_network))) }
 
     @Test
-    fun tripsLoading() = Screenshots.capture("trips_loading", dark = false, fontScale = 1.0f) { Trips(TripsUiState()) }
+    fun tripsLoading() = Screenshots.matrix("trips_loading") { Trips(TripsUiState()) }
 
     @Test
     fun newTrip() = Screenshots.matrix("new_trip") {
         NewTripScreen(
             NewTripUiState(
-                name = "Jeju weekend",
+                name = "",
+                nameError = R.string.error_trip_name,
                 startDate = LocalDate.of(2026, 3, 12),
                 endDate = LocalDate.of(2026, 3, 15),
                 people = listOf("Noah", "리쥔이"),
-                newPerson = "noah",
-                personError = R.string.error_person_duplicate,
             ),
             ownName = ERWAN.displayName,
             actions = NewTripActions(noop, {}, {}, {}, {}, noop, {}, noop, {}, noop),

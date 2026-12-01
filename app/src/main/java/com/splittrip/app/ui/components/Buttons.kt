@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -15,6 +16,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.splittrip.app.ui.theme.OnAccent
@@ -43,7 +46,11 @@ fun PrimaryButton(
     Button(
         onClick = onClick,
         enabled = enabled && !loading,
-        modifier = modifier.fillMaxWidth().height(Size.button),
+        // While loading only a spinner is drawn; the label stays available to TalkBack.
+        modifier = modifier
+            .fillMaxWidth()
+            .height(Size.button)
+            .then(if (loading) Modifier.semantics { contentDescription = text } else Modifier),
         shape = Shapes.control,
         contentPadding = PaddingValues(horizontal = Space.l),
         colors = ButtonDefaults.buttonColors(
@@ -83,7 +90,10 @@ fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
     }
 }
 
-/** Text action in `accentText` ("Mark as paid", "Join with a code"); [destructive] uses `error` (delete, remove). */
+/**
+ * Text action in `accentText` ("Mark as paid", "Join with a code"); [destructive] uses `error` (delete, remove).
+ * [alignToGutter] shifts the button by its inner padding so that its text starts on the screen gutter like other text.
+ */
 @Composable
 fun TextAction(
     text: String,
@@ -91,12 +101,15 @@ fun TextAction(
     modifier: Modifier = Modifier,
     destructive: Boolean = false,
     enabled: Boolean = true,
+    alignToGutter: Boolean = false,
 ) {
     val colors = SplitTripTheme.colors
     TextButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.defaultMinSize(minHeight = Size.touch),
+        modifier = modifier
+            .then(if (alignToGutter) Modifier.offset(x = -Space.s) else Modifier)
+            .defaultMinSize(minHeight = Size.touch),
         shape = Shapes.control,
         contentPadding = PaddingValues(horizontal = Space.s),
         colors = ButtonDefaults.textButtonColors(

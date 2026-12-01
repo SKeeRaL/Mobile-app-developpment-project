@@ -2,7 +2,9 @@ package com.splittrip.app.ui.auth
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -58,7 +61,8 @@ fun LoginScreen(
         submitLabel = stringResource(R.string.login_submit),
         submitting = state.submitting,
         onSubmit = onSubmit,
-        switchLabel = stringResource(R.string.login_switch),
+        switchPrompt = stringResource(R.string.login_switch_prompt),
+        switchLabel = stringResource(R.string.login_switch_action),
         onSwitch = onSwitchToRegister,
     ) {
         LabeledTextField(
@@ -112,7 +116,8 @@ fun RegisterScreen(
         submitLabel = stringResource(R.string.register_submit),
         submitting = state.submitting,
         onSubmit = onSubmit,
-        switchLabel = stringResource(R.string.register_switch),
+        switchPrompt = stringResource(R.string.register_switch_prompt),
+        switchLabel = stringResource(R.string.register_switch_action),
         onSwitch = onSwitchToLogin,
     ) {
         LabeledTextField(
@@ -152,6 +157,7 @@ private fun AuthForm(
     submitLabel: String,
     submitting: Boolean,
     onSubmit: () -> Unit,
+    switchPrompt: String,
     switchLabel: String,
     onSwitch: () -> Unit,
     fields: @Composable () -> Unit,
@@ -180,8 +186,11 @@ private fun AuthForm(
         Spacer(Modifier.weight(1f).height(Space.xl))
         Column(Modifier.padding(horizontal = Space.gutter).padding(top = Space.xl, bottom = Space.l)) {
             PrimaryButton(submitLabel, onSubmit, loading = submitting)
-            Spacer(Modifier.height(Space.s))
-            TextAction(switchLabel, onSwitch)
+            Spacer(Modifier.height(Space.m))
+            FlowRow(verticalArrangement = Arrangement.Center, itemVerticalAlignment = Alignment.CenterVertically) {
+                Text(switchPrompt, style = SplitTripTheme.type.body, color = colors.muted)
+                TextAction(switchLabel, onSwitch)
+            }
         }
     }
 }

@@ -41,6 +41,10 @@ if [ -d core/src/main ]; then
   if [ -n "$floats" ]; then echo "Double/Float used in :core main code (money must be Long/BigDecimal):"; echo "$floats" | head -n 10; fail=1; else echo "ok (no Double/Float in :core)"; fi
 fi
 
+ignored_src=$(git ls-files --others --ignored --exclude-standard -- '*.kt' '*.kts' '*.xml' '*.ttf' 2>/dev/null \
+  | grep -vE '(^|/)(build|\.gradle|\.idea|\.kotlin|logs)/' || true)
+if [ -n "$ignored_src" ]; then echo "source files hidden by .gitignore (would be missing from a clone):"; echo "$ignored_src" | head -n 10; fail=1; else echo "ok (no ignored source files)"; fi
+
 secrets=$(git ls-files 2>/dev/null | xargs -r grep -IlE 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|JWT_SECRET=[A-Za-z0-9]{16,}' 2>/dev/null || true)
 if [ -n "$secrets" ]; then echo "possible secrets committed: $secrets"; fail=1; else echo "ok (no secrets in tracked files)"; fi
 

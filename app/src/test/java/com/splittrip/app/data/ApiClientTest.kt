@@ -62,7 +62,7 @@ class ApiClientTest {
     @Test
     fun `401 on an authenticated route reports the refused token`() = runBlocking<Unit> {
         val api = api { respond("", HttpStatusCode.Unauthorized) }
-        assertEquals(ApiResult.Err(ApiError.Unauthorized), api.me())
+        assertEquals(ApiResult.Err(ApiError.Unauthorized), api.trips())
         assertEquals(listOf("tok-1"), refused)
     }
 
@@ -79,6 +79,7 @@ class ApiClientTest {
         val cases = listOf(
             HttpStatusCode.BadRequest to """{"error":{"code":"VALIDATION","message":"bad","fields":{"email":"Invalid"}}}""",
             HttpStatusCode.Conflict to """{"error":{"code":"EMAIL_TAKEN","message":"taken"}}""",
+            HttpStatusCode.Forbidden to """{"error":{"code":"FORBIDDEN","message":"owner only"}}""",
             HttpStatusCode.NotFound to """{"error":{"code":"NOT_FOUND","message":"no"}}""",
             HttpStatusCode.TooManyRequests to """{"error":{"code":"RATE_LIMITED","message":"slow"}}""",
             HttpStatusCode.InternalServerError to "<html>oops</html>",
@@ -86,6 +87,7 @@ class ApiClientTest {
         val expected = listOf(
             ApiError.Validation("bad", mapOf("email" to "Invalid")),
             ApiError.Conflict("EMAIL_TAKEN", "taken"),
+            ApiError.Forbidden,
             ApiError.NotFound,
             ApiError.RateLimited,
             ApiError.Server,

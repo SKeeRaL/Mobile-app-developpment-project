@@ -7,6 +7,7 @@ import com.splittrip.app.R
 import com.splittrip.app.data.ApiError
 import com.splittrip.app.data.ApiResult
 import com.splittrip.app.data.TripRepository
+import com.splittrip.app.ui.auth.AuthValidation
 import com.splittrip.app.ui.common.messageRes
 import com.splittrip.core.Currency
 import com.splittrip.core.api.CreateTripRequest
@@ -97,12 +98,14 @@ class NewTripViewModel(private val trips: TripRepository, private val ownName: S
                 when (result) {
                     is ApiResult.Ok -> s.copy(submitting = false, createdTripId = result.value.id)
                     is ApiResult.Err -> when (val error = result.error) {
+                        // The client already checks every rule, so these only catch server-side differences; the
+                        // messages stay general rather than guessing which rule failed.
                         is ApiError.Validation -> s.copy(
                             submitting = false,
                             nameError = if ("name" in error.fields) R.string.error_trip_name else null,
-                            dateError = if (error.fields.keys.any { it == "startDate" || it == "endDate" }) R.string.error_end_before_start else null,
-                            personError = if (error.fields.keys.any { it.startsWith("participantNames") }) R.string.error_person_duplicate else null,
-                            formError = if (error.fields.keys.none { it in KNOWN_FIELDS || it.startsWith("participantNames") }) R.string.error_validation else null,
+                            dateError = if (error.fields.keys.any { it == "startDate" || it == "endDate" }) R.string.error_dates_invalid else null,
+                            personError = if ("participantNames" in error.fields) R.string.error_people_invalid else null,
+                            formError = if (error.fields.keys.none { it in KNOWN_FIELDS }) R.string.error_validation else null,
                         )
                         else -> s.copy(submitting = false, formError = error.messageRes())
                     }
@@ -113,7 +116,7 @@ class NewTripViewModel(private val trips: TripRepository, private val ownName: S
 
     @StringRes
     private fun personError(name: String, people: List<String>): Int? = when {
-        codePoints(name) > NAME_MAX -> R.string.error_name_invalid
+        AuthValidation.displayName(name) != null -> R.string.error_name_invalid
         people.size >= MAX_OTHERS -> R.string.error_person_too_many
         (people + ownName.trim()).any { it.equals(name, ignoreCase = true) } -> R.string.error_person_duplicate
         else -> null
@@ -127,6 +130,6 @@ class NewTripViewModel(private val trips: TripRepository, private val ownName: S
     private companion object {
         const val NAME_MAX = 80
         const val MAX_OTHERS = 49
-        val KNOWN_FIELDS = setOf("name", "startDate", "endDate")
+        val KNOWN_FIELDS = setOf("name", "startDate", "endDate", "participantNames")
     }
 }

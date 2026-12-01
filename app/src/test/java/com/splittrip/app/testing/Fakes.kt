@@ -76,8 +76,6 @@ class FakeApi : SplitTripApi {
         return loginResult
     }
 
-    override suspend fun me(): ApiResult<UserDto> = ApiResult.Ok(ERWAN)
-
     override suspend fun trips(): ApiResult<List<TripSummaryDto>> {
         tripsCalls++
         pass()
@@ -101,10 +99,6 @@ class FakeSessionStore : SessionStore {
     override suspend fun signIn(auth: AuthResponse) {
         token = auth.token
         mutable.value = SessionState.SignedIn(auth.user)
-    }
-
-    override suspend fun updateUser(user: UserDto) {
-        mutable.value = SessionState.SignedIn(user)
     }
 
     override suspend fun signOut() {

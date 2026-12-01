@@ -9,6 +9,7 @@ import com.splittrip.app.data.ApiError
 fun ApiError.messageRes(): Int = when (this) {
     ApiError.Network -> R.string.error_network
     ApiError.Unauthorized -> R.string.error_session_expired
+    ApiError.Forbidden -> R.string.error_forbidden
     ApiError.NotFound -> R.string.error_not_found
     ApiError.RateLimited -> R.string.error_rate_limited
     is ApiError.Validation -> R.string.error_validation

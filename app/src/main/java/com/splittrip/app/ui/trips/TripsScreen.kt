@@ -108,7 +108,7 @@ fun TripsScreen(
                 TripsContent.Loading -> SkeletonRows()
                 is TripsContent.Error -> ScrollableBox {
                     ErrorState(
-                        title = stringResource(R.string.error_load_title),
+                        title = stringResource(R.string.trips_error_title),
                         message = stringResource(content.message),
                         retryLabel = stringResource(R.string.action_retry),
                         onRetry = onRefresh,
@@ -124,7 +124,7 @@ fun TripsScreen(
             }
             SplitTripSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
         }
-        EmphasisRule()
+        EmphasisRule(Modifier.padding(horizontal = Space.gutter))
         Column(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = Space.gutter, vertical = Space.m),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -179,7 +179,8 @@ private fun TripNet(trip: TripSummaryDto) {
     val spoken = if (trip.myNetMinor == 0L) {
         words
     } else {
-        "$words ${MoneyFormat.symbol(trip.baseCurrency)}${MoneyFormat.number(trip.myNetMinor, trip.baseCurrency, locale)}"
+        val amount = MoneyFormat.symbol(trip.baseCurrency) + MoneyFormat.number(trip.myNetMinor, trip.baseCurrency, locale)
+        stringResource(R.string.trip_net_spoken, words, amount)
     }
     val colors = SplitTripTheme.colors
     Column(

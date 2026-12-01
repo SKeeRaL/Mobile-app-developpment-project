@@ -1,10 +1,25 @@
 package com.splittrip.app.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextOverflow
+import com.splittrip.app.R
+import com.splittrip.app.ui.format.MoneyFormat
+import com.splittrip.app.ui.theme.Size
+import com.splittrip.app.ui.theme.Space
+import com.splittrip.core.Currency
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size as GeoSize
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -42,6 +57,47 @@ fun BalanceBar(netMinor: Long, maxAbsMinor: Long, modifier: Modifier = Modifier)
                 size = GeoSize((length - stroke).coerceAtLeast(0f), size.height - stroke),
                 style = Stroke(width = stroke),
             )
+        }
+    }
+}
+
+/**
+ * One person's balance (DESIGN §3 Balances): name, [BalanceBar], signed amount and the words that say the direction
+ * ("OWES" / "IS OWED" / "SETTLED", or "YOU OWE" / "OWED TO YOU" for [isMe]). Read by TalkBack as one sentence.
+ */
+@Composable
+fun BalanceRow(name: String, netMinor: Long, maxAbsMinor: Long, currency: Currency, isMe: Boolean, modifier: Modifier = Modifier) {
+    val colors = SplitTripTheme.colors
+    val words = stringResource(
+        when {
+            netMinor > 0 -> if (isMe) R.string.trip_owed_to_you else R.string.balance_is_owed
+            netMinor < 0 -> if (isMe) R.string.trip_you_owe else R.string.balance_owes
+            else -> R.string.trip_settled
+        },
+    )
+    val locale = currentLocale()
+    val amount = MoneyFormat.symbol(currency) + MoneyFormat.number(netMinor, currency, locale)
+    val spoken = if (netMinor == 0L) {
+        stringResource(R.string.balance_spoken_settled, name, words)
+    } else {
+        stringResource(R.string.balance_spoken, name, words, amount)
+    }
+    Row(
+        modifier.fillMaxWidth().heightIn(min = Size.touch).clearAndSetSemantics { contentDescription = spoken },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            name,
+            style = SplitTripTheme.type.bodyStrong,
+            color = colors.ink,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(0.3f),
+        )
+        BalanceBar(netMinor, maxAbsMinor, Modifier.weight(0.35f).padding(horizontal = Space.m))
+        Column(Modifier.weight(0.35f), horizontalAlignment = Alignment.End) {
+            if (netMinor != 0L) MoneyText(netMinor, currency, signed = true)
+            SectionLabel(words, color = if (netMinor == 0L) colors.muted else colors.ink)
         }
     }
 }

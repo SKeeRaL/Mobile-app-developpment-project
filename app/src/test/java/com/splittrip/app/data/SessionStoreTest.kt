@@ -17,10 +17,11 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 
-/** Reversible fake cipher; [broken] simulates a lost Keystore key. */
-class FakeCipher(var broken: Boolean = false) : SessionCipher {
-    override fun encrypt(plain: ByteArray) = plain.map { (it.toInt() xor 0x5A).toByte() }.toByteArray()
-    override fun decrypt(sealed: ByteArray) = if (broken) null else encrypt(sealed)
+/** Reversible fake cipher; [broken] simulates a lost Keystore key, [unavailable] a Keystore that cannot encrypt. */
+class FakeCipher(var broken: Boolean = false, var unavailable: Boolean = false) : SessionCipher {
+    private fun xor(bytes: ByteArray) = bytes.map { (it.toInt() xor 0x5A).toByte() }.toByteArray()
+    override fun encrypt(plain: ByteArray) = if (unavailable) null else xor(plain)
+    override fun decrypt(sealed: ByteArray) = if (broken) null else xor(sealed)
 }
 
 class SessionStoreTest {
@@ -47,7 +48,9 @@ class SessionStoreTest {
         first.signIn(AuthResponse("tok-1", user))
         assertEquals(SessionState.SignedIn(user), first.state.value)
         assertEquals("tok-1", first.token())
-        assertFalse(String(file.readBytes(), Charsets.ISO_8859_1).contains("tok-1"))
+        val onDisk = String(file.readBytes(), Charsets.ISO_8859_1)
+        assertFalse(onDisk.contains("tok-1"))
+        assertFalse(onDisk.contains("erwan@demo"))
         scopes.forEach { it.cancel() }
 
         val second = store(file)
@@ -76,6 +79,21 @@ class SessionStoreTest {
         store.signOut()
         assertEquals(SessionState.SignedOut(expired = false), store.state.value)
         assertNull(store.token())
+    }
+
+    @Test
+    fun `without a usable Keystore the session lives in memory only`() = runBlocking<Unit> {
+        val file = File(folder.root, "e.preferences_pb")
+        val first = store(file, FakeCipher(unavailable = true))
+        first.load()
+        first.signIn(AuthResponse("tok-1", user))
+        assertEquals(SessionState.SignedIn(user), first.state.value)
+        assertEquals("tok-1", first.token())
+        scopes.forEach { it.cancel() }
+
+        val second = store(file)
+        second.load()
+        assertEquals(SessionState.SignedOut(), second.state.value)
     }
 
     @Test

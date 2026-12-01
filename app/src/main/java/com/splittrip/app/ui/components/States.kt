@@ -3,7 +3,10 @@ package com.splittrip.app.ui.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -99,7 +102,7 @@ fun LoadingLine(modifier: Modifier = Modifier) {
 /** A `surface` placeholder rectangle (no shimmer). */
 @Composable
 fun SkeletonBlock(height: Dp, modifier: Modifier = Modifier) {
-    Spacer(modifier.fillMaxWidth().height(height).background(SplitTripTheme.colors.surface))
+    Spacer(Modifier.fillMaxWidth().then(modifier).height(height).background(SplitTripTheme.colors.surface))
 }
 
 /** Skeleton for a list of rows while the first load is running. */
@@ -107,11 +110,16 @@ fun SkeletonBlock(height: Dp, modifier: Modifier = Modifier) {
 fun SkeletonRows(modifier: Modifier = Modifier, count: Int = 4) {
     Column(modifier.fillMaxWidth().padding(horizontal = Space.gutter)) {
         repeat(count) {
-            Spacer(Modifier.height(Space.l))
-            SkeletonBlock(20.dp, Modifier.padding(end = 96.dp))
-            Spacer(Modifier.height(Space.s))
-            SkeletonBlock(16.dp, Modifier.padding(end = 180.dp))
-            Spacer(Modifier.height(Space.l))
+            Row(Modifier.fillMaxWidth().padding(vertical = Space.l), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    SkeletonBlock(20.dp, Modifier.padding(end = 48.dp))
+                    Spacer(Modifier.height(Space.s))
+                    SkeletonBlock(16.dp, Modifier.padding(end = 96.dp))
+                }
+                Spacer(Modifier.width(Space.l))
+                // Placeholder for the trailing amount, so the layout does not jump when the data arrives.
+                SkeletonBlock(20.dp, Modifier.width(96.dp))
+            }
             Hairline()
         }
     }

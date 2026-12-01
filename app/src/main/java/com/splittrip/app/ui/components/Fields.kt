@@ -29,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -55,10 +57,13 @@ fun LabeledTextField(
     placeholder: String? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
     imeAction: ImeAction = ImeAction.Next,
-    onImeAction: () -> Unit = {},
+    /** Null keeps the platform behaviour of [imeAction] (Next moves the focus to the next field). */
+    onImeAction: (() -> Unit)? = null,
     password: Boolean = false,
     singleLine: Boolean = true,
     enabled: Boolean = true,
+    /** False when the caller shows [error] itself (e.g. below a row that holds the field and an action). */
+    showErrorText: Boolean = true,
 ) {
     val colors = SplitTripTheme.colors
     val type = SplitTripTheme.type
@@ -73,7 +78,11 @@ fun LabeledTextField(
     val borderWidth = if (focused || error != null) Size.emphasisRule else Size.hairline
 
     Column(modifier.fillMaxWidth()) {
-        SectionLabel(label, color = if (error != null) colors.error else colors.muted)
+        SectionLabel(
+            label,
+            color = if (error != null) colors.error else colors.muted,
+            modifier = Modifier.clearAndSetSemantics { },
+        )
         Spacer(Modifier.height(Space.s))
         BasicTextField(
             value = value,
@@ -89,10 +98,14 @@ fun LabeledTextField(
                 imeAction = imeAction,
                 autoCorrectEnabled = !password && keyboardType == KeyboardType.Text,
             ),
-            keyboardActions = KeyboardActions(onAny = { onImeAction() }),
+            keyboardActions = if (onImeAction != null) KeyboardActions(onAny = { onImeAction() }) else KeyboardActions.Default,
+            // The caption above is drawn separately; TalkBack gets it here, on the field itself.
             modifier = Modifier
                 .fillMaxWidth()
-                .semantics { if (error != null) error(error) },
+                .semantics {
+                    contentDescription = label
+                    if (error != null) error(error)
+                },
             decorationBox = { inner ->
                 Row(
                     Modifier
@@ -125,7 +138,7 @@ fun LabeledTextField(
                 }
             },
         )
-        if (error != null) {
+        if (error != null && showErrorText) {
             Spacer(Modifier.height(Space.xs))
             Text(error, style = type.body, color = colors.error)
         }

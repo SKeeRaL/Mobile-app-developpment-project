@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.splittrip.app.ui.components.BalanceBar
+import com.splittrip.app.ui.components.BalanceRow
 import com.splittrip.app.ui.components.DialogPanel
 import com.splittrip.app.ui.components.EmptyState
 import com.splittrip.app.ui.components.Hairline
@@ -87,16 +87,12 @@ fun GalleryData() {
         ListRow(title = "Jeju weekend", subtitle = "12–15 Mar · 3 people", trailing = {
             Column(horizontalAlignment = Alignment.End) {
                 MoneyText(-40_000, Currency.KRW, signed = true)
-                SectionLabel("You owe")
+                SectionLabel("You owe", color = colors.ink)
             }
         })
         Column(Modifier.padding(horizontal = Space.gutter, vertical = Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
-            listOf("Alice" to -40_000L, "Bob" to -10_000L, "Chloe" to 50_000L).forEach { (name, net) ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(name, style = SplitTripTheme.type.bodyStrong, color = colors.ink, modifier = Modifier.width(64.dp))
-                    BalanceBar(net, 50_000, Modifier.weight(1f))
-                    MoneyText(net, Currency.KRW, signed = true, modifier = Modifier.width(110.dp))
-                }
+            listOf("Alice" to -40_000L, "Bob" to -10_000L, "Chloe" to 50_000L, "Dan" to 0L).forEach { (name, net) ->
+                BalanceRow(name, net, 50_000, Currency.KRW, isMe = name == "Alice")
             }
         }
         Hairline()
