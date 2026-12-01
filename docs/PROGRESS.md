@@ -9,7 +9,7 @@ STATUS: IN_PROGRESS
 |---|---|---|
 | M0 Bootstrap | done | 2026-12-01; `check.sh --full` green |
 | M1 Core logic | done | 2026-12-01; all oracle vectors, 4 property tests × 10 000, Kover 97.9 %; code-reviewer HIGH fixed (D-019) |
-| M2 Server foundation | in review | 2026-12-01; auth + profile + DB done, tests green; code-reviewer pass running |
+| M2 Server foundation | done | 2026-12-01; 24 server tests + Netty smoke test; code-reviewer: no HIGH, all MEDIUM fixed (D-026, D-027) |
 | M3 Server domain | todo | |
 | M4 Android foundation + design system | todo | |
 | M5 Android core flows | todo | tag `demo-ready` when done |
@@ -37,17 +37,21 @@ STATUS: IN_PROGRESS
 - Tests: `ServerTestSupport.kt` (`withServer(dir) { ctx, client -> }`, `register`, `postJson`, `sendJson`, `assertError`, `MutableClock`).
 
 ## Next actions
-1. Apply the M2 code-reviewer findings (if this session ended before that, re-run the `code-reviewer` on `server/`), tick M2 in PLAN.
-2. M3 trips: `trips/` package — TripService (create with caller as first linked participant, invite code 8 chars from
+1. M3 trips: `trips/` package — TripService (create with caller as first linked participant, invite code 8 chars from
    `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`, list with `myNetMinor`/`totalMinor`), membership check helper used by every trip route
    (non-member → 404), owner-only PATCH/DELETE, base currency lock (D-020), participants add/rename/remove (409 `PARTICIPANT_IN_USE`),
-   join/claim. Use `Limits.PARTICIPANTS_PER_TRIP`.
-3. M3 expenses: use `SplitCalculator.specOf` → `ExpenseCalculator.compute`; map `ValidationError.field` to the error body;
-   `RateService` with a `RateSource` interface + fake in tests; pick open.er-api.com vs frankfurter (both allowlisted) and record it.
+   join/claim (set `participants.linked_at`, D-021). Use `Limits.PARTICIPANTS_PER_TRIP`. `ApiException.forbidden/notFound`
+   and `Limits.TITLE_MAX/NOTE_MAX/*_PER_TRIP` exist for M3 and are still unused — use them (no dead code).
+2. M3 expenses: use `SplitCalculator.specOf` → `ExpenseCalculator.compute`; map `ValidationError.field` to the error body;
+   `RateService` with a `RateSource` interface + fake in tests (ktor-client OkHttp already a server dependency, `RateCacheTable`
+   exists); pick open.er-api.com vs frankfurter (both allowlisted) and record it. Payments: `Money.validatePayment`, ≤ 5 000/trip (D-019).
+3. M3 then: balances/settlement (`SettlementPlanner.plan` + `savedCount`), Jeju HTTP end-to-end test, authorization matrix tests,
+   seed + `scripts/demo.sh` + `scripts/smoke.sh`, `docs/API.md`, code-reviewer.
+- Note for the app (M4): `POST /me/password` returns a new `{token, user}`; store the new token or the session ends (D-026).
 
 ## Blockers
 - (none)
 
 ## Session log (append only, newest last)
 <!-- Format: YYYY-MM-DD HH:MM — what was done — what is next -->
-- 2026-12-01 23:20 — s1: finished M0 (versions D-011), M1 core logic (vectors, property tests, review fixes), M2 server foundation (auth, profile, DB) — next: M2 review fixes, then M3.
+- 2026-12-01 23:20 — s1: finished M0 (versions D-011), M1 core logic (vectors, property tests, review fixes), M2 server foundation (auth, profile, DB, review fixes D-026/D-027) — next: M3 trips/participants.

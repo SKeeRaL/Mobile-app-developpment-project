@@ -23,6 +23,7 @@ data class UserRecord(
     val passwordHash: String,
     val locale: String,
     val createdAt: String,
+    val tokenVersion: Int = 0,
 ) {
     fun toDto() = UserDto(id = id, email = email, displayName = displayName, locale = locale, createdAt = createdAt)
 }
@@ -47,8 +48,9 @@ object UserRepository {
     fun findByEmail(email: String): UserRecord? =
         UsersTable.selectAll().where { UsersTable.email eq email }.firstOrNull()?.toUser()
 
-    fun exists(userId: String): Boolean =
-        UsersTable.select(UsersTable.id).where { UsersTable.id eq userId }.any()
+    /** The current token version of [userId], or `null` if the account does not exist. */
+    fun tokenVersion(userId: String): Int? =
+        UsersTable.select(UsersTable.tokenVersion).where { UsersTable.id eq userId }.firstOrNull()?.get(UsersTable.tokenVersion)
 
     fun updateProfile(userId: String, displayName: String?, locale: String?) {
         if (displayName == null && locale == null) return
@@ -58,8 +60,12 @@ object UserRepository {
         }
     }
 
-    fun updatePasswordHash(userId: String, hash: String) {
-        UsersTable.update({ UsersTable.id eq userId }) { it[passwordHash] = hash }
+    /** Stores the new hash and bumps the token version (every JWT issued before becomes invalid). */
+    fun updatePasswordHash(userId: String, hash: String, newTokenVersion: Int) {
+        UsersTable.update({ UsersTable.id eq userId }) {
+            it[passwordHash] = hash
+            it[tokenVersion] = newTokenVersion
+        }
     }
 
     /**
@@ -95,5 +101,6 @@ object UserRepository {
         passwordHash = this[UsersTable.passwordHash],
         locale = this[UsersTable.locale],
         createdAt = this[UsersTable.createdAt],
+        tokenVersion = this[UsersTable.tokenVersion],
     )
 }

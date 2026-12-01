@@ -1,5 +1,6 @@
 package com.splittrip.server
 
+import com.splittrip.server.auth.RateLimiter
 import com.splittrip.server.config.ServerConfig
 import com.splittrip.server.db.DatabaseFactory
 import com.splittrip.server.db.Migrations
@@ -12,10 +13,12 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -54,10 +57,30 @@ class ApplicationTest {
         assertTrue(config.seed)
         assertEquals("x".repeat(40), config.jwtSecret)
         assertEquals("http://localhost:1/", config.ratesBaseUrl)
-        val fallback = ServerConfig.fromEnv(mapOf("DATA_DIR" to dir.toString(), "PORT" to "70000", "BCRYPT_COST" to "99", "JWT_SECRET" to "short"))
+        val fallback = ServerConfig.fromEnv(mapOf("DATA_DIR" to dir.toString(), "PORT" to "70000", "BCRYPT_COST" to "99"))
         assertEquals(8080, fallback.port)
         assertEquals(12, fallback.bcryptCost)
         assertTrue(fallback.jwtSecret.length >= 32)
+    }
+
+    @Test
+    fun `a too short JWT_SECRET stops the start instead of being ignored`() {
+        assertFailsWith<IllegalArgumentException> { ServerConfig.fromEnv(mapOf("DATA_DIR" to dir.toString(), "JWT_SECRET" to "short")) }
+    }
+
+    @Test
+    fun `rate limiter refuses past the limit, forgets after the window and never exceeds its key cap`() {
+        val clock = MutableClock()
+        val limiter = RateLimiter(clock, maxAttempts = 2, window = Duration.ofMinutes(10), maxKeys = 3)
+        assertTrue(limiter.tryAcquire("a"))
+        assertTrue(limiter.tryAcquire("a"))
+        assertFalse(limiter.tryAcquire("a"))
+        assertTrue(limiter.tryAcquire("b"))
+        assertTrue(limiter.tryAcquire("c"))
+        assertFalse(limiter.tryAcquire("d"), "full of live keys: new keys are refused")
+        clock.instant = clock.instant.plus(Duration.ofMinutes(11))
+        assertTrue(limiter.tryAcquire("d"), "expired keys are evicted to make room")
+        assertTrue(limiter.tryAcquire("a"), "the window has passed")
     }
 
     @Test

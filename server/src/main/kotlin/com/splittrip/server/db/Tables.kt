@@ -16,6 +16,7 @@ object UsersTable : Table("users") {
     val passwordHash = text("password_hash")
     val locale = text("locale")
     val createdAt = text("created_at")
+    val tokenVersion = integer("token_version")
     override val primaryKey = PrimaryKey(id)
 }
 

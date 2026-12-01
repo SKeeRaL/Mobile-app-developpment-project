@@ -4,6 +4,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
 import java.nio.file.attribute.PosixFilePermissions
+import org.slf4j.LoggerFactory
 import java.security.SecureRandom
 import java.util.Base64
 
@@ -32,10 +33,14 @@ data class ServerConfig(
             val dataDir = Paths.get(env["DATA_DIR"]?.takeIf { it.isNotBlank() } ?: "./data").toAbsolutePath().normalize()
             Files.createDirectories(dataDir)
             val bcryptCost = env["BCRYPT_COST"]?.toIntOrNull()?.takeIf { it in 4..16 } ?: 12
+            val envSecret = env["JWT_SECRET"]?.takeIf { it.isNotEmpty() }
+            require(envSecret == null || envSecret.length >= MIN_SECRET_LENGTH) {
+                "JWT_SECRET must be at least $MIN_SECRET_LENGTH characters (unset it to use $SECRET_FILE)"
+            }
             return ServerConfig(
                 port = port,
                 dataDir = dataDir,
-                jwtSecret = env["JWT_SECRET"]?.takeIf { it.length >= MIN_SECRET_LENGTH } ?: loadOrCreateSecret(dataDir),
+                jwtSecret = envSecret ?: loadOrCreateSecret(dataDir),
                 ratesBaseUrl = env["RATES_BASE_URL"]?.takeIf { it.isNotBlank() } ?: DEFAULT_RATES_BASE_URL,
                 bcryptCost = bcryptCost,
                 seed = env["SEED"].equals("true", ignoreCase = true),
@@ -51,8 +56,16 @@ data class ServerConfig(
             }
             val bytes = ByteArray(32).also { SecureRandom().nextBytes(it) }
             val secret = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+            Files.deleteIfExists(file)
+            val ownerOnly = PosixFilePermissions.fromString("rw-------")
+            if (file.fileSystem.supportedFileAttributeViews().contains("posix")) {
+                // Created with mode 600 from the start: the secret is never world-readable, even briefly.
+                Files.createFile(file, PosixFilePermissions.asFileAttribute(ownerOnly))
+            } else {
+                Files.createFile(file)
+                LoggerFactory.getLogger(ServerConfig::class.java).warn("cannot restrict permissions of {} on this file system", file)
+            }
             Files.writeString(file, secret)
-            runCatching { Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("rw-------")) }
             return secret
         }
     }

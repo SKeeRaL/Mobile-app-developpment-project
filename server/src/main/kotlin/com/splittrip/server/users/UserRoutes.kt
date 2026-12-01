@@ -21,7 +21,7 @@ import io.ktor.server.routing.route
 fun Route.authRoutes(users: UserService) {
     route("/auth") {
         post("/register") {
-            call.respond(HttpStatusCode.Created, users.register(call.receive<RegisterRequest>()))
+            call.respond(HttpStatusCode.Created, users.register(call.receive<RegisterRequest>(), call.request.origin.remoteAddress))
         }
         post("/login") {
             call.respond(users.login(call.receive<LoginRequest>(), call.request.origin.remoteAddress))
@@ -35,8 +35,7 @@ fun Route.meRoutes(users: UserService) {
         get { call.respond(users.me(call.currentUserId())) }
         patch { call.respond(users.updateMe(call.currentUserId(), call.receive<UpdateMeRequest>())) }
         post("/password") {
-            users.changePassword(call.currentUserId(), call.receive<ChangePasswordRequest>())
-            call.respond(HttpStatusCode.NoContent)
+            call.respond(users.changePassword(call.currentUserId(), call.receive<ChangePasswordRequest>()))
         }
         delete {
             users.deleteAccount(call.currentUserId(), call.receive<DeleteAccountRequest>())

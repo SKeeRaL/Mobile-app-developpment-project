@@ -42,6 +42,11 @@ class AccountDeletionTest {
             participant("p-friend", "solo", "Friend", null, linkedAt = null, createdAt = "2026-01-01T00:00:00.000Z")
             expense("e-solo", "solo", paidBy = "p-alice-solo", createdBy = alice.id, sharedBy = listOf("p-alice-solo", "p-friend"))
             payment("pay-solo", "solo", from = "p-friend", to = "p-alice-solo", createdBy = alice.id)
+            // Tie on linked_at: the participant id breaks it (p-tie-a belongs to Chloe).
+            trip("tie", owner = alice.id, code = "DDDD5555")
+            participant("p-tie-alice", "tie", "Alice", alice.id, linkedAt = "2026-01-01T00:00:00.000Z", createdAt = "2026-01-01T00:00:00.000Z")
+            participant("p-tie-b", "tie", "Bob", bob.id, linkedAt = "2026-01-04T00:00:00.000Z", createdAt = "2026-01-01T00:00:00.000Z")
+            participant("p-tie-a", "tie", "Chloe", chloe.id, linkedAt = "2026-01-04T00:00:00.000Z", createdAt = "2026-01-04T00:00:00.000Z")
             // Trip owned by Bob where Alice is a member: stays, Alice's participant is unlinked but keeps its name.
             trip("bobs", owner = bob.id, code = "CCCC4444")
             participant("p-bob-own", "bobs", "Bob", bob.id, linkedAt = "2026-01-01T00:00:00.000Z", createdAt = "2026-01-01T00:00:00.000Z")
@@ -54,6 +59,7 @@ class AccountDeletionTest {
 
         transaction(ctx.db) {
             assertEquals(chloe.id, TripsTable.selectAll().where { TripsTable.id eq "shared" }.single()[TripsTable.ownerUserId])
+            assertEquals(chloe.id, TripsTable.selectAll().where { TripsTable.id eq "tie" }.single()[TripsTable.ownerUserId])
             assertEquals(0, TripsTable.selectAll().where { TripsTable.id eq "solo" }.count().toInt())
             assertEquals(0, ParticipantsTable.selectAll().where { ParticipantsTable.tripId eq "solo" }.count().toInt())
             assertEquals(0, ExpensesTable.selectAll().where { ExpensesTable.tripId eq "solo" }.count().toInt())

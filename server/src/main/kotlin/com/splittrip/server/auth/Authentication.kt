@@ -16,14 +16,18 @@ data class UserPrincipal(val userId: String)
 
 const val AUTH_JWT = "jwt"
 
-/** Bearer JWT authentication; a token whose user no longer exists is rejected like an invalid one. */
+/**
+ * Bearer JWT authentication. Beyond signature/issuer/expiry, the token must name an existing user and carry the
+ * account's current token version (older tokens die on password change, D-026).
+ */
 fun Application.installAuthentication(jwtService: JwtService, users: UserService) {
     install(Authentication) {
         jwt(AUTH_JWT) {
             verifier(jwtService.verifier)
             validate { credential ->
                 val userId = credential.payload.subject
-                if (userId != null && users.exists(userId)) UserPrincipal(userId) else null
+                val version = credential.payload.getClaim(JwtService.VERSION_CLAIM).asInt()
+                if (userId != null && version != null && users.isTokenCurrent(userId, version)) UserPrincipal(userId) else null
             }
             challenge { _, _ ->
                 call.respondError(HttpStatusCode.Unauthorized, "UNAUTHORIZED", "Missing, invalid or expired token")

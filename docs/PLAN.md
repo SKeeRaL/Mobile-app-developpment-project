@@ -30,11 +30,11 @@ If `.claude/state/deadline` exists and is less than 36 h away and M5 is not fini
 **Accept**: all vector cases pass; property tests pass with 10 000 random cases; no Double/Float in `core` money code (grep check added to `scripts/check.sh` if missing).
 
 ## M2 — Server foundation
-- [ ] Ktor app (Netty), config from env, structured logging, `GET /health`.
-- [ ] SQLite + Exposed, migration runner, all tables of SPEC 5, repositories.
-- [ ] StatusPages → error body of SPEC 6; content negotiation; request size limit.
-- [ ] Auth: register, login (BCrypt, rate limiter), JWT (secret handling per SPEC 3), `GET/PATCH /me`, password change, delete account (with the transfer/anonymise rules).
-- [ ] Integration tests with `testApplication` and a temp DB: every auth route happy path + failures (duplicate email, bad password, missing/expired/forged token, rate limit).
+- [x] Ktor app (Netty), config from env, structured logging, `GET /health`.
+- [x] SQLite + Exposed, migration runner, all tables of SPEC 5, repositories.
+- [x] StatusPages → error body of SPEC 6; content negotiation; request size limit.
+- [x] Auth: register, login (BCrypt, rate limiter), JWT (secret handling per SPEC 3), `GET/PATCH /me`, password change, delete account (with the transfer/anonymise rules).
+- [x] Integration tests with `testApplication` and a temp DB: every auth route happy path + failures (duplicate email, bad password, missing/expired/forged token, rate limit).
 **Accept**: `./gradlew :server:test` green; `./gradlew :server:run` serves `/health`.
 
 ## M3 — Server domain

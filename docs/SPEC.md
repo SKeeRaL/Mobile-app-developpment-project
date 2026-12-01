@@ -176,7 +176,7 @@ avoid leaking existence), `CONFLICT` 409 (e.g. `EMAIL_TAKEN`, `PARTICIPANT_IN_US
 | `POST /auth/register` | create account | `{email, password (≥ 8), displayName}` → `{token, user}` |
 | `POST /auth/login` | log in | `{email, password}` → `{token, user}`; rate limited per IP+email |
 | `GET /me` · `PATCH /me` | read / update profile | `displayName`, `locale` |
-| `POST /me/password` | change password | `{currentPassword, newPassword}` |
+| `POST /me/password` | change password | `{currentPassword, newPassword}` → `{token, user}`; every older token stops working (DECISIONS D-026) |
 | `DELETE /me` | delete account | requires `{password}` in body |
 | `GET /trips` | my trips | each: id, name, baseCurrency, memberCount, totalMinor, myNetMinor, dates, archived |
 | `POST /trips` | create | `{name, baseCurrency, startDate?, endDate?, participantNames[]}`; caller becomes owner and a linked participant |

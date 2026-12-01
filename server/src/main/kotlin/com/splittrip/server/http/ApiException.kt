@@ -38,8 +38,6 @@ class Validator {
         if (!condition && field !in errors) errors[field] = message
     }
 
-    fun fail(field: String, message: String) = check(false, field, message)
-
     fun throwIfInvalid() {
         if (errors.isNotEmpty()) throw ApiException.validation("Some fields are invalid", errors.toMap())
     }
