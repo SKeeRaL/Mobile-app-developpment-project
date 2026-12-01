@@ -2,8 +2,31 @@ package com.splittrip.core
 
 import java.math.BigInteger
 
+/** Who shares an expense and with which per-person values, as [SplitCalculator.split] takes them. */
+data class SplitSpec(val participants: List<String>, val inputs: Map<String, Long>?)
+
 /** Splits an expense total between participants in the expense currency (SPEC 4.3). */
 object SplitCalculator {
+
+    /**
+     * Turns wire-format split entries `(participantId, value?)` into a [SplitSpec]: rejects an empty list, duplicate
+     * ids, a value in [SplitMode.EQUAL] and a missing value in the other modes.
+     */
+    fun specOf(mode: SplitMode, entries: List<Pair<String, Long?>>): Validated<SplitSpec> {
+        if (entries.isEmpty()) return Validated.Invalid(ValidationError.NoParticipants)
+        val ids = entries.map { it.first }
+        ids.groupingBy { it }.eachCount().entries.firstOrNull { it.value > 1 }
+            ?.let { return Validated.Invalid(ValidationError.DuplicateParticipant(it.key)) }
+        if (mode == SplitMode.EQUAL) {
+            return if (entries.any { it.second != null }) {
+                Validated.Invalid(ValidationError.InputsNotAllowed)
+            } else {
+                Validated.Valid(SplitSpec(ids, null))
+            }
+        }
+        entries.firstOrNull { it.second == null }?.let { return Validated.Invalid(ValidationError.MissingInput(it.first)) }
+        return Validated.Valid(SplitSpec(ids, entries.associate { it.first to requireNotNull(it.second) }))
+    }
 
     /**
      * @param totalMinor the expense amount, in minor units of the expense currency (1..10^12).

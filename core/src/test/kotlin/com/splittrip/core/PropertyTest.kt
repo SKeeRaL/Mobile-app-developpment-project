@@ -108,7 +108,7 @@ class PropertyTest {
 
     private fun randomExpense(random: Random, people: List<String>, base: Currency, case: Int): ExpenseShares {
         val currency = if (random.nextBoolean()) base else Currency.entries.random(random)
-        val rate = if (currency == base) BigDecimal.ONE else BigDecimal(random.nextLong(1, 200_000_000)).movePointLeft(random.nextInt(0, 9))
+        val rate = if (currency == base) BigDecimal.ONE else BigDecimal(random.nextLong(1, 100_000_001)).movePointLeft(random.nextInt(2, 9))
         val sharing = people.shuffled(random).take(random.nextInt(1, people.size + 1))
         val amount = random.nextLong(1, 10_000_000)
         val mode = SplitMode.entries.random(random)

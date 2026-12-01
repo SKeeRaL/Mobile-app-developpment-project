@@ -50,7 +50,9 @@ class VectorsTest {
     fun `invalid split cases`(): List<DynamicTest> = root.array("splitInvalid").map { case ->
         DynamicTest.dynamicTest(case.str("name")) {
             val result = SplitCalculator.split(case.long("totalMinor"), case.mode(), case.strings("participants"), case.inputs())
-            assertIs<Validated.Invalid>(result)
+            val error = assertIs<Validated.Invalid>(result).error
+            val expected = requireNotNull(EXPECTED_INVALID[case.str("name")]) { "no expected error for ${case.str("name")}" }
+            assertTrue(expected.isInstance(error), "${case.str("name")}: got $error")
         }
     }
 
@@ -108,6 +110,7 @@ class VectorsTest {
             assertEquals(transfers(case.getValue("expectedOptimal")), optimal)
             assertEquals(case.getValue("greedyCount").jsonPrimitive.int, greedy.size)
             assertEquals(case.getValue("optimalCount").jsonPrimitive.int, optimal.size)
+            assertEquals(SettlementPlan(SettlementStrategy.OPTIMAL, optimal), SettlementPlanner.plan(net))
         }
     }
 
@@ -141,4 +144,13 @@ class VectorsTest {
 
     private fun JsonElement.inputs(): Map<String, Long>? =
         jsonObject.getValue("inputs").let { if (it is JsonNull) null else jsonObject.longMap("inputs") }
+
+    private companion object {
+        val EXPECTED_INVALID = mapOf(
+            "exact_sum_mismatch" to ValidationError.ExactSumMismatch::class,
+            "percent_not_10000" to ValidationError.PercentSumMismatch::class,
+            "shares_zero_weight" to ValidationError.NonPositiveShares::class,
+            "no_participants" to ValidationError.NoParticipants::class,
+        )
+    }
 }

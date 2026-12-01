@@ -31,7 +31,10 @@ data class RegisterRequest(val email: String, val password: String, val displayN
 data class LoginRequest(val email: String, val password: String)
 
 @Serializable
-data class UserDto(val id: String, val email: String, val displayName: String, val locale: String?, val createdAt: String)
+data class UserDto(val id: String, val email: String, val displayName: String, val locale: String, val createdAt: String)
+
+/** Accepted values of the profile `locale` (`system` follows the device). */
+val SUPPORTED_LOCALES: Set<String> = setOf("system", "en", "ko", "fr")
 
 @Serializable
 data class AuthResponse(val token: String, val user: UserDto)
@@ -70,7 +73,10 @@ data class CreateTripRequest(
     val participantNames: List<String> = emptyList(),
 )
 
-/** Partial update: absent fields are left unchanged. `clearDates = true` removes both dates. */
+/**
+ * Partial update: absent fields are left unchanged. `clearDates = true` removes both dates. The base currency can only
+ * change while the trip has no expense and no payment (stored base amounts are never recomputed; DECISIONS D-020).
+ */
 @Serializable
 data class UpdateTripRequest(
     val name: String? = null,
@@ -197,6 +203,9 @@ data class SummaryDto(val baseCurrency: Currency, val totalMinor: Long, val cate
 
 // ---------------------------------------------------------------- rates
 
-/** `rates[c]` = worth of 1 unit of currency `c` expressed in [base], as a decimal string (SPEC 6 and 8). */
+/**
+ * `rates[c]` = worth of 1 unit of currency `c` expressed in [base], as a decimal string (SPEC 6 and 8).
+ * [source] is LIVE, CACHE or FALLBACK here; MANUAL only ever appears on an expense.
+ */
 @Serializable
 data class RatesDto(val base: Currency, val asOf: String, val source: RateSource, val rates: Map<String, String>)

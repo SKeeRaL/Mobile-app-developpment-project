@@ -77,19 +77,87 @@ class ValidationTest {
     fun `every error names the request field it belongs to`() {
         val errors = listOf(
             ValidationError.AmountOutOfRange(0), ValidationError.NoParticipants, ValidationError.DuplicateParticipant("a"),
-            ValidationError.InputsNotAllowed, ValidationError.InputsMismatch(emptySet(), emptySet()), ValidationError.NegativeInput("a"),
-            ValidationError.NonPositiveShares("a"), ValidationError.ExactSumMismatch(1, 0), ValidationError.PercentSumMismatch(0),
-            ValidationError.InvalidRate("0"), ValidationError.BaseAmountOutOfRange,
+            ValidationError.InputsNotAllowed, ValidationError.MissingInput("a"), ValidationError.InputsMismatch(emptySet(), emptySet()),
+            ValidationError.NegativeInput("a"), ValidationError.NonPositiveShares("a"), ValidationError.ExactSumMismatch(1, 0),
+            ValidationError.PercentSumMismatch(0), ValidationError.InvalidRate("0"), ValidationError.BaseAmountOutOfRange,
+            ValidationError.SamePayerAndPayee,
         )
         assertEquals(
-            listOf("amountMinor", "splits", "splits", "splits", "splits", "splits", "splits", "splits", "splits", "rate", "amountMinor"),
+            listOf("amountMinor") + List(9) { "splits" } + listOf("rateOverride", "amountMinor", "toParticipantId"),
             errors.map { it.field },
         )
     }
 
     @Test
+    fun `wire split entries become a split spec`() {
+        assertEquals(
+            Validated.Valid(SplitSpec(listOf("b", "a"), null)),
+            SplitCalculator.specOf(SplitMode.EQUAL, listOf("b" to null, "a" to null)),
+        )
+        assertEquals(
+            Validated.Valid(SplitSpec(listOf("a", "b"), mapOf("a" to 1L, "b" to 2L))),
+            SplitCalculator.specOf(SplitMode.SHARES, listOf("a" to 1L, "b" to 2L)),
+        )
+        assertEquals(ValidationError.NoParticipants, SplitCalculator.specOf(SplitMode.EQUAL, emptyList()).errorOrNull())
+        assertEquals(
+            ValidationError.DuplicateParticipant("a"),
+            SplitCalculator.specOf(SplitMode.EXACT, listOf("a" to 1L, "b" to 1L, "a" to 2L)).errorOrNull(),
+        )
+        assertEquals(ValidationError.InputsNotAllowed, SplitCalculator.specOf(SplitMode.EQUAL, listOf("a" to null, "b" to 3L)).errorOrNull())
+        assertEquals(ValidationError.MissingInput("b"), SplitCalculator.specOf(SplitMode.PERCENT, listOf("a" to 10_000L, "b" to null)).errorOrNull())
+    }
+
+    @Test
+    fun `payments need a valid amount and two different people`() {
+        assertNull(Money.validatePayment("a", "b", 1))
+        assertNull(Money.validatePayment("a", "b", Money.MAX_AMOUNT_MINOR))
+        assertEquals(ValidationError.AmountOutOfRange(0), Money.validatePayment("a", "b", 0))
+        assertEquals(ValidationError.AmountOutOfRange(-3), Money.validatePayment("a", "b", -3))
+        assertEquals(ValidationError.AmountOutOfRange(Long.MAX_VALUE), Money.validatePayment("a", "b", Long.MAX_VALUE))
+        assertEquals(ValidationError.SamePayerAndPayee, Money.validatePayment("a", "a", 10))
+    }
+
+    @Test
+    fun `saved count is never negative`() {
+        val twoTransfers = SettlementPlan(SettlementStrategy.OPTIMAL, listOf(Transfer("a", "c", 1), Transfer("b", "c", 1)))
+        assertEquals(4, SettlementPlanner.savedCount(6, twoTransfers))
+        assertEquals(0, SettlementPlanner.savedCount(1, twoTransfers))
+    }
+
+    @Test
+    fun `maximum expenses still give valid nets`() {
+        val rate = RateConverter.MAX_RATE
+        val biggest = ExpenseCalculator.compute(Money.MAX_AMOUNT_MINOR, Currency.JPY, Currency.KRW, BigDecimal("1000"), SplitMode.EQUAL, people, null)
+        val shares = assertIs<Validated.Valid<ComputedExpense>>(biggest).value
+        assertEquals(Money.MAX_BASE_AMOUNT_MINOR, shares.baseTotalMinor)
+        val expenses = List(5_000) { ExpenseShares("a", shares.baseTotalMinor, shares.sharesMinor, shares.baseSharesMinor) }
+        val net = BalanceCalculator.nets(people, expenses, emptyList())
+        assertEquals(5_000 * Money.MAX_BASE_AMOUNT_MINOR / 2, net.getValue("a"))
+        assertEquals(
+            ValidationError.BaseAmountOutOfRange,
+            RateConverter.toBaseMinor(Money.MAX_AMOUNT_MINOR, Currency.KRW, Currency.USD, rate).errorOrNull(),
+        )
+    }
+
+    @Test
+    fun `naive count ignores the payer even when the payer does not share the expense`() {
+        val expense = ExpenseShares("c", 100, mapOf("a" to 50L, "b" to 50L), mapOf("a" to 50L, "b" to 50L))
+        val zeroShare = ExpenseShares("a", 10, mapOf("a" to 10L, "b" to 0L), mapOf("a" to 10L, "b" to 0L))
+        assertEquals(2, BalanceCalculator.naiveTransferCount(listOf(expense, zeroShare)))
+    }
+
+    @Test
+    fun `a single participant paying for themself owes nothing`() {
+        val net = BalanceCalculator.nets(listOf("solo"), listOf(ExpenseShares("solo", 4242, mapOf("solo" to 4242L), mapOf("solo" to 4242L))), emptyList())
+        assertEquals(mapOf("solo" to 0L), net)
+        assertEquals(emptyList(), SettlementPlanner.plan(net).transfers)
+    }
+
+    @Test
     fun `rates must be positive with at most 8 decimals and exactly 1 for the base currency`() {
         assertTrue(RateConverter.isValidRate(BigDecimal("1500"), Currency.EUR, Currency.KRW))
+        assertTrue(RateConverter.isValidRate(BigDecimal("1000000"), Currency.EUR, Currency.KRW))
+        assertFalse(RateConverter.isValidRate(BigDecimal("1000000.00000001"), Currency.EUR, Currency.KRW))
         assertTrue(RateConverter.isValidRate(BigDecimal("0.00000001"), Currency.KRW, Currency.EUR))
         assertTrue(RateConverter.isValidRate(BigDecimal("1.500000000000"), Currency.EUR, Currency.KRW))
         assertFalse(RateConverter.isValidRate(BigDecimal("0.000000001"), Currency.KRW, Currency.EUR))
@@ -107,7 +175,7 @@ class ValidationTest {
     fun `rates are parsed only from plain decimal strings`() {
         assertEquals(BigDecimal("1480.55"), RateConverter.parseRate("1480.55"))
         assertEquals(BigDecimal("1"), RateConverter.parseRate("1"))
-        listOf("", "abc", "1e3", "-1", "1.", ".5", "1,5", " 1").forEach { assertNull(RateConverter.parseRate(it), it) }
+        listOf("", "abc", "1e3", "-1", "1.", ".5", "1,5", " 1", "12345678").forEach { assertNull(RateConverter.parseRate(it), it) }
     }
 
     @Test
@@ -117,10 +185,16 @@ class ValidationTest {
     }
 
     @Test
-    fun `conversion that overflows a Long is reported`() {
-        val result = RateConverter.toBaseMinor(Money.MAX_AMOUNT_MINOR, Currency.KRW, Currency.USD, BigDecimal("1000000000"))
+    fun `conversion above the base bound is reported`() {
+        val result = RateConverter.toBaseMinor(Money.MAX_AMOUNT_MINOR, Currency.KRW, Currency.USD, BigDecimal("2000"))
         assertEquals(ValidationError.BaseAmountOutOfRange, result.errorOrNull())
         assertNull(result.getOrNull())
+    }
+
+    @Test
+    fun `conversion checks the amount`() {
+        assertEquals(ValidationError.AmountOutOfRange(0), RateConverter.toBaseMinor(0, Currency.EUR, Currency.KRW, BigDecimal("1500")).errorOrNull())
+        assertEquals(ValidationError.AmountOutOfRange(-1), RateConverter.toBaseMinor(-1, Currency.EUR, Currency.KRW, BigDecimal("1500")).errorOrNull())
     }
 
     @Test
@@ -169,6 +243,10 @@ class ValidationTest {
     fun `settlement requires nets that sum to zero`() {
         assertFailsWith<IllegalArgumentException> { SettlementPlanner.greedy(mapOf("a" to 5L, "b" to -4L)) }
         assertFailsWith<IllegalArgumentException> { SettlementPlanner.optimal(mapOf("a" to 5L, "b" to -4L)) }
+        assertFailsWith<IllegalArgumentException> { SettlementPlanner.greedy(mapOf("a" to Long.MAX_VALUE, "b" to Long.MAX_VALUE, "c" to 2L)) }
+        assertFailsWith<IllegalArgumentException> {
+            SettlementPlanner.greedy(mapOf("a" to Long.MIN_VALUE, "b" to Long.MAX_VALUE, "c" to 1L))
+        }
     }
 
     @Test

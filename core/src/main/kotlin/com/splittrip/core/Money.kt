@@ -10,10 +10,26 @@ object Money {
     /** Largest valid expense amount, in minor units (10^12). */
     const val MAX_AMOUNT_MINOR: Long = 1_000_000_000_000L
 
+    /**
+     * Largest converted (base-currency) amount of one expense, 10^15 minor units. With at most 5 000 expenses and
+     * 5 000 payments per trip every net stays far inside a `Long` (DECISIONS D-019).
+     */
+    const val MAX_BASE_AMOUNT_MINOR: Long = 1_000_000_000_000_000L
+
     /** Basis points that make 100 % in [SplitMode.PERCENT]. */
     const val FULL_BASIS_POINTS: Long = 10_000L
 
     fun isValidAmount(amountMinor: Long): Boolean = amountMinor in MIN_AMOUNT_MINOR..MAX_AMOUNT_MINOR
+
+    /**
+     * Validates a settlement payment (amounts in the trip base currency, same bounds as an expense amount).
+     * @return `null` when valid.
+     */
+    fun validatePayment(fromParticipantId: String, toParticipantId: String, amountMinor: Long): ValidationError? = when {
+        !isValidAmount(amountMinor) -> ValidationError.AmountOutOfRange(amountMinor)
+        fromParticipantId == toParticipantId -> ValidationError.SamePayerAndPayee
+        else -> null
+    }
 
     /**
      * Largest-remainder distribution (SPEC 4.2): splits [total] over [weights] so that the parts sum to [total] exactly.

@@ -1,6 +1,7 @@
 package com.splittrip.core
 
 import kotlinx.serialization.Serializable
+import java.math.BigInteger
 
 /** One payment of the settle-up plan, in the trip base currency. */
 data class Transfer(val from: String, val to: String, val amountMinor: Long)
@@ -104,8 +105,15 @@ object SettlementPlanner {
         return if (sub == 0) listOf(mask) else collectGroups(sub, splitOf) + collectGroups(mask xor sub, splitOf)
     }
 
+    /**
+     * Payments saved by the plan compared with settling expense by expense, never negative (a trip whose only
+     * activity is payments has `naiveCount` 0 but may still need a transfer; DECISIONS D-020).
+     */
+    fun savedCount(naiveCount: Int, plan: SettlementPlan): Int = maxOf(0, naiveCount - plan.transfers.size)
+
     private fun requireZeroSum(net: Map<String, Long>) {
-        require(net.values.fold(0L, Math::addExact) == 0L) { "nets must sum to 0" }
+        val sum = net.values.fold(BigInteger.ZERO) { acc, v -> acc + BigInteger.valueOf(v) }
+        require(sum.signum() == 0 && net.values.none { it == Long.MIN_VALUE }) { "nets must sum to 0" }
     }
 
     private class Holder(val id: String, var amount: Long)

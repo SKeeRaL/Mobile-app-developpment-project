@@ -24,6 +24,11 @@ sealed interface ValidationError {
         override val field = "splits"
     }
 
+    /** Every mode except [SplitMode.EQUAL] needs a value for each participant. */
+    data class MissingInput(val participantId: String) : ValidationError {
+        override val field = "splits"
+    }
+
     /** The per-person values must cover exactly the participants who share the expense. */
     data class InputsMismatch(val missing: Set<String>, val unexpected: Set<String>) : ValidationError {
         override val field = "splits"
@@ -50,14 +55,22 @@ sealed interface ValidationError {
         val remainingBasisPoints: Long get() = Money.FULL_BASIS_POINTS - allocatedBasisPoints
     }
 
-    /** A rate must be > 0 with at most 8 decimal places; 1 when the currency is the base currency (SPEC 4.4). */
+    /**
+     * A rate must be in (0, 10^6] with at most 8 decimal places, and 1 when the currency is the base currency
+     * (SPEC 4.4, DECISIONS D-015/D-019). Only a manual rate can be invalid, hence the request field `rateOverride`.
+     */
     data class InvalidRate(val rate: String) : ValidationError {
-        override val field = "rate"
+        override val field = "rateOverride"
     }
 
-    /** The converted amount does not fit in a `Long`. */
+    /** The converted amount exceeds [Money.MAX_BASE_AMOUNT_MINOR]. */
     data object BaseAmountOutOfRange : ValidationError {
         override val field = "amountMinor"
+    }
+
+    /** A payment must go from one participant to another one. */
+    data object SamePayerAndPayee : ValidationError {
+        override val field = "toParticipantId"
     }
 }
 
