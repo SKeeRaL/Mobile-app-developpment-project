@@ -63,10 +63,16 @@ STATUS: IN_PROGRESS
   ConfirmDialog/DialogPanel/SplitTripSnackbar(Host), FillingScrollColumn), `ui/format/` (MoneyFormat, DateFormat),
   `ui/common/Messages.kt` (`ApiError.messageRes()`), `ui/nav/SplitTripRoot.kt` (two NavHosts, routes, 200 ms fade+8dp slide),
   screens in `ui/auth`, `ui/trips`, `ui/profile` (each: `XxxRoute(viewModel)` + stateless `XxxScreen(state, callbacks)`).
+- M5: `ui/trip/` (TripScreen + 4 tabs, `TripViewModel` with `busy`/`stale`/`locked` write guard), `ui/expense/` (`ExpenseForm` =
+  typed text model with `:core` preview/validation, `ExpenseFormScreen` + `ExpenseRateParts`, `ExpenseDetailScreen`), `ui/join/`,
+  `ui/profile/` (settings: language via AppCompat per-app locales, theme in `data/Settings.kt`), `ui/format/AmountInput.kt`
+  (exact parsing + `GroupedAmountTransformation`), `data/LastUsedCurrencies`.
 - Tests: `testing/Fakes.kt` (`MainDispatcherRule`, `FakeApi` with `gate` to observe in-flight states, `FakeSessionStore`, `ERWAN`,
-  `trip()`), `ui/Screenshots.kt` (`matrix(screen, devices) {}` / `capture`), `ScreensScreenshotTest`, `ComponentsScreenshotTest`
-  (gallery in `src/debug/.../ui/gallery`). Record: `./gradlew :app:recordRoborazziDebug` (≈ 10 min for ~45 images, Robolectric
-  launches an activity per capture); the first run downloads the SDK 35 android-all jar.
+  `trip()`, `jeju()`), `ui/Screenshots.kt` (`matrix(screen, devices) {}` / `capture`, `Device.TALL` = 360×1800 "full"),
+  `ScreensScreenshotTest`, `ComponentsScreenshotTest` (gallery in `src/debug/.../ui/gallery`), `TripScreenshotTest`,
+  `ExpenseFormScreenshotTest`. Record: `./gradlew :app:recordRoborazziDebug` (fast now that the jar is cached, < 1 min).
+- `JejuDemoPathTest` (D-046): QA.md steps 2–12 through the real ViewModels + OkHttp against the real server in-process
+  (`:app` has a test-only dependency on `:server`). It prints a harmless OkHttp "android.util.Log not mocked" trace.
 
 ## Next actions
 1. Open S3 from the M4 ui-review, to handle with the screens that use them: (a) a Hangul chip ("리쥔이") is ~9dp taller than
