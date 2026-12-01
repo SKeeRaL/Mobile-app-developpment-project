@@ -67,6 +67,8 @@ fun ListRow(
                 }
             },
             trailing = trailing,
+            // At a large font scale every row stacks, so amounts stay one right-aligned column down the list.
+            alwaysStack = isLargeFont(),
         )
         Hairline(Modifier.padding(horizontal = Space.gutter))
     }
@@ -76,7 +78,12 @@ private const val TRAILING_MAX_FRACTION = 0.45f
 
 /** Main block and trailing block side by side when the trailing block is narrow enough, else stacked (trailing at the end). */
 @Composable
-private fun AdaptiveTrailingLayout(modifier: Modifier, main: @Composable () -> Unit, trailing: (@Composable () -> Unit)?) {
+private fun AdaptiveTrailingLayout(
+    modifier: Modifier,
+    main: @Composable () -> Unit,
+    trailing: (@Composable () -> Unit)?,
+    alwaysStack: Boolean,
+) {
     Layout(
         modifier = modifier,
         content = {
@@ -88,7 +95,8 @@ private fun AdaptiveTrailingLayout(modifier: Modifier, main: @Composable () -> U
         val gap = Space.l.roundToPx()
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val trailingPlaceable = measurables.getOrNull(1)?.measure(loose)
-        val inline = trailingPlaceable == null || trailingPlaceable.width + gap <= width * TRAILING_MAX_FRACTION
+        val inline = trailingPlaceable == null ||
+            (!alwaysStack && trailingPlaceable.width + gap <= width * TRAILING_MAX_FRACTION)
         if (inline) {
             val trailingWidth = trailingPlaceable?.let { it.width + gap } ?: 0
             val mainPlaceable = measurables[0].measure(loose.copy(maxWidth = (width - trailingWidth).coerceAtLeast(0)))

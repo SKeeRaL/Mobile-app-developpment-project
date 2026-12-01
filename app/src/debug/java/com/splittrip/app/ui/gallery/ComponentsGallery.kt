@@ -53,7 +53,7 @@ fun GalleryControls() {
             PrimaryButton("Add expense", onClick = {}, accent = true)
             PrimaryButton("Create account", onClick = {})
             SecondaryButton("Log in", onClick = {})
-            Row { TextAction("Mark as paid", onClick = {}); TextAction("Delete", onClick = {}, destructive = true) }
+            Row { TextAction("Mark as paid", onClick = {}, alignToGutter = true); TextAction("Delete", onClick = {}, destructive = true) }
             LabeledTextField(value = "erwan@demo.splittrip", onValueChange = {}, label = "Email")
             LabeledTextField(value = "short", onValueChange = {}, label = "Password", password = true, error = "Use at least 8 characters.")
             SectionLabel("Paid by")
@@ -84,7 +84,7 @@ fun GalleryData() {
                 MoneyText(11_111_111, Currency.KRW, color = colors.muted, style = SplitTripTheme.type.body.copy(fontWeight = FontWeight.Normal))
             }
         })
-        ListRow(title = "Jeju weekend", subtitle = "12–15 Mar · 3 people", trailing = {
+        ListRow(title = "Jeju weekend", subtitle = "12–15 Mar · 3 people", trailing = {
             Column(horizontalAlignment = Alignment.End) {
                 MoneyText(-40_000, Currency.KRW, signed = true)
                 SectionLabel("You owe", color = colors.ink)
@@ -95,7 +95,7 @@ fun GalleryData() {
                 BalanceRow(name, net, 50_000, Currency.KRW, isMe = name == "Alice")
             }
         }
-        Hairline()
+        Hairline(Modifier.padding(horizontal = Space.gutter))
         EmptyState(title = "No trips yet.", message = "Create a trip and add the people you travel with.", actionLabel = "New trip", onAction = {})
         DialogPanel("Delete expense?", "Hotel · ₩120,000 will be removed for everyone.", Modifier.padding(horizontal = Space.gutter)) {
             TextAction("Cancel", {})

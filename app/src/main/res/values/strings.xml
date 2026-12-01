@@ -68,6 +68,7 @@
         <item quantity="other">%d people</item>
     </plurals>
     <string name="trip_subtitle">%1$s · %2$s</string>
+    <string name="trip_subtitle_stacked">%1$s\n%2$s</string>
     <!-- Read by TalkBack for a trip row: %1$s = "You owe" / "Owed to you", %2$s = amount without sign. -->
     <string name="trip_net_spoken">%1$s %2$s</string>
     <!-- java.time patterns: day + short month, and with year. Translators may reorder. -->
@@ -85,7 +86,7 @@
     <string name="new_trip_label">New trip</string>
     <string name="new_trip_title">Where are you going?</string>
     <string name="field_trip_name">Trip name</string>
-    <string name="field_trip_name_hint">Jeju weekend</string>
+    <string name="field_trip_name_hint">e.g. Jeju weekend</string>
     <string name="field_base_currency">Currency for balances</string>
     <string name="field_dates">Dates (optional)</string>
     <string name="field_start_date">Start</string>

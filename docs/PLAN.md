@@ -55,7 +55,7 @@ If `.claude/state/deadline` exists and is less than 36 h away and M5 is not fini
 - [x] Navigation graph; Welcome, Register, Log in screens working against the real server (manual run via emulator is optional; ViewModel tests with a fake API are mandatory).
 - [x] Screenshot test harness (Roborazzi+Robolectric or Paparazzi): renders to `docs/screenshots/` per DESIGN §6. Choose one, record in DECISIONS.
 - [x] Trips list + New trip screens.
-- [ ] First `ui-reviewer` pass on everything built so far; fix S1/S2.
+- [x] First `ui-reviewer` pass on everything built so far; fix S1/S2.
 **Accept**: `./gradlew :app:assembleDebug` and screenshot generation work; components gallery screenshot reviewed.
 
 ## M5 — Android core flows

@@ -87,7 +87,7 @@ fun BalanceRow(name: String, netMinor: Long, maxAbsMinor: Long, currency: Curren
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            name,
+            if (isMe) stringResource(R.string.person_you, name) else name,
             style = SplitTripTheme.type.bodyStrong,
             color = colors.ink,
             maxLines = 2,

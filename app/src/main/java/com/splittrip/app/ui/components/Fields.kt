@@ -64,6 +64,8 @@ fun LabeledTextField(
     enabled: Boolean = true,
     /** False when the caller shows [error] itself (e.g. below a row that holds the field and an action). */
     showErrorText: Boolean = true,
+    /** A rule that must stay visible while typing (unlike [placeholder]); replaced by [error] when there is one. */
+    supportingText: String? = null,
 ) {
     val colors = SplitTripTheme.colors
     val type = SplitTripTheme.type
@@ -141,6 +143,9 @@ fun LabeledTextField(
         if (error != null && showErrorText) {
             Spacer(Modifier.height(Space.xs))
             Text(error, style = type.body, color = colors.error)
+        } else if (error == null && supportingText != null) {
+            Spacer(Modifier.height(Space.xs))
+            Text(supportingText, style = type.body, color = colors.muted)
         }
     }
 }

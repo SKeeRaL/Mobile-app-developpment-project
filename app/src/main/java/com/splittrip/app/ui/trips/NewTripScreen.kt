@@ -117,7 +117,7 @@ fun NewTripScreen(state: NewTripUiState, ownName: String, actions: NewTripAction
             )
             NewTripForm(state, ownName, actions, onPickDate = { picking = it })
         }
-        EmphasisRule(Modifier.padding(horizontal = Space.gutter))
+        EmphasisRule(Modifier.padding(start = Space.gutter, end = Space.gutter, top = Space.s))
         Column(Modifier.padding(horizontal = Space.gutter, vertical = Space.m)) {
             PrimaryButton(stringResource(R.string.new_trip_submit), actions.onSubmit, accent = true, loading = state.submitting)
         }
@@ -187,7 +187,7 @@ private fun NewTripForm(state: NewTripUiState, ownName: String, actions: NewTrip
             TextAction(stringResource(R.string.action_clear_dates), actions.onClearDates, alignToGutter = true)
         }
 
-        Spacer(Modifier.height(Space.xl))
+        Spacer(Modifier.height(Space.l))
         SectionLabel(stringResource(R.string.field_people))
         Spacer(Modifier.height(Space.xs))
         PersonRow(stringResource(R.string.person_you, ownName), onRemove = null)

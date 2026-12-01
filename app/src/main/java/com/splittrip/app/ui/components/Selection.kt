@@ -163,7 +163,7 @@ fun TextTabs(titles: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, 
                 )
             }
         }
-        Hairline()
+        Hairline(Modifier.padding(horizontal = Space.gutter))
     }
 }
 

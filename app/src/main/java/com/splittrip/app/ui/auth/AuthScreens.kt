@@ -140,7 +140,7 @@ fun RegisterScreen(
             onValueChange = onPasswordChange,
             label = stringResource(R.string.field_password),
             error = state.passwordError?.let { stringResource(it) },
-            placeholder = stringResource(R.string.field_password_hint),
+            supportingText = stringResource(R.string.field_password_hint),
             password = true,
             imeAction = ImeAction.Done,
             onImeAction = onSubmit,
@@ -187,9 +187,13 @@ private fun AuthForm(
         Column(Modifier.padding(horizontal = Space.gutter).padding(top = Space.xl, bottom = Space.l)) {
             PrimaryButton(submitLabel, onSubmit, loading = submitting)
             Spacer(Modifier.height(Space.m))
-            FlowRow(verticalArrangement = Arrangement.Center, itemVerticalAlignment = Alignment.CenterVertically) {
+            // The link's text lines up with the gutter when it wraps and keeps an 8dp gap when it stays inline.
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Space.s),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(switchPrompt, style = SplitTripTheme.type.body, color = colors.muted)
-                TextAction(switchLabel, onSwitch)
+                TextAction(switchLabel, onSwitch, alignToGutter = true)
             }
         }
     }

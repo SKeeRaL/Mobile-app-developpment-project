@@ -99,10 +99,10 @@ fun LoadingLine(modifier: Modifier = Modifier) {
     )
 }
 
-/** A `surface` placeholder rectangle (no shimmer). */
+/** A `surface` placeholder rectangle (no shimmer); the caller decides its width. */
 @Composable
 fun SkeletonBlock(height: Dp, modifier: Modifier = Modifier) {
-    Spacer(Modifier.fillMaxWidth().then(modifier).height(height).background(SplitTripTheme.colors.surface))
+    Spacer(modifier.height(height).background(SplitTripTheme.colors.surface))
 }
 
 /** Skeleton for a list of rows while the first load is running. */
@@ -112,9 +112,9 @@ fun SkeletonRows(modifier: Modifier = Modifier, count: Int = 4) {
         repeat(count) {
             Row(Modifier.fillMaxWidth().padding(vertical = Space.l), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    SkeletonBlock(20.dp, Modifier.padding(end = 48.dp))
+                    SkeletonBlock(20.dp, Modifier.fillMaxWidth().padding(end = 48.dp))
                     Spacer(Modifier.height(Space.s))
-                    SkeletonBlock(16.dp, Modifier.padding(end = 96.dp))
+                    SkeletonBlock(16.dp, Modifier.fillMaxWidth().padding(end = 96.dp))
                 }
                 Spacer(Modifier.width(Space.l))
                 // Placeholder for the trailing amount, so the layout does not jump when the data arrives.

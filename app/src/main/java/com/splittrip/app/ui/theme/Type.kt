@@ -7,6 +7,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.splittrip.app.R
@@ -43,7 +44,8 @@ data class SplitTripType(
     val moneyRow: TextStyle,
 )
 
-private val base = TextStyle(fontFamily = Archivo)
+// Paragraph line breaking balances lines, so a sentence does not end with one word alone on its last line.
+private val base = TextStyle(fontFamily = Archivo, lineBreak = LineBreak.Paragraph)
 
 val DefaultType = SplitTripType(
     display = base.copy(fontSize = 40.sp, lineHeight = 44.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp),

@@ -42,6 +42,7 @@ import com.splittrip.app.ui.components.SkeletonRows
 import com.splittrip.app.ui.components.SplitTripSnackbarHost
 import com.splittrip.app.ui.components.TextAction
 import com.splittrip.app.ui.components.currentLocale
+import com.splittrip.app.ui.components.isLargeFont
 import com.splittrip.app.ui.format.DateFormat
 import com.splittrip.app.ui.format.MoneyFormat
 import com.splittrip.app.ui.theme.Space
@@ -157,7 +158,12 @@ private fun TripList(trips: List<TripSummaryDto>, today: LocalDate, onOpenTrip: 
 private fun TripRow(trip: TripSummaryDto, dates: DateFormat, today: LocalDate, onOpenTrip: ((String) -> Unit)?) {
     val people = pluralStringResource(R.plurals.trip_people, trip.memberCount, trip.memberCount)
     val range = dates.range(trip.startDate, trip.endDate, today)
-    val subtitle = if (range != null) stringResource(R.string.trip_subtitle, range, people) else people
+    // At a large font scale "dates · people" no longer fits one line: show them as two lines instead of a ragged break.
+    val subtitle = when {
+        range == null -> people
+        isLargeFont() -> stringResource(R.string.trip_subtitle_stacked, range, people)
+        else -> stringResource(R.string.trip_subtitle, range, people)
+    }
     ListRow(
         title = trip.name,
         subtitle = subtitle,

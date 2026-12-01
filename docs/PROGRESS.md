@@ -11,7 +11,7 @@ STATUS: IN_PROGRESS
 | M1 Core logic | done | 2026-12-01; all oracle vectors, 4 property tests × 10 000, Kover 97.9 %; code-reviewer HIGH fixed (D-019) |
 | M2 Server foundation | done | 2026-12-01; 24 server tests + Netty smoke test; code-reviewer: no HIGH, all MEDIUM fixed (D-026, D-027) |
 | M3 Server domain | done | 2026-12-02; 65 server tests, `scripts/smoke.sh` green (in `check.sh --full`); code-reviewer: no HIGH, all MEDIUM + most LOW fixed (D-032) |
-| M4 Android foundation + design system | in review | 2026-12-02; all tasks done, `check.sh --full` green; first ui/code review fixed (D-042); second ui-reviewer pass pending → tick last box |
+| M4 Android foundation + design system | done | 2026-12-02; `check.sh --full` green; code-reviewer HIGH/MEDIUM fixed, two ui-reviewer passes, no S1/S2 left (D-042) |
 | M5 Android core flows | todo | tag `demo-ready` when done |
 | M6 Polish | todo | |
 | M7 Demo hardening and delivery | todo | tag `v1.0` when done |
@@ -69,8 +69,10 @@ STATUS: IN_PROGRESS
   launches an activity per capture); the first run downloads the SDK 35 android-all jar.
 
 ## Next actions
-1. If the M4 box "First ui-reviewer pass" is still unticked: run `ui-reviewer` on `docs/screenshots/` (all M4 screens), fix
-   S1/S2, re-record (`./gradlew :app:recordRoborazziDebug`), `scripts/check.sh --full`, tick it, set M4 done, tag nothing.
+1. Open S3 from the M4 ui-review, to handle with the screens that use them: (a) a Hangul chip ("리쥔이") is ~9dp taller than
+   Latin chips at scale 1.5 (fallback font metrics) — equalise chip heights in a row before Add expense's payer/split chips;
+   (b) `BalanceRow`'s bar gets only ~40dp per side — on the Balances tab (M5) put the bar on its own full-width line under
+   name + amount, and drop the lone axis tick on settled rows.
 2. M5 start — Trip screen: add `trip(id)`, `expenses(tripId)` … to `SplitTripApi` + `HttpSplitTripApi` + `testing/FakeApi`;
    route `trips/{id}` in `SignedInGraph` (wire `onOpenTrip` on Trips and `onCreated` of New trip to open it); `TextTabs` for
    the 4 tabs; Expenses tab grouped by `spentOn` with sticky `label` day headers, category `SelectChip` filters, pinned
