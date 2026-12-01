@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -151,10 +150,7 @@ fun ProfileScreen(
                 Section(stringResource(R.string.profile_language))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), modifier = Modifier.selectableGroup()) {
                     LANGUAGES.forEach { (tag, label) ->
-                        // Equal heights in the row: 한국어 uses a fallback font with taller metrics (D-044).
-                        @OptIn(ExperimentalLayoutApi::class)
-                        SelectChip(stringResource(label), selected = state.language == tag, onClick = { actions.onLanguage(tag) },
-                            modifier = Modifier.fillMaxRowHeight())
+                        SelectChip(stringResource(label), selected = state.language == tag, onClick = { actions.onLanguage(tag) })
                     }
                 }
 

@@ -119,16 +119,29 @@ class ScreensScreenshotTest {
         }
     }
 
+    private val joinPreview = JoinPreviewDto(
+        "t1", "Jeju weekend", Currency.KRW, "2026-03-12", "2026-03-15",
+        listOf(JoinPreviewParticipantDto("a1", "Erwan", true), JoinPreviewParticipantDto("b2", "Noah", false),
+            JoinPreviewParticipantDto("c3", "리쥔이", false)),
+    )
+
+    @Composable
+    private fun JoinPreview() =
+        JoinScreen(JoinUiState(code = "K7QM2XPA", preview = joinPreview, choice = JoinChoice.Claim("c3")), today, noop, {}, {}, noop, noop)
+
+    @Test
+    fun translated() {
+        Screenshots.translated("welcome") { WelcomeScreen(noop, noop) }
+        Screenshots.translated("trips") { Trips(TripsUiState(TripsContent.Loaded(trips))) }
+        Screenshots.translated("profile") {
+            ProfileScreen(ProfileUiState(name = ERWAN.displayName, language = "system"), ERWAN, ThemeMode.SYSTEM, profileActions)
+        }
+        Screenshots.translated("join") { JoinPreview() }
+    }
+
     @Test
     fun join() {
-        val preview = JoinPreviewDto(
-            "t1", "Jeju weekend", Currency.KRW, "2026-03-12", "2026-03-15",
-            listOf(JoinPreviewParticipantDto("a1", "Erwan", true), JoinPreviewParticipantDto("b2", "Noah", false),
-                JoinPreviewParticipantDto("c3", "리쥔이", false)),
-        )
-        Screenshots.matrix("join") {
-            JoinScreen(JoinUiState(code = "K7QM2XPA", preview = preview, choice = JoinChoice.Claim("c3")), today, noop, {}, {}, noop, noop)
-        }
+        Screenshots.matrix("join") { JoinPreview() }
         Screenshots.capture("join_empty", dark = false, fontScale = 1.0f) {
             JoinScreen(JoinUiState(code = "K7Q", codeError = R.string.error_join_code_format), today, noop, {}, {}, noop, noop)
         }

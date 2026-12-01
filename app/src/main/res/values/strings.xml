@@ -72,9 +72,9 @@
     <string name="trip_subtitle_stacked">%1$s\n%2$s</string>
     <!-- Read by TalkBack for a trip row: %1$s = "You owe" / "Owed to you", %2$s = amount without sign. -->
     <string name="trip_net_spoken">%1$s %2$s</string>
-    <!-- java.time patterns: day + short month, and with year. Translators may reorder. -->
-    <string name="pattern_day_month" translatable="false">d MMM</string>
-    <string name="pattern_day_month_year" translatable="false">d MMM yyyy</string>
+    <!-- java.time patterns: day + short month, and with year. Translated so that each language orders them its own way. -->
+    <string name="pattern_day_month">d MMM</string>
+    <string name="pattern_day_month_year">d MMM yyyy</string>
 
     <!-- Balances -->
     <string name="balance_owes">Owes</string>
@@ -127,8 +127,8 @@
     <string name="expenses_filter_empty_body">Pick another category or show all expenses.</string>
     <string name="expense_paid_by">Paid by %1$s</string>
     <!-- java.time pattern of the day headers ("Sat 14 Mar"); shown in uppercase. -->
-    <string name="pattern_day_header" translatable="false">EEE d MMM</string>
-    <string name="pattern_day_header_year" translatable="false">EEE d MMM yyyy</string>
+    <string name="pattern_day_header">EEE d MMM</string>
+    <string name="pattern_day_header_year">EEE d MMM yyyy</string>
     <string name="category_food">Food</string>
     <string name="category_transport">Transport</string>
     <string name="category_lodging">Lodging</string>

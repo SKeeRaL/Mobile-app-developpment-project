@@ -8,6 +8,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.splittrip.app.ui.theme.SplitTripTheme
 import org.robolectric.RuntimeEnvironment
 import java.io.File
+import java.util.Locale
 
 /** Devices of the DESIGN §6 matrix. [suffix] is appended to the file name for the non-default device. */
 enum class Device(val qualifiers: String, val suffix: String?) {
@@ -34,23 +35,50 @@ object Screenshots {
         content: @Composable () -> Unit,
     ) {
         for (device in devices) for (dark in listOf(false, true)) for (scale in scales) {
-            capture(screen, dark, scale, device, content)
+            capture(screen, dark, scale, device, content = content)
         }
     }
 
-    fun capture(screen: String, dark: Boolean, fontScale: Float, device: Device = Device.PHONE, content: @Composable () -> Unit) {
+    /**
+     * The translations (M6): [screen] in Korean and French, light theme, into `<screen>_<lang>_light_<scale>[_<device>].png`.
+     * French is also rendered at font scale 1.5 because it is the longest of the three languages.
+     */
+    fun translated(screen: String, devices: List<Device> = listOf(Device.PHONE), content: @Composable () -> Unit) {
+        for (device in devices) {
+            capture("${screen}_ko", dark = false, fontScale = 1.0f, device = device, language = "ko", content = content)
+            for (scale in listOf(1.0f, 1.5f)) {
+                capture("${screen}_fr", dark = false, fontScale = scale, device = device, language = "fr", content = content)
+            }
+        }
+    }
+
+    fun capture(
+        screen: String,
+        dark: Boolean,
+        fontScale: Float,
+        device: Device = Device.PHONE,
+        language: String? = null,
+        content: @Composable () -> Unit,
+    ) {
         RuntimeEnvironment.setQualifiers(device.qualifiers)
         RuntimeEnvironment.setQualifiers(if (dark) "+night" else "+notnight")
+        language?.let { RuntimeEnvironment.setQualifiers("+$it") }
         RuntimeEnvironment.setFontScale(fontScale)
         val name = buildString {
             append(screen).append('_').append(if (dark) "dark" else "light").append('_').append(fontScale.toString())
             device.suffix?.let { append('_').append(it) }
             append(".png")
         }
-        captureRoboImage(File(dir, name).path) {
-            SplitTripTheme(darkTheme = dark) {
-                Surface(Modifier.fillMaxSize(), color = SplitTripTheme.colors.paper) { content() }
+        val previous = Locale.getDefault()
+        language?.let { Locale.setDefault(Locale.forLanguageTag(it)) }
+        try {
+            captureRoboImage(File(dir, name).path) {
+                SplitTripTheme(darkTheme = dark) {
+                    Surface(Modifier.fillMaxSize(), color = SplitTripTheme.colors.paper) { content() }
+                }
             }
+        } finally {
+            Locale.setDefault(previous)
         }
     }
 }

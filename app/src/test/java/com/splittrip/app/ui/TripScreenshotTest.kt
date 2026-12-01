@@ -120,6 +120,13 @@ class TripScreenshotTest {
     fun people() = Screenshots.matrix("trip_people") { Trip(jeju, TripTab.PEOPLE) }
 
     @Test
+    fun translated() {
+        for (tab in TripTab.entries) {
+            Screenshots.translated("trip_${tab.name.lowercase()}") { Trip(jeju, tab) }
+        }
+    }
+
+    @Test
     fun stress() {
         for (tab in TripTab.entries) {
             Screenshots.capture("trip_stress_${tab.name.lowercase()}", dark = false, fontScale = 1.5f) { Trip(stress, tab) }

@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -195,8 +194,6 @@ private fun TopBar(label: String, onBack: () -> Unit) {
     }
 }
 
-// fillMaxRowHeight (equal chip heights in a row, D-042 follow-up) is still marked experimental.
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ExpenseFormBody(
     context: ExpenseContext,
@@ -231,7 +228,6 @@ private fun ExpenseFormBody(
                     stringResource(category.labelRes()),
                     selected = form.category == category,
                     onClick = { actions.onCategoryChange(category) },
-                    modifier = Modifier.fillMaxRowHeight(),
                 )
             }
         }
@@ -242,8 +238,7 @@ private fun ExpenseFormBody(
         Section(stringResource(R.string.field_paid_by), errors.payer != null)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), modifier = Modifier.selectableGroup()) {
             context.trip.participants.forEach { person ->
-                SelectChip(person.name, selected = form.payerId == person.id, onClick = { actions.onPayerChange(person.id) },
-                    modifier = Modifier.fillMaxRowHeight())
+                SelectChip(person.name, selected = form.payerId == person.id, onClick = { actions.onPayerChange(person.id) })
             }
         }
         errors.payer?.let { FormErrorText(stringResource(it)) }
@@ -252,7 +247,7 @@ private fun ExpenseFormBody(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             context.trip.participants.forEach { person ->
                 SelectChip(person.name, selected = person.id in form.sharedIds, onClick = { actions.onToggleShared(person.id) },
-                    multiSelect = true, modifier = Modifier.fillMaxRowHeight())
+                    multiSelect = true)
             }
         }
 

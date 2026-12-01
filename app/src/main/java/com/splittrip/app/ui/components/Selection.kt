@@ -37,6 +37,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.splittrip.app.ui.theme.Shapes
@@ -74,16 +75,14 @@ fun SelectChip(
     } else {
         Modifier.selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
     }
+    val style = SplitTripTheme.type.bodyStrong
+    val lineHeight = chipLineHeight(style)
     Box(
         modifier.heightIn(min = Size.touch).then(interaction),
         contentAlignment = Alignment.Center,
     ) {
-        // The visible chip fills its touch box minus 4dp above and below, so a row that gives every chip the height of
-        // the tallest one (`Modifier.fillMaxRowHeight()` in a FlowRow) also draws them equally tall: Hangul falls back to
-        // a font with taller metrics than Archivo.
         Box(
             Modifier
-                .fillMaxHeight()
                 .padding(vertical = (Size.touch - Size.chip) / 2)
                 .heightIn(min = Size.chip)
                 .widthIn(min = Size.touch)
@@ -92,14 +91,30 @@ fun SelectChip(
                 .padding(horizontal = Space.m, vertical = Space.s),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text = text,
-                style = SplitTripTheme.type.bodyStrong,
-                color = if (selected) colors.paper else colors.ink,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Box(Modifier.heightIn(min = lineHeight), contentAlignment = Alignment.Center) {
+                Text(
+                    text = text,
+                    style = style,
+                    color = if (selected) colors.paper else colors.ink,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
+    }
+}
+
+/**
+ * The height of one chip line that mixes Latin and Hangul: Hangul falls back to a font with taller metrics than Archivo,
+ * so every chip reserves this height and all chips are equally tall whatever their script, on every screen (D-050).
+ * Not `Modifier.fillMaxRowHeight()`: inside a FlowRow it makes items shrink to the space left instead of wrapping.
+ */
+@Composable
+private fun chipLineHeight(style: TextStyle): Dp {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(measurer, style, density) {
+        with(density) { measurer.measure("Ag한", style, maxLines = 1).size.height.toDp() }
     }
 }
 
