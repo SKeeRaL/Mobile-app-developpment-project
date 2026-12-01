@@ -49,12 +49,12 @@ If `.claude/state/deadline` exists and is less than 36 h away and M5 is not fini
 **Accept**: `scripts/smoke.sh` passes; all server tests green; `code-reviewer` has no HIGH.
 
 ## M4 — Android foundation and design system
-- [ ] Theme from DESIGN tokens (light/dark), Archivo fonts bundled (download via `scripts/fetch.sh`, include OFL.txt), typography with tabular figures, shapes, spacing constants.
-- [ ] Components of DESIGN §2 as reusable composables with previews: ScreenHeader, MoneyText, ListRow, tabs, buttons, TextField, chips, segmented control, BalanceBar, EmptyState, dialogs, snackbar.
-- [ ] API client + token store + session handling (401 → login), repositories, `AppContainer`, base URL config (SPEC 3).
-- [ ] Navigation graph; Welcome, Register, Log in screens working against the real server (manual run via emulator is optional; ViewModel tests with a fake API are mandatory).
-- [ ] Screenshot test harness (Roborazzi+Robolectric or Paparazzi): renders to `docs/screenshots/` per DESIGN §6. Choose one, record in DECISIONS.
-- [ ] Trips list + New trip screens.
+- [x] Theme from DESIGN tokens (light/dark), Archivo fonts bundled (download via `scripts/fetch.sh`, include OFL.txt), typography with tabular figures, shapes, spacing constants.
+- [x] Components of DESIGN §2 as reusable composables with previews: ScreenHeader, MoneyText, ListRow, tabs, buttons, TextField, chips, segmented control, BalanceBar, EmptyState, dialogs, snackbar.
+- [x] API client + token store + session handling (401 → login), repositories, `AppContainer`, base URL config (SPEC 3).
+- [x] Navigation graph; Welcome, Register, Log in screens working against the real server (manual run via emulator is optional; ViewModel tests with a fake API are mandatory).
+- [x] Screenshot test harness (Roborazzi+Robolectric or Paparazzi): renders to `docs/screenshots/` per DESIGN §6. Choose one, record in DECISIONS.
+- [x] Trips list + New trip screens.
 - [ ] First `ui-reviewer` pass on everything built so far; fix S1/S2.
 **Accept**: `./gradlew :app:assembleDebug` and screenshot generation work; components gallery screenshot reviewed.
 
@@ -64,7 +64,7 @@ If `.claude/state/deadline` exists and is less than 36 h away and M5 is not fini
 - [ ] Expense detail; delete with confirmation.
 - [ ] Balances tab (BalanceBar, totals, category summary).
 - [ ] Settle up tab (plan, saves-N message, mark as paid with confirm, history, delete payment, share plan).
-- [ ] People tab (invite code copy/share, add/rename/remove, 409 messages), Join trip screen.
+- [ ] People tab (invite code copy/share, add/rename/remove, 409 messages), Join trip screen (uses `POST /trips/join/preview` to offer "this is me", D-041; wire `onJoin` on Trips).
 - [ ] Profile & settings (name, password, logout, delete account with typed confirmation; language/theme controls wired even if ko/fr strings arrive in M6).
 - [ ] ViewModel unit tests for every screen's state machine (loading/empty/error/success).
 - [ ] Screenshot tests for all screens; `ui-reviewer` and `code-reviewer` passes; fix S1/S2/HIGH.

@@ -11,7 +11,7 @@ STATUS: IN_PROGRESS
 | M1 Core logic | done | 2026-12-01; all oracle vectors, 4 property tests × 10 000, Kover 97.9 %; code-reviewer HIGH fixed (D-019) |
 | M2 Server foundation | done | 2026-12-01; 24 server tests + Netty smoke test; code-reviewer: no HIGH, all MEDIUM fixed (D-026, D-027) |
 | M3 Server domain | done | 2026-12-02; 65 server tests, `scripts/smoke.sh` green (in `check.sh --full`); code-reviewer: no HIGH, all MEDIUM + most LOW fixed (D-032) |
-| M4 Android foundation + design system | todo | |
+| M4 Android foundation + design system | in review | 2026-12-02; all tasks done, `check.sh --full` green; first ui/code review fixed (D-042); second ui-reviewer pass pending → tick last box |
 | M5 Android core flows | todo | tag `demo-ready` when done |
 | M6 Polish | todo | |
 | M7 Demo hardening and delivery | todo | tag `v1.0` when done |
@@ -29,6 +29,10 @@ STATUS: IN_PROGRESS
   and `org.jetbrains.exposed.v1.jdbc.*` (Database, insert/selectAll/select/update/deleteWhere, transactions.transaction).
   A Table column named `source` clashes with `ColumnSet.source` (use another property name).
 - `./gradlew :server:run` uses the repo root as working dir → data in `./data` (git-ignored). Starts in ~0.3 s.
+- Robolectric renders with SDK 35 (SDK 36 needs Java 21; D-035). An **infinite animation** (indeterminate progress) in a
+  screenshot makes every capture wait for its idle timeout (~2.5 min each): never put `LoadingLine`/spinners in screenshot states.
+- `sed` is denied in this runner: use Edit (with `replace_all`) for renames.
+- Compose lint rules are errors: read locale with `currentLocale()` (`LocalLocale`), strings in effects via `LocalResources.current`.
 
 ## Code map (server)
 - `server/.../Application.kt` (`splitTripModule`, seeds when `SEED=true`), `ServerContext.kt` (manual wiring; takes an
@@ -65,14 +69,18 @@ STATUS: IN_PROGRESS
   launches an activity per capture); the first run downloads the SDK 35 android-all jar.
 
 ## Next actions
-1. M4 theme: Archivo exists in google/fonts only as a **variable** font (`ofl/archivo/Archivo[wdth,wght].ttf` + `OFL.txt`,
-   fetch via `scripts/fetch.sh https://raw.githubusercontent.com/google/fonts/main/ofl/archivo/...`); use it with Compose
-   `Font(R.font.archivo, weight, variationSettings = FontVariation.Settings(FontVariation.weight(w)))` for 400/500/700/800
-   (works from API 26), record in DECISIONS; check that `tnum` gives tabular figures (DESIGN §1).
-2. M4 data layer: API client choice (Ktor client OkHttp is already in the catalog for the server → reuse, record D-0xx),
-   DTOs from `:core` `com.splittrip.core.api`, token store, `AppContainer`, 401 → login. Screenshot harness Roborazzi (D-014).
-3. M4 screens: Welcome, Register, Log in, Trips list, New trip; components gallery; ui-reviewer pass.
+1. If the M4 box "First ui-reviewer pass" is still unticked: run `ui-reviewer` on `docs/screenshots/` (all M4 screens), fix
+   S1/S2, re-record (`./gradlew :app:recordRoborazziDebug`), `scripts/check.sh --full`, tick it, set M4 done, tag nothing.
+2. M5 start — Trip screen: add `trip(id)`, `expenses(tripId)` … to `SplitTripApi` + `HttpSplitTripApi` + `testing/FakeApi`;
+   route `trips/{id}` in `SignedInGraph` (wire `onOpenTrip` on Trips and `onCreated` of New trip to open it); `TextTabs` for
+   the 4 tabs; Expenses tab grouped by `spentOn` with sticky `label` day headers, category `SelectChip` filters, pinned
+   accent *Add expense* (same bottom-bar pattern as New trip).
+3. M5 Add expense: live preview with `:core` `ExpenseCalculator`/`SplitCalculator` (returns `Validated`, D-017), amount as
+   minor units (parse with `Currency.minorDigits`, never Double), `SegmentedControl` for modes, rate row from `GET /rates`.
+4. M5 Join: `POST /trips/join/preview` exists (D-041) → Join screen lists unlinked people for "this is me".
 - Open LOW from the M3 review, accepted: the demo seed is not one transaction (D-032, `scripts/demo.sh --reset` recovers).
+- Open LOW from the M4 code review, accepted: `KeystoreSessionCipher` has no automated test (Robolectric has no AndroidKeyStore);
+  verify login persistence once on an emulator during M7 demo hardening.
 - Notes for the app: `POST /me/password` returns a new `{token, user}`; store the new token or the session ends (D-026).
   `RateSource.NONE` = base-currency expense → hide the rate row (D-028). Error codes to map: see `docs/API.md` (409 codes).
   Demo server: `scripts/demo.sh` (prints emulator/USB/LAN URLs and the 3 demo accounts).
@@ -84,3 +92,4 @@ STATUS: IN_PROGRESS
 <!-- Format: YYYY-MM-DD HH:MM — what was done — what is next -->
 - 2026-12-01 23:20 — s1: finished M0 (versions D-011), M1 core logic (vectors, property tests, review fixes), M2 server foundation (auth, profile, DB, review fixes D-026/D-027) — next: M3 trips/participants.
 - 2026-12-02 — s2: finished M3 (trips/participants/join, expenses, payments, balances/settlement/summary, RateService on open.er-api, seed, demo.sh, smoke.sh, API.md, review fixes D-028…D-032) — next: M4 theme + fonts, data layer, auth screens.
+- 2026-12-02 — s3: M4 built (theme + Archivo, DESIGN §2 components, Ktor client + encrypted session, nav, Welcome/Login/Register/Trips/New trip/Profile, 45+ app tests, Roborazzi matrix); join-preview server route (D-041); review fixes incl. the `.gitignore` that hid `app/.../data` (D-042) — next: confirm second ui-review, then M5 trip screen.
