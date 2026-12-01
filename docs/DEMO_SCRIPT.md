@@ -61,7 +61,7 @@ to 9:30, which leaves 30 seconds of margin. Rehearse it once with a stopwatch. T
 > storage with the Android Keystore); HTTP API design, JWT authentication, bcrypt; SQL and transactions;
 > and some algorithms: exact integer money and an exponential-but-small dynamic program for the settle-up.
 > Resources: one laptop runs everything, with no cloud account and no paid service. Fonts are open-source (Archivo,
-> OFL), the exchange-rate API is free and keyless. Testing: about 320 automated tests, including tests against
+> OFL), the exchange-rate API is free and keyless. Testing: about 340 automated tests, including tests against
 > an independent Python implementation of the money rules."
 
 ## 5. Live demo (5:00)
@@ -78,7 +78,7 @@ Click path. What to **say** is in quotes; what to **show** is in the right colum
 | 6 | **Save expense** → tap the new expense. | "The expense keeps €24, the converted amount and the rate it was saved with, for good. If the euro moves tomorrow, this debt does not." | "Counts as ₩… in balances", "Live rate, kept with this expense", shares in € and ₩. |
 | 7 | Back → **Settle up**. | "The plan updated from the server: still the minimum number of payments." | New amounts. |
 | 8 | **Mark as paid** on "You pay 리쥔이" → confirm. | "Recording a payment changes the balances, and the plan shrinks." | Snackbar "Payment recorded.", PAYMENTS RECORDED. |
-| 9 | **People** tab. | "Friends join with this 8-character code and pick their own name in the list. Only members can see a trip: the server checks membership on every request." | Invite code, *Copy*, "Has joined". |
+| 9 | **People** tab. | "Friends join with this 8-character code and pick their own name in the list. Only members can see a trip: the server checks membership on every request. As the owner I can also edit or delete the trip down here." | Invite code, *Copy*, "Has joined", *This trip* (do not delete the demo trip). |
 | 10 | Back → profile square (top right) → language **한국어**. | (리쥔이) "The whole app in Korean, and in French. Every amount also carries a spoken label for TalkBack in each language: 'minus 40,000 won'." | Tabs 지출 · 잔액 · 정산 · 참여자. Then back to **System**. |
 | 11 | Profile → theme **Dark** → back to the trip. | "Dark mode, designed rather than inverted. The key screens also work at 150 % font size." | Balances in dark. Then theme back to **System**. |
 

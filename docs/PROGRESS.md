@@ -14,7 +14,7 @@ STATUS: DONE
 | M4 Android foundation + design system | done | 2026-12-02; `check.sh --full` green; code-reviewer HIGH/MEDIUM fixed, two ui-reviewer passes, no S1/S2 left (D-042) |
 | M5 Android core flows | done | 2026-12-02; `check.sh --full` green; `JejuDemoPathTest` (QA.md 2–12 against the real server); ui-reviewer ×2 no S1/S2 left (D-047), code-reviewer no HIGH/MEDIUM (D-045, D-048); tag `demo-ready` |
 | M6 Polish | done | 2026-12-02: ko/fr (D-050/051), icon + splash, accessibility (D-052), motion + reduced motion (D-053), states (D-054/055), performance + demo build type (D-056), code-review fixes (D-057), final full-matrix ui-review S1 0 / S2 fixed (D-058); `check.sh --full` green |
-| M7 Demo hardening and delivery | done | 2026-12-02: seed, `scripts/build-apk.sh` → `dist/SplitTrip-v1.apk`, README (D-049); ARCHITECTURE, DEMO_SCRIPT, TEAM_BRIEFING, SELF_EVALUATION + `HandComputedTest` (D-059); code-reviewer on the docs, all fixed (D-060); `check.sh --full` green; tag `v1.0`; CI not done (optional); `final-review.md` audit pending |
+| M7 Demo hardening and delivery | done | 2026-12-02: seed, `scripts/build-apk.sh` → `dist/SplitTrip-v1.apk`, README (D-049); ARCHITECTURE, DEMO_SCRIPT, TEAM_BRIEFING, SELF_EVALUATION + `HandComputedTest` (D-059); code-reviewer on the docs, all fixed (D-060); `check.sh --full` green; tag `v1.0`; CI not done (optional); final review done (D-061: edit/delete trip added, review fixes), `v1.0` moved to it |
 
 ## Environment facts (filled by M0)
 - OS: Linux 6.8 (Ubuntu), 14 GB RAM. git 2.43, python3 3.12.3.
@@ -70,7 +70,9 @@ STATUS: DONE
 - M5: `ui/trip/` (TripScreen + 4 tabs, `TripViewModel` with `busy`/`stale`/`locked` write guard), `ui/expense/` (`ExpenseForm` =
   typed text model with `:core` preview/validation, `ExpenseFormScreen` + `ExpenseRateParts`, `ExpenseDetailScreen`), `ui/join/`,
   `ui/profile/` (settings: language via AppCompat per-app locales, theme in `data/Settings.kt`), `ui/format/AmountInput.kt`
-  (exact parsing + `GroupedAmountTransformation`), `data/LastUsedCurrencies`.
+  (exact parsing + `GroupedAmountTransformation`), `data/LastUsedCurrencies`. Edit trip (D-061): `NewTripViewModel(…, edit: TripEdit)`
+  = edit mode of the New trip form, route `Routes.EDIT_TRIP` prefilled through nav arguments, opened from the owner-only
+  *This trip* section of `PeopleTab` (which also holds *Delete trip* → `TripViewModel.deleteTrip()` → `deleted`).
 - Tests: `testing/Fakes.kt` (`MainDispatcherRule`, `FakeApi` with `gate` to observe in-flight states, `FakeSessionStore`, `ERWAN`,
   `trip()`, `jeju()`), `ui/Screenshots.kt` (`matrix(screen, devices) {}` / `capture`, `Device.TALL` = 360×1800 "full"),
   `ScreensScreenshotTest`, `ComponentsScreenshotTest` (gallery in `src/debug/.../ui/gallery`), `TripScreenshotTest`,
@@ -97,9 +99,10 @@ STATUS: DONE
   Tests: `SpokenMoneyTest`, `ExpenseFormAccessibilityTest`, `MotionTest`.
 
 ## Next actions
-M0–M7 are done, `v1.0` is tagged, `STATUS: DONE`. Left (deadline 2026-12-07 18:00):
-1. Final review: run `prompts/final-review.md` (audit, both reviewers on the whole branch, fixes, `git tag -f v1.0` if
-   anything changes after the tag; record changes in `docs/SELF_EVALUATION.md` §6 and here).
+M0–M7 and the final review are done, `v1.0` points at the final-review commit, `STATUS: DONE`. Left (deadline 2026-12-07 18:00):
+1. Team: push `claude/v1` (and the tag) to GitHub and open a pull request to `main` — the course grades GitHub code
+   management and the branch has never been pushed (push is not enabled for the runner). Hand in `dist/SplitTrip-v1.apk`
+   (rebuild with `scripts/build-apk.sh` for the demo device) and the slides.
 2. Team, before the demo (needs an emulator or phone, which the unattended runner does not have): the checklist of
    `docs/SELF_EVALUATION.md` §6.1 — install `dist/SplitTrip-v1.apk`, login persistence after a restart
    (`KeystoreSessionCipher`), Hangul next to Archivo (deferred S2 of D-051), TalkBack on Balances; rehearse
@@ -129,3 +132,4 @@ M0–M7 are done, `v1.0` is tagged, `STATUS: DONE`. Left (deadline 2026-12-07 18
 - 2026-12-02 06:30 — s6: M6 accessibility (spoken money en/ko/fr, merged rows, expense-form focus chain; D-052), motion + live reduced motion (D-053), D-047 S3 backlog closed (D-054), error states with *Go back* after 404/403 (D-055), performance pass + `demo` build type for the APK (D-056), code-reviewer fixes (D-057); final full-matrix ui-review: S1 0, S2 (tab scroll offset) fixed + 6 S3 (D-058); **M6 done**, `check.sh --full` green — next: M7 docs (ARCHITECTURE, DEMO_SCRIPT, TEAM_BRIEFING, SELF_EVALUATION).
 - 2026-12-02 05:40 — s7: M7 docs written (ARCHITECTURE with proof + worked examples pinned by `HandComputedTest`, DEMO_SCRIPT 9:30 on seeded data + fallback, TEAM_BRIEFING, SELF_EVALUATION with honest limits; D-059); `check.sh --full` green; code-reviewer on the docs (2 HIGH: phone APK step, last-write-wins overclaim; all fixed + stricter float guard in `check.sh`, D-060); M7 done, tag `v1.0`, `STATUS: DONE` — next: `prompts/final-review.md`, then the team's device checklist (SELF_EVALUATION §6.1).
 - 2026-12-02 06:00 — s8 (final review, in progress): `check.sh --full`, `smoke.sh`, `build-apk.sh` green; README walked; 15 screenshots opened; `SpecHandCasesTest` (6 hand-computed SPEC 4 cases) added; ui-reviewer S1 0, S2 fixed (D-061) — next: code-reviewer findings, `check.sh --full`, SELF_EVALUATION, tag.
+- 2026-12-02 07:00 — s8 (final review, done): code-reviewer HIGH fixed — owner can edit/delete a trip in the app (People tab *This trip*, New trip form in edit mode, nav args); MEDIUMs fixed (New trip double submit, lost-answer writes reload/warn); LOWs fixed (login limiter reset on success, KDoc, unused imports); 336 tests, 150 screenshots, `check.sh --full` green (run alone: the stop hook's quick check running at the same time gives the known `in-progress-results-generic.bin` error); SELF_EVALUATION §6.4, D-061; `v1.0` moved — next: team pushes the branch + PR, device checklist (SELF_EVALUATION §6.1), rehearsal.

@@ -4,8 +4,8 @@ An honest assessment against the course's five grading criteria (creativity 15, 
 teamwork 10, presentation 10). Each claim points to evidence in the repository. Section 6 lists what is missing or
 unverified. It is longer than we would like, and it is complete as far as we know.
 
-Numbers at the time of writing (2026-12-02): 319 automated tests (`:core` 86, `:server` 66, `:app` 167), all green in
-`scripts/check.sh --full`; 146 rendered screenshots in `docs/screenshots/`; 60 recorded decisions in `docs/DECISIONS.md`.
+Numbers after the final review (2026-12-02): 336 automated tests (`:core` 92, `:server` 67, `:app` 177), all green in
+`scripts/check.sh --full`; 150 rendered screenshots in `docs/screenshots/`; 61 recorded decisions in `docs/DECISIONS.md`.
 
 ## 1. Creativity (15)
 
@@ -25,7 +25,7 @@ minimality guarantee are what we add.
 | Requirement (course brief / SPEC) | Status | Evidence |
 |---|---|---|
 | Login and user management | Done: register, log in, log out, edit name and language, change password (other sessions revoked), delete account (typed confirmation; trips transferred) | `AuthRoutesTest` (15), `AccountDeletionTest`, `ProfileViewModelTest`, D-023, D-026 |
-| Data CRUD | Done: create, read, update, delete on trips, participants and expenses; payments are recorded, listed and deleted (a wrong payment is deleted and recorded again, not edited); 409 rules | `TripRoutesTest`, `ExpenseRoutesTest`, `PaymentRoutesTest`, `docs/API.md` |
+| Data CRUD | Done: create, read, update, delete on trips, participants and expenses; payments are recorded, listed and deleted (a wrong payment is deleted and recorded again, not edited); 409 rules. In the app, the trip owner edits or deletes a trip from the People tab (*This trip*; added in the final review, D-061) | `TripRoutesTest`, `ExpenseRoutesTest`, `PaymentRoutesTest`, `JejuDemoPathTest` (edit + delete trip against the real server), `docs/API.md` |
 | Own server and database, no BaaS | Done: Ktor + SQLite/Exposed; `scripts/check.sh` fails on BaaS dependencies | `server/`, check "constraints" |
 | External API allowed, core logic ours | One public rate API, server-side, cached, with fallback; all split/settle logic in `:core`, no third-party split library | D-029, `RatesTest`, `:core` |
 | Correct maths | Every field of the independent Python oracle's vectors; 10,000-case property tests; ≥ 95 % line coverage enforced | `VectorsTest`, `PropertyTest`, Kover gate |
@@ -102,6 +102,11 @@ renders and JVM tests, which cover a lot but not the following. **Run these on a
 - The trip screen loads its six parts with separate requests. If someone else writes at the same moment, two tabs can
   disagree until the next reload (D-045).
 - French "many" plural wording ("de wons") needs Android 12+; older phones say "1 000 000 wons" (D-057).
+- A write whose answer is lost (the request reached the server, the reply did not) is not deduplicated: the app reloads
+  the trip and says to check before trying again, and a new expense says it may already be saved, but requests carry no
+  idempotency key (D-061).
+- Typed input survives rotation but not Android killing the app in the background (no `SavedStateHandle`); the
+  settle-up confirmation dialogs close on rotation (D-061).
 
 ### 6.3 Engineering limits
 - One server instance: rate limiters are in memory and reset on restart; SQLite suits a demo, not heavy concurrent use.
@@ -109,3 +114,19 @@ renders and JVM tests, which cover a lot but not the following. **Run these on a
   deployed HTTPS server).
 - The demo seed is not one transaction. If the server crashes in the middle of seeding, `scripts/demo.sh --reset` recreates it (D-032).
 - The APK is debug-signed (no keystore in git, on purpose; D-049).
+- The branch `claude/v1` is not pushed yet (pushing was not enabled for the build sessions): GitHub has only `main`.
+  The course asks for GitHub code management, so push the branch and open a pull request to `main` before the deadline.
+
+### 6.4 Final review (2026-12-02): what changed, what remains
+An independent code review and UI review of the whole branch ran after `STATUS: DONE` (D-061).
+- **Fixed**: the app could not edit or delete a trip (the server could): now the owner's *This trip* section on the
+  People tab; New trip could create a trip twice on a fast second tap; a payment or expense whose answer was lost could
+  be repeated without a warning; successful logins counted towards the login limit (a rehearsal could lock the demo
+  account for 10 minutes); tab labels cut at the left edge at large font sizes and on small screens; the not-found trip
+  message; light Korean labels; category bars that did not match their percentages; fallback images that contradicted
+  the narration. Six hand-computed money cases were added (`SpecHandCasesTest`), all passing.
+- **Remains (polish, accepted)**: skeleton blocks are faint on a projector; percent signs are written "50 %" in the
+  inputs and "50%" elsewhere; the Korean same-year date range repeats the year; the language setting uses chips where
+  theme uses a segmented control; the Join radio mark looks like a checkbox; the main Trips image includes the
+  stress-test trip; no screenshots of the trip and expense loading states; `ExpenseFormScreen.kt` is over 400 lines.
+- **Still unverified on a device**: everything in 6.1.

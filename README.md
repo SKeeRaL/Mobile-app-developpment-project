@@ -14,6 +14,7 @@ Course project — Chung-Ang University, *Application Development for Mobile Com
 ## What it does
 
 - Accounts with email and password; trips with a base currency, members who join with an 8-character invite code.
+  The trip owner can edit or delete the trip, and add, rename or remove people.
 - Expenses in KRW, JPY, USD, EUR, GBP or CNY, split **equally, by exact amounts, by percent or by shares**; foreign amounts are
   converted once with a rate snapshot (automatic from a public exchange-rate API, or typed by hand).
 - Balances per person, spending by category, and a **settle-up plan with the minimum number of payments**
