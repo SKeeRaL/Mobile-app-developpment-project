@@ -1,0 +1,195 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package com.splittrip.app.ui.screens
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.splittrip.app.model.Currency
+import com.splittrip.app.model.Trip
+import com.splittrip.app.ui.AppViewModel
+import com.splittrip.app.ui.Screen
+import com.splittrip.app.ui.components.AppBar
+import com.splittrip.app.ui.components.ChoiceChips
+import com.splittrip.app.ui.components.EmptyState
+import com.splittrip.app.ui.components.SectionLabel
+
+@Composable
+fun TripsScreen(vm: AppViewModel) {
+    var creating by remember { mutableStateOf(false) }
+    var renaming by remember { mutableStateOf<Trip?>(null) }
+    var deleting by remember { mutableStateOf<Trip?>(null) }
+
+    Scaffold(
+        topBar = {
+            AppBar("My trips") {
+                TextButton(onClick = { vm.go(Screen.Profile) }) { Text(vm.user?.name ?: "Profile") }
+            }
+        },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(onClick = { creating = true }) { Text("+  New trip", fontWeight = FontWeight.Bold) }
+        },
+    ) { padding ->
+        if (vm.trips.isEmpty()) {
+            Box(Modifier.padding(padding)) {
+                EmptyState("No trips yet", "Create a trip, invite your friends and start adding expenses.")
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().padding(padding),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                item { SectionLabel("${vm.trips.size} trip${if (vm.trips.size == 1) "" else "s"}") }
+                items(vm.trips, key = { it.id }) { trip ->
+                    TripCard(
+                        trip = trip,
+                        onOpen = { vm.go(Screen.TripDetail(trip.id)) },
+                        onRename = { renaming = trip },
+                        onDelete = { deleting = trip },
+                    )
+                }
+            }
+        }
+    }
+
+    if (creating) {
+        TripDialog(
+            title = "New trip",
+            initialName = "",
+            showCurrency = true,
+            defaultCurrency = vm.user?.homeCurrency ?: Currency.KRW,
+            onDismiss = { creating = false },
+        ) { name, currency ->
+            creating = false
+            vm.createTrip(name, currency)
+        }
+    }
+    renaming?.let { trip ->
+        TripDialog("Rename trip", trip.name, showCurrency = false, defaultCurrency = trip.baseCurrency, onDismiss = { renaming = null }) { name, _ ->
+            renaming = null
+            vm.renameTrip(trip.id, name)
+        }
+    }
+    deleting?.let { trip ->
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text("Delete “${trip.name}”?") },
+            text = { Text("All ${trip.expenses.size} expenses in this trip will be deleted for everyone. This can't be undone.") },
+            confirmButton = {
+                TextButton(onClick = { deleting = null; vm.deleteTrip(trip.id) }) {
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancel") } },
+        )
+    }
+}
+
+@Composable
+private fun TripCard(trip: Trip, onOpen: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit) {
+    var menu by remember { mutableStateOf(false) }
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Row(Modifier.padding(start = 20.dp, top = 16.dp, bottom = 16.dp, end = 4.dp), verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f)) {
+                Text(trip.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "${trip.members.size} people · ${trip.expenses.size} expenses · ${trip.baseCurrency.name}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(12.dp))
+                Text("Total spent", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(trip.baseCurrency.format(trip.totalBaseMinor), fontSize = 24.sp, fontWeight = FontWeight.Black)
+            }
+            Box {
+                IconButton(onClick = { menu = true }) { Text("⋮", fontSize = 20.sp) }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(text = { Text("Rename") }, onClick = { menu = false; onRename() })
+                    DropdownMenuItem(
+                        text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                        onClick = { menu = false; onDelete() },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TripDialog(
+    title: String,
+    initialName: String,
+    showCurrency: Boolean,
+    defaultCurrency: Currency,
+    onDismiss: () -> Unit,
+    onSave: (String, Currency) -> Unit,
+) {
+    var name by remember { mutableStateOf(initialName) }
+    var currency by remember { mutableStateOf(defaultCurrency) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Trip name") },
+                    placeholder = { Text("e.g. Busan weekend") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (showCurrency) {
+                    Spacer(Modifier.height(16.dp))
+                    SectionLabel("Settle up in")
+                    Spacer(Modifier.height(8.dp))
+                    ChoiceChips(Currency.entries.toList(), currency, { "${it.symbol} ${it.name}" }) { currency = it }
+                    Spacer(Modifier.width(0.dp))
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(name, currency) }, enabled = name.isNotBlank()) { Text("Save") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
