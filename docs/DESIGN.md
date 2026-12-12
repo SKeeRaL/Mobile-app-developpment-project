@@ -1,5 +1,9 @@
 # SplitTrip — Design system v1
 
+> **Note (2026-12-12, D-062).** The app now ships 리쥔이's screens (`app/.../ui/screens/`), which follow the same palette
+> (near-black, white, one blue `#3D5AFE`) and Archivo, but not every rule below (cards with rounded corners, Material
+> chips and tabs, no skeletons). This document describes the earlier generated UI and stays as a reference.
+
 Direction: **editorial, black and white, one blue.** It must not look "AI-generated": no gradients, no glassmorphism,
 no big soft rounded cards, no emoji icons, no decorative blobs, no centered hero blocks, no confetti.
 Think printed financial statement meeting a good transit map: hairlines, strong typography, big tabular numbers,

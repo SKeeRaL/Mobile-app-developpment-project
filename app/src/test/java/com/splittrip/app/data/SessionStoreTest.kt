@@ -7,6 +7,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -39,6 +41,12 @@ class SessionStoreTest {
     @After
     fun tearDown() = scopes.forEach { it.cancel() }
 
+    /**
+     * Simulates the app process ending: cancels the stores' scopes and waits until they are done, because DataStore
+     * only forgets a file once its scope has completed (a second store on the same file before that throws).
+     */
+    private suspend fun closeStores() = scopes.forEach { it.coroutineContext.job.cancelAndJoin() }
+
     @Test
     fun `a session survives a restart and is not stored in clear`() = runBlocking<Unit> {
         val file = File(folder.root, "a.preferences_pb")
@@ -51,7 +59,7 @@ class SessionStoreTest {
         val onDisk = String(file.readBytes(), Charsets.ISO_8859_1)
         assertFalse(onDisk.contains("tok-1"))
         assertFalse(onDisk.contains("erwan@demo"))
-        scopes.forEach { it.cancel() }
+        closeStores()
 
         val second = store(file)
         second.load()
@@ -89,7 +97,7 @@ class SessionStoreTest {
         first.signIn(AuthResponse("tok-1", user))
         assertEquals(SessionState.SignedIn(user), first.state.value)
         assertEquals("tok-1", first.token())
-        scopes.forEach { it.cancel() }
+        closeStores()
 
         val second = store(file)
         second.load()
@@ -102,7 +110,7 @@ class SessionStoreTest {
         val first = store(file)
         first.load()
         first.signIn(AuthResponse("tok-1", user))
-        scopes.forEach { it.cancel() }
+        closeStores()
 
         val second = store(file, FakeCipher(broken = true))
         second.load()

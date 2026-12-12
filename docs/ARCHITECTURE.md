@@ -10,7 +10,7 @@ smaller choice is in `docs/DECISIONS.md` under its `D-NNN` number.
 flowchart TB
     subgraph app[":app — Android (Compose)"]
         direction TB
-        ui["ui/ screens + ViewModels<br/>(StateFlow, one-way data flow)"] --> data["data/ repositories,<br/>ApiClient (Ktor client + OkHttp),<br/>SessionStore (DataStore + Keystore)"]
+        ui["ui/ screens + AppViewModel<br/>(Compose state)"] --> data["data/ SplitTripRepository → ApiRepository,<br/>ApiClient (Ktor client + OkHttp),<br/>SessionStore (DataStore + Keystore)"]
     end
     subgraph server[":server — Ktor (Netty)"]
         direction TB
@@ -53,26 +53,27 @@ inputs (amount, mode, per-person values), and the server recomputes everything.
 | `server/.../rates/RateService.kt` | LIVE / CACHE / FALLBACK logic |
 | `app/.../AppContainer.kt` | manual dependency injection (no Hilt) |
 | `app/.../data/ApiClient.kt` | one HTTP stack, `ApiResult` instead of exceptions, 401 → session end |
-| `app/.../ui/expense/ExpenseForm.kt` | the form as typed text + the `:core` preview |
-| `app/.../ui/trip/TripViewModel.kt` | one `TripSnapshot` for the four tabs; `busy` / `stale` / `locked` write guard |
-| `app/.../ui/theme/`, `ui/components/` | the design system of `docs/DESIGN.md` |
+| `app/.../ui/screens/`, `ui/AppViewModel.kt` | 리쥔이's screens and their one ViewModel (back stack of `Screen`s) |
+| `app/.../data/SplitTripRepository.kt` | the interface the screens use; `FakeRepository` (memory) and `ApiRepository` (server) |
+| `app/.../data/ApiRepository.kt` | UI models ↔ wire format; split values → integers; reads the trip back after each change |
+| `app/.../data/SplitMath.kt` | the live preview through `:core`'s `SplitCalculator` |
 
 ## 2. Data flow: one expense, end to end
 
 ```mermaid
 sequenceDiagram
     actor U as User
-    participant F as ExpenseFormViewModel (:app)
+    participant F as ExpenseEditScreen + ApiRepository (:app)
     participant C as :core
     participant S as ExpenseService (:server)
     participant R as RateService
     participant DB as SQLite
     participant L as LedgerService (:server)
 
-    U->>F: types "24.00", EUR, Percent 50/25/25
-    F->>F: AmountInput: text → 2400 minor units (exact, never rounded)
-    F->>C: ExpenseCalculator.compute(…, rate shown in the form)
-    C-->>F: shares €12.00 / €6.00 / €6.00, base total, base shares (preview)
+    U->>F: types "24", EUR, Percent 50/25/25
+    F->>F: Currency.parseMinor: text → 2400 minor units (exact, never rounded)
+    F->>C: SplitMath → SplitCalculator.split(2400, PERCENT, {5000, 2500, 2500})
+    C-->>F: shares €12.00 / €6.00 / €6.00 (preview)
     U->>F: Save
     F->>S: POST /trips/{id}/expenses {amountMinor 2400, currency EUR, mode PERCENT, splits [5000, 2500, 2500]}
     S->>DB: requireMembership(trip, user) — 404 if not a member
@@ -81,7 +82,8 @@ sequenceDiagram
     S->>C: ExpenseCalculator.compute(…, quoted rate)
     S->>DB: one transaction: expense row (rate, rate_source, base_amount_minor) + expense_splits (share, base share)
     S-->>F: 201 ExpenseDto
-    F->>L: (trip screen reload) GET balances, settlement, summary, … in parallel
+    F->>S: GET the trip and its expenses (the screen shows what was stored)
+    F->>L: (Settle up tab) GET balances and settlement in parallel
     L->>DB: load stored snapshots (no rate is read again)
     L->>C: BalanceCalculator.nets → SettlementPlanner.plan
     L-->>F: nets, transfers, naiveCount, savedCount
@@ -89,17 +91,17 @@ sequenceDiagram
 
 Points worth knowing:
 
-- **Text until the last moment.** The form keeps every input as text and parses it with `AmountInput` into minor units
-  or basis points with `BigInteger`. More decimals than the currency allows is an error, not a rounding (D-043).
+- **Exact on the way out.** The amount is parsed with `BigDecimal` into minor units; per-person values become minor
+  units, basis points or whole shares, and a value that does not fit (too many decimals, 1.5 shares) is an error, not a
+  rounding (D-062).
 - **The rate lookup is outside the write transaction.** The provider can take up to 5 s, and SQLite transactions must
   stay short. The service reads the trip's base currency, asks for the quote, then re-checks the trip and the expense
   inside the write transaction (`409 TRIP_CHANGED`, `409 EXPENSE_CHANGED`; D-031, D-032).
-- **One snapshot for four tabs.** After every write the trip screen reloads trip, expenses, balances, settlement,
-  payments and summary in parallel into one `TripSnapshot`. Writes are refused while a reload is running or after a
-  failed one, so *Mark as paid* can never act on an old plan (D-043, D-045).
+- **Read back after every write.** After a change the repository reads the trip and its expenses back from the server;
+  the Settle up tab reloads balances and the plan after each change and after *Mark as paid* (D-062).
 - **Errors are values.** `:core` returns `Validated.Invalid(error)` with the request field. The server turns it into the
-  SPEC 6 error body (`400 VALIDATION`, `fields`). The app's `ApiClient` returns `ApiResult.Err` and never throws to a
-  screen.
+  SPEC 6 error body (`400 VALIDATION`, `fields`). The app's `ApiClient` returns `ApiResult.Err`;
+  `ApiRepository` turns it into a message that `AppViewModel` shows under the form.
 
 ## 3. Security and authorization
 
@@ -214,7 +216,7 @@ people with a share who are not the payer. In the Jeju demo, 3 expenses × 2 oth
 |---|---|
 | Money rules | `docs/reference/reference.py` (independent Python oracle) → `docs/test-vectors/vectors.json`. `VectorsTest` compares **every** field, transfer order included. `PropertyTest`: 10,000 seeded random cases per property (shares sum, Σ net = 0, the plan settles everything, ≤ m − 1 transfers, optimal ≤ greedy, optimal = brute force for m ≤ 7). `HandComputedTest` pins the worked examples of section 4. Kover ≥ 95 % line coverage, enforced. |
 | Server | `testApplication` integration tests on a temp SQLite per test: every route's happy path, auth failures, validation, cross-trip access (`AuthorizationMatrixTest`), the Jeju scenario over HTTP (`JejuEndToEndTest`), the seed (`DemoSeedTest`), the real Netty engine (`NettySmokeTest`), plus `scripts/smoke.sh` with curl against the installed distribution. |
-| App | ViewModel state machines with a fake API; formatting and parsing (`AmountInputTest`, `MoneyFormatTest`, `SpokenMoneyTest`); focus order (`ExpenseFormAccessibilityTest`); Roborazzi screenshots of every screen (light/dark, font scale 1.0/1.5, 320×640, ko/fr) in `docs/screenshots/`; `JejuDemoPathTest`, which runs the demo path through the real ViewModels and HTTP client against the real server in-process. |
+| App | `ApiRepositoryServerTest`: the demo path (sign in, trips, all split modes, settle up, mark as paid, join with a code, session end) through the repository the screens use and the real HTTP client, against the real server in-process; `SplitMathTest` (preview); `ApiClientTest`, `SessionStoreTest`; Roborazzi screenshots of every screen in light and dark in `docs/screenshots/`. |
 | Constraints | `scripts/check.sh`: no BaaS dependency, no `Double`/`Float` in `:core`, no ignored source file, no secret in tracked files. |
 
 ## 6. Runtime and build
