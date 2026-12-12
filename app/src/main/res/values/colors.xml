@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Brand colours for resources the platform draws before Compose runs (launcher icon, splash). Same values as
-     ui/theme/Color.kt; the night variants are in values-night. -->
+<!-- Brand colours for resources the platform draws before Compose runs (launcher icon, splash). Near the
+     Compose colours of ui/theme/Theme.kt; the night variants are in values-night. -->
 <resources>
     <color name="brand_paper">#FFFFFF</color>
     <color name="brand_ink">#0A0A0A</color>

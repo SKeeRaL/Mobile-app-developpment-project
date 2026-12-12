@@ -1,37 +1,71 @@
 package com.splittrip.app
 
 import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.splittrip.app.data.SessionState
-import com.splittrip.app.data.ThemeMode
-import com.splittrip.app.ui.nav.SplitTripRoot
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import com.splittrip.app.ui.AppViewModel
+import com.splittrip.app.ui.Screen
+import com.splittrip.app.ui.screens.AuthScreen
+import com.splittrip.app.ui.screens.ExpenseEditScreen
+import com.splittrip.app.ui.screens.ProfileScreen
+import com.splittrip.app.ui.screens.TripDetailScreen
+import com.splittrip.app.ui.screens.TripsScreen
 import com.splittrip.app.ui.theme.SplitTripTheme
 
-/** An AppCompatActivity because the per-app language API needs one below Android 13 (DECISIONS D-045). */
 class MainActivity : AppCompatActivity() {
+    private val vm: AppViewModel by viewModels {
+        viewModelFactory {
+            initializer { AppViewModel((application as SplitTripApplication).container.splitTripRepository) }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        val container = (application as SplitTripApplication).container
-        // The system splash (DESIGN §5) stays until the stored session is read, so Welcome never flashes for a
-        // signed-in user. Reading it is local (DataStore + Keystore), a few milliseconds.
-        installSplashScreen().setKeepOnScreenCondition { container.sessionStore.state.value == SessionState.Loading }
+        // The system splash stays until a session kept from an earlier launch has been checked.
+        installSplashScreen().setKeepOnScreenCondition { vm.starting }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val theme by container.themeSettings.theme.collectAsStateWithLifecycle()
-            val dark = when (theme) {
-                ThemeMode.SYSTEM -> isSystemInDarkTheme()
-                ThemeMode.LIGHT -> false
-                ThemeMode.DARK -> true
-            }
-            SplitTripTheme(darkTheme = dark) {
-                SplitTripRoot(container)
-            }
+            SplitTripTheme { SplitTripApp(vm) }
+        }
+    }
+}
+
+@Composable
+fun SplitTripApp(vm: AppViewModel) {
+    BackHandler(enabled = vm.backStack.size > 1) { vm.back() }
+
+    // Short confirmations ("Trip deleted", "Profile saved") as a toast.
+    val context = LocalContext.current
+    LaunchedEffect(vm.message) {
+        vm.message?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            vm.message = null
+        }
+    }
+
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        when (val s = vm.screen) {
+            Screen.SignIn -> AuthScreen(vm, signUp = false)
+            Screen.SignUp -> AuthScreen(vm, signUp = true)
+            Screen.Trips -> TripsScreen(vm)
+            is Screen.TripDetail -> TripDetailScreen(vm, s.tripId)
+            is Screen.EditExpense -> ExpenseEditScreen(vm, s.tripId, s.expenseId)
+            Screen.Profile -> ProfileScreen(vm)
         }
     }
 }

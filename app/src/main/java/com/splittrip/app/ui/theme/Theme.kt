@@ -1,106 +1,52 @@
 package com.splittrip.app.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.graphics.Color
 
-/**
- * App theme. Material 3 components are kept but every role of their colour scheme is mapped onto the DESIGN tokens,
- * so no Material default colour (purple, tonal surfaces) can leak into a screen.
- */
-@Composable
-fun SplitTripTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val colors = if (darkTheme) DarkColors else LightColors
-    val language = LocalLocale.current.platformLocale.language
-    val type = remember(language) { typeFor(language) }
-    CompositionLocalProvider(
-        LocalSplitTripColors provides colors,
-        LocalSplitTripType provides type,
-        LocalReducedMotion provides rememberSystemReducedMotion(),
-    ) {
-        MaterialTheme(
-            colorScheme = colors.toMaterial(),
-            typography = type.toMaterial(),
-            content = content,
-        )
-    }
-}
+/** Colors taken from the proposal deck: near-black, white and one strong blue. */
+val SplitBlue = Color(0xFF3D5AFE)
+val Ink = Color(0xFF0B0B0B)
+val Owed = Color(0xFF1B8A4B)
+val Owes = Color(0xFFC62828)
 
-object SplitTripTheme {
-    val colors: SplitTripColors
-        @Composable @ReadOnlyComposable get() = LocalSplitTripColors.current
-    val type: SplitTripType
-        @Composable @ReadOnlyComposable get() = LocalSplitTripType.current
-
-    /** The system's "Remove animations" is on: show end states directly (DESIGN §1). See [Motion]. */
-    val reducedMotion: Boolean
-        @Composable @ReadOnlyComposable get() = LocalReducedMotion.current
-}
-
-private fun SplitTripColors.toMaterial(): ColorScheme {
-    val scheme = if (isDark) darkColorScheme() else lightColorScheme()
-    return scheme.copy(
-        primary = ink,
-        onPrimary = paper,
-        primaryContainer = surface,
-        onPrimaryContainer = ink,
-        inversePrimary = accentText,
-        secondary = ink,
-        onSecondary = paper,
-        secondaryContainer = surface,
-        onSecondaryContainer = ink,
-        tertiary = accent,
-        onTertiary = OnAccent,
-        tertiaryContainer = surface,
-        onTertiaryContainer = ink,
-        background = paper,
-        onBackground = ink,
-        surface = paper,
-        onSurface = ink,
-        surfaceVariant = surface,
-        onSurfaceVariant = muted,
-        surfaceTint = paper,
-        inverseSurface = ink,
-        inverseOnSurface = paper,
-        error = error,
-        onError = paper,
-        errorContainer = surface,
-        onErrorContainer = error,
-        outline = rule,
-        outlineVariant = rule,
-        scrim = ink,
-        surfaceBright = paper,
-        surfaceDim = surface,
-        surfaceContainer = paper,
-        surfaceContainerHigh = paper,
-        surfaceContainerHighest = surface,
-        surfaceContainerLow = paper,
-        surfaceContainerLowest = paper,
-    )
-}
-
-private fun SplitTripType.toMaterial(): Typography = Typography(
-    displayLarge = display,
-    displayMedium = display,
-    displaySmall = headline,
-    headlineLarge = headline,
-    headlineMedium = headline,
-    headlineSmall = title,
-    titleLarge = title,
-    titleMedium = bodyStrong,
-    titleSmall = bodyStrong,
-    bodyLarge = body,
-    bodyMedium = body,
-    bodySmall = body,
-    labelLarge = bodyStrong,
-    labelMedium = label,
-    labelSmall = label,
+private val Light = lightColorScheme(
+    primary = SplitBlue,
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFE3E8FF),
+    onPrimaryContainer = Color(0xFF0A1A6B),
+    // Selected chips use the secondary container: keep them in the same blue family, not Material's default lilac.
+    secondaryContainer = Color(0xFFE3E8FF),
+    onSecondaryContainer = Color(0xFF0A1A6B),
+    background = Color.White,
+    onBackground = Ink,
+    surface = Color.White,
+    onSurface = Ink,
+    surfaceVariant = Color(0xFFF3F4F7),
+    onSurfaceVariant = Color(0xFF5B5E66),
+    outline = Color(0xFFD5D7DD),
 )
+
+private val Dark = darkColorScheme(
+    primary = Color(0xFF7C8FFF),
+    onPrimary = Color(0xFF0A1A6B),
+    primaryContainer = Color(0xFF26317A),
+    onPrimaryContainer = Color(0xFFE3E8FF),
+    secondaryContainer = Color(0xFF26317A),
+    onSecondaryContainer = Color(0xFFE3E8FF),
+    background = Ink,
+    onBackground = Color(0xFFF1F1F1),
+    surface = Ink,
+    onSurface = Color(0xFFF1F1F1),
+    surfaceVariant = Color(0xFF1C1D21),
+    onSurfaceVariant = Color(0xFFA9ACB4),
+    outline = Color(0xFF3A3C42),
+)
+
+@Composable
+fun SplitTripTheme(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) Dark else Light, typography = AppTypography, content = content)
+}

@@ -140,55 +140,51 @@ Shared vocabulary:
 
 ## 리쥔이 — UI/UX and the Android app (`:app`)
 
+The screens are 리쥔이's own (built in `ray-DDcode/SplitTrip` on a fake backend, merged with their history). Connecting
+them to the server added `data/ApiRepository.kt` and a few small things on the screens (invite code, *Join*,
+*Mark as paid*, category); `docs/DECISIONS.md` D-062 lists them.
+
 ### Reading list
 | # | File | Be able to explain |
 |---|---|---|
-| 1 | `docs/DESIGN.md` | The visual system: black / white / one blue, Archivo, hairlines, no shadows; screen specs. |
-| 2 | `app/.../ui/theme/` (`Color.kt`, `Type.kt`, `Dimens.kt`, `Motion.kt`) | Tokens; tabular figures for money; ease-out 150/200 ms; reduced motion followed live (D-053). |
-| 3 | `app/.../ui/components/MoneyText.kt`, `BalanceBar.kt`, `ListRow.kt` | Money formatting with a true minus sign, spoken money for TalkBack (D-052), the diverging bar (solid = owed, outline = owes). |
-| 4 | `app/.../AppContainer.kt`, `ui/nav/SplitTripRoot.kt` | Manual dependency injection; two NavHosts chosen by the session, so logging out drops everything (D-038). |
-| 5 | `app/.../data/ApiClient.kt`, `SessionStore.kt`, `KeystoreSessionCipher.kt` | One HTTP client, `ApiResult` instead of exceptions, 401 → session end; token encrypted with an Android Keystore key (D-036, D-037). |
-| 6 | `app/.../ui/expense/ExpenseForm.kt`, `ExpenseFormViewModel.kt`, `ui/format/AmountInput.kt` | Inputs kept as text, exact parsing, live preview with `:core`, remaining indicator (D-043). |
-| 7 | `app/.../ui/trip/TripViewModel.kt`, `TripScreen.kt` and the 4 tabs | One snapshot for the four tabs, `busy` / `stale` / `locked` so a plan is never paid twice (D-043, D-045). |
-| 8 | `app/.../ui/components/States.kt` | Skeleton, empty, error states; *Go back* instead of *Try again* after 404/403 (D-055). |
-| 9 | `app/src/main/res/values*/strings.xml` | Every visible string is a resource; Korean 해요체 with no particles after names; French spacing (D-050). |
-| 10 | `app/src/test/.../ui/Screenshots.kt`, `TripScreenshotTest.kt`, `JejuDemoPathTest.kt` | Roborazzi screenshot matrix into `docs/screenshots/`; the demo path through real ViewModels against the real server. |
+| 1 | `app/.../ui/screens/` (Auth, Trips, TripDetail, ExpenseEdit, Profile) | Each screen reads the `AppViewModel` state and calls its functions; dialogs for create / rename / delete / invite / join. |
+| 2 | `app/.../ui/AppViewModel.kt`, `MainActivity.kt` | One ViewModel, a back stack as a list of `Screen`s (system Back pops it), `task {}` = spinner + error message; session restore behind the splash screen. |
+| 3 | `app/.../data/SplitTripRepository.kt` | The one interface the screens use; `FakeRepository` (memory, for tests and screenshots) and `ApiRepository` (our server) implement it. |
+| 4 | `app/.../data/ApiRepository.kt` | Converting UI models to the wire format: split values become integers (minor units, basis points, whole shares); after each change the trip is read back from the server. |
+| 5 | `app/.../data/SplitMath.kt` | The live preview calls `:core`'s `SplitCalculator`, the code the server runs, so the preview is what gets stored. |
+| 6 | `app/.../model/Models.kt` | `Currency` with symbol and decimals, `Trip` / `Member` / `Expense`; money in minor units (`Long`). |
+| 7 | `app/.../ui/theme/Theme.kt`, `Type.kt` | Near-black, white and one blue (#3D5AFE), lighter blue in dark mode; Archivo everywhere. |
+| 8 | `app/.../data/ApiClient.kt`, `SessionStore.kt`, `KeystoreSessionCipher.kt` | One HTTP client, 401 → session ended; token encrypted with an Android Keystore key (D-036, D-037). |
+| 9 | `app/src/test/.../ScreensScreenshotTest.kt`, `ApiRepositoryServerTest.kt` | Every screen rendered light and dark into `docs/screenshots/`; the demo path through the repository against the real server. |
 
 ### Ten likely questions
-1. **Why Compose and not XML views?** Declarative UI: the screen is a function of the state, which fits one-way
-   data flow (ViewModel `StateFlow` → screen → callbacks). It is also the current Android standard.
-2. **How does the app know the shares before saving?** The form calls `:core`'s `ExpenseCalculator` on every
+1. **Why Compose and not XML views?** Declarative UI: the screen is a function of the state (`AppViewModel`), and
+   changing the state redraws it. It is also the current Android standard.
+2. **How does the app know the shares before saving?** `SplitMath` calls `:core`'s `SplitCalculator` on every
    keystroke, the same code the server runs on save, so the preview is exactly what will be stored.
-3. **Where is the token stored?** In DataStore, as one AES-256-GCM blob whose key lives in the Android Keystore and
-   cannot be exported. If the blob cannot be decrypted, the user is simply logged out.
-4. **What happens on a 401?** The session ends and the signed-in navigation graph is thrown away, so no screen of the
-   old session stays visible; Login says "Your session has ended".
-5. **How do you handle errors and slow networks?** Every screen has loading (skeleton, no spinner), empty, error and
-   success states; failures never crash; a write keeps the screen busy until the reload is done.
-6. **Accessibility?** Every amount carries a spoken label in words ("minus 40,000 won", "moins 40 000 wons",
-   "마이너스 40,000원"), each row is one TalkBack stop, all touch targets ≥ 48dp, contrast ≥ 4.5:1, the key screens hold
-   at font scale 1.5 and on 320×640 screens, animations follow "Remove animations". Tested as semantics in JVM tests;
-   try it once with TalkBack on the emulator before the demo, so you can say you did.
-7. **Why never colour alone for owe / owed?** Colour-blind users and grayscale screens: each balance has a sign,
-   a word (OWES / IS OWED) and a bar that is outlined or solid.
-8. **How does the language switch work?** Android's per-app language API (`AppCompatDelegate.setApplicationLocales`),
-   stored by the system; the choice is also saved to the profile.
-9. **How do you test the UI without a phone?** Robolectric renders the composables on the JVM; Roborazzi saves PNGs
-   for every screen in light / dark, font scale 1.0 / 1.5, small screen, Korean and French. `verifyRoborazziDebug` fails
-   when a pixel changes unexpectedly.
-10. **Why the black/white/blue look?** One accent (#3D5AFE) used only for primary actions and selection, so the
-    eye goes to what matters; no gradients or shadows: an editorial look that does not look like a template.
+3. **How did you build the UI before the server was ready?** Against `SplitTripRepository` with an in-memory
+   `FakeRepository`. Connecting the server was one new class, `ApiRepository`; the screens did not change.
+4. **Where is the token stored?** In DataStore, as one AES-256-GCM blob whose key lives in the Android Keystore and
+   cannot be exported. Restarting the app keeps you signed in.
+5. **What happens on a 401?** The repository raises "session ended", the ViewModel clears the user and goes back to
+   Sign in with the message.
+6. **How do you handle errors?** Every action runs in `task {}`: a spinner while it runs, and the server's message
+   (or "Can't reach the SplitTrip server") under the form if it fails. Nothing crashes.
+7. **Why words and not only colour for owe / gets back?** Colour-blind users: each balance says *owes* or *gets back*
+   next to the amount.
+8. **How does someone join a trip?** The owner shares the 8-character code from the People tab; the friend taps *Join*.
+   If the owner had already added them by name, they take that place, with its expenses.
+9. **How do you test the UI without a phone?** Robolectric renders the composables on the JVM; Roborazzi saves PNGs of
+   every screen in light and dark, and `verifyRoborazziDebug` fails when a pixel changes unexpectedly.
+10. **Why the black/white/blue look?** One strong blue for actions and selection, so the eye goes to what matters,
+    the same palette as our proposal deck.
 
 ### Change this live
-1. **Change the accent colour and let the screenshot tests notice.** In `ui/theme/Color.kt` change the three
-   `Color(0xFF3D5AFE)` (lines 27, 28, 39) to `Color(0xFFE91E63)`. Run `./gradlew :app:verifyRoborazziDebug`: it fails,
-   names the screens that changed, and writes `*_compare.png` images (old, new, and the difference side by side). Open
-   one. Then `git restore .`, and delete any `*_compare.png` that `git status` lists as untracked. Rehearse this one
-   once before the demo day, because the full verification takes a few minutes.
-2. **Change a sentence in three languages.** In `res/values/strings.xml`, `settle_headline` is a `<plurals>`: change
-   its `other` item ("%d payments settle everything") to "%d payments and you are done", and the `other` item of the
-   same plurals in `values-ko/` and `values-fr/`. Install with
-   `./gradlew :app:installDebug`, open Settle up. Say: "no text is hard-coded in the screens." Restore.
-3. **Slow the motion down to show it.** In `ui/theme/Motion.kt` set `MEDIUM_MS = 1000`. Install, open a trip: the
-   fade + 8dp slide is now visible. Then on the phone: Settings › Accessibility › Remove animations: navigation becomes
-   instant at once, without restarting the app. Restore.
+1. **Change the accent colour and let the screenshot tests notice.** In `ui/theme/Theme.kt` change
+   `SplitBlue = Color(0xFF3D5AFE)` to `Color(0xFFE91E63)`. Run `./gradlew :app:verifyRoborazziDebug`: it fails and
+   writes `*_compare.png` images (old, new and the difference). Open one. Then `git restore .` and delete the untracked
+   `*_compare.png` files.
+2. **Change a label.** In `ui/screens/TripDetailScreen.kt` change `"Settle up"` in `tabs` to `"Who pays"`. Install
+   with `./gradlew :app:installDebug`, open a trip. Restore.
+3. **Show the fake backend.** In `MainActivity.kt` replace `container.splitTripRepository` with `FakeRepository()`.
+   Install: the app works with no server (account `demo@splittrip.app` / `demo1234`). Restore.
