@@ -176,10 +176,15 @@ class ApiRepository(
 
     // ----- Conversions -----
 
+    /** The trip, its expenses and the signed-in user's balance (for the trips list), read together. */
     private suspend fun trip(tripId: String): Trip = coroutineScope {
         val detail = async { api.trip(tripId).orThrow() }
         val expenses = async { api.expenses(tripId).orThrow() }
-        detail.await().toTrip(expenses.await())
+        val balances = async { api.balances(tripId).orThrow() }
+        val trip = detail.await().toTrip(expenses.await())
+        val me = (session.state.value as? SessionState.SignedIn)?.user?.id
+        val mine = trip.memberOf(me)?.id
+        trip.copy(myNetMinor = balances.await().balances.firstOrNull { it.participantId == mine }?.netMinor)
     }
 
     private fun UserDto.toUser() = User(id, displayName, email, homeCurrency.get())

@@ -79,7 +79,14 @@ class FakeRepository(
     private fun update(tripId: String, change: (Trip) -> Trip): Trip {
         val i = tripIndex(tripId)
         trips[i] = change(trips[i])
-        return trips[i]
+        return withNet(trips[i])
+    }
+
+    /** The trip with the signed-in user's balance, as the server reports it. */
+    private fun withNet(trip: Trip): Trip {
+        val mine = trip.memberOf(current?.id) ?: return trip
+        val plan = SplitMath.settle(trip.copy(expenses = trip.expenses + paybacks[trip.id].orEmpty()))
+        return trip.copy(myNetMinor = plan.balances.firstOrNull { it.member.id == mine.id }?.netMinor ?: 0L)
     }
 
     override suspend fun currentUser(): User? = current
@@ -117,7 +124,7 @@ class FakeRepository(
     override suspend fun trips(): List<Trip> {
         network()
         val user = me()
-        return trips.filter { t -> t.members.any { it.userId == user.id } }
+        return trips.filter { t -> t.members.any { it.userId == user.id } }.map(::withNet)
     }
 
     override suspend fun createTrip(name: String, baseCurrency: Currency): Trip {
@@ -154,7 +161,7 @@ class FakeRepository(
         if (trips[i].memberOf(user.id) == null) {
             trips[i] = trips[i].copy(members = trips[i].members + Member("m-" + UUID.randomUUID().toString().take(8), user.name, user.email, user.id))
         }
-        return trips[i]
+        return withNet(trips[i])
     }
 
     override suspend fun inviteMember(tripId: String, name: String, email: String?): Trip {

@@ -99,6 +99,8 @@ class ApiRepositoryServerTest {
         assertEquals(3, jeju.members.size)
         assertNotNull(jeju.memberOf(me.id))
         assertEquals(8, jeju.inviteCode?.length)
+        // The trips list says where I stand: Erwan owes 40,000 in Jeju.
+        assertEquals(-40_000L, jeju.myNetMinor)
 
         // Settle up: −40,000 / −10,000 / +50,000, two payments instead of six.
         val plan = repo.settle(jeju.id)
@@ -134,6 +136,7 @@ class ApiRepositoryServerTest {
         val mine = replanned.payments.single { it.from.id == e }
         repo.recordPayment(jeju.id, mine.from.id, mine.to.id, mine.amountMinor)
         assertEquals(0L, repo.settle(jeju.id).balances.single { it.member.id == e }.netMinor)
+        assertEquals(0L, repo.trips().single { it.id == jeju.id }.myNetMinor)
 
         // Edit (same currency: the saved rate is kept), then delete.
         val edited = repo.saveExpense(jeju.id, museum.copy(title = "Museum + audio guide", splitMode = SplitMode.EQUAL, splitValues = mapOf(e to 1.0, n to 1.0)))

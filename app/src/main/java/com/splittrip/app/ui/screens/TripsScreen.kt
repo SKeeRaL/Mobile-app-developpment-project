@@ -48,6 +48,8 @@ import com.splittrip.app.ui.components.ChoiceChips
 import com.splittrip.app.ui.components.EmptyState
 import com.splittrip.app.ui.components.ErrorText
 import com.splittrip.app.ui.components.SectionLabel
+import com.splittrip.app.ui.theme.Owed
+import com.splittrip.app.ui.theme.Owes
 
 @Composable
 fun TripsScreen(vm: AppViewModel) {
@@ -135,7 +137,11 @@ private fun TripCard(trip: Trip, onOpen: () -> Unit, onRename: () -> Unit, onDel
     var menu by remember { mutableStateOf(false) }
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        // Text in the normal ink colour: the card's default content colour (onSurfaceVariant) made it look disabled.
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
     ) {
         Row(Modifier.padding(start = 20.dp, top = 16.dp, bottom = 16.dp, end = 4.dp), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
@@ -147,8 +153,13 @@ private fun TripCard(trip: Trip, onOpen: () -> Unit, onRename: () -> Unit, onDel
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(12.dp))
-                Text("Total spent", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(trip.baseCurrency.format(trip.totalBaseMinor), fontSize = 24.sp, fontWeight = FontWeight.Black)
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Total spent", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(trip.baseCurrency.format(trip.totalBaseMinor), fontSize = 24.sp, fontWeight = FontWeight.Black)
+                    }
+                    trip.myNetMinor?.let { MyBalance(trip.baseCurrency, it) }
+                }
             }
             Box {
                 IconButton(onClick = { menu = true }) { Text("⋮", fontSize = 20.sp) }
@@ -161,6 +172,20 @@ private fun TripCard(trip: Trip, onOpen: () -> Unit, onRename: () -> Unit, onDel
                 }
             }
         }
+    }
+}
+
+/** Where the signed-in user stands in a trip, always in words as well as colour. */
+@Composable
+private fun MyBalance(currency: Currency, netMinor: Long) {
+    val (label, amount, color) = when {
+        netMinor < 0 -> Triple("You owe", currency.format(-netMinor), Owes)
+        netMinor > 0 -> Triple("You get back", currency.format(netMinor), Owed)
+        else -> Triple("Your balance", "Settled", MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    Column(horizontalAlignment = Alignment.End) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(amount, color = color, fontSize = 18.sp, fontWeight = FontWeight.Bold)
     }
 }
 
