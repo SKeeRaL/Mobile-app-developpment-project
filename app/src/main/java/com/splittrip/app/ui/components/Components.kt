@@ -62,7 +62,13 @@ fun AddFab(label: String, onClick: () -> Unit) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun <T> ChoiceChips(options: List<T>, selected: T?, label: (T) -> String, onSelect: (T) -> Unit) {
+fun <T> ChoiceChips(
+    options: List<T>,
+    selected: T?,
+    label: (T) -> String,
+    trailing: @Composable () -> Unit = {},
+    onSelect: (T) -> Unit,
+) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { option ->
             FilterChip(
@@ -71,6 +77,7 @@ fun <T> ChoiceChips(options: List<T>, selected: T?, label: (T) -> String, onSele
                 label = { Text(label(option)) },
             )
         }
+        trailing()
     }
 }
 

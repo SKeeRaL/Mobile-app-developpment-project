@@ -126,6 +126,14 @@ class ApiRepositoryServerTest {
         assertEquals(BigDecimal("1875"), BigDecimal.valueOf(museum.rateToBase).stripTrailingZeros())
         assertEquals(mapOf(e to 50.0, n to 25.0, r to 25.0), museum.splitValues)
         assertEquals(Category.ACTIVITY, museum.category)
+
+        // A category named by the users is kept with the expense (it refines OTHER).
+        val coffee = repo.saveExpense(
+            jeju.id,
+            museum.copy(id = "", title = "Coffee", amountMinor = 900, splitMode = SplitMode.EQUAL, splitValues = mapOf(e to 1.0), category = Category.OTHER, customCategory = "Coffee"),
+        ).expenses.single { it.title == "Coffee" }
+        assertEquals("Coffee", coffee.categoryName)
+        repo.deleteExpense(jeju.id, coffee.id)
         assertEquals(255_000L, afterAdd.totalBaseMinor)
 
         // Erwan paid 45,000 and owes half of it: 22,500 less debt.

@@ -151,6 +151,8 @@ data class ExpenseRequest(
     val note: String? = null,
     /** Manual rate (units of base per 1 unit of [currency]) as a decimal string; sets the source to MANUAL. */
     val rateOverride: String? = null,
+    /** A category named by the users (1–30 characters); only with [category] = OTHER, which it refines (D-067). */
+    val customCategory: String? = null,
 )
 
 @Serializable
@@ -175,6 +177,7 @@ data class ExpenseDto(
     val createdByUserId: String,
     val createdAt: String,
     val updatedAt: String,
+    val customCategory: String? = null,
 )
 
 // ---------------------------------------------------------------- balances, settlement, payments, summary

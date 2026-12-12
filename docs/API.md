@@ -165,6 +165,8 @@ invite code, so they cannot rejoin with the code they knew.
 amount); basis points for `PERCENT` (10000 = 100 %, must sum to 10000); share units ≥ 1 for `SHARES`.
 The server computes the shares with `:core` (largest remainder, ties by participant id), converts to the base currency
 with the current rate (or `rateOverride`, source `MANUAL`) and stores that rate with the expense.
+Optional `customCategory` (1–30 characters, single line): a category the users named themselves, sent with
+`"category": "OTHER"`, which it refines (summaries count it under OTHER). It is returned as is, and absent when not set.
 
 Response:
 ```json
@@ -178,7 +180,7 @@ Response:
 ```
 A KRW expense in a EUR trip would show, with the illustrative rate 1 EUR = 1 875 KRW,
 `"rate": "0.00053333", "rateSource": "LIVE", "baseAmountMinor": 4533` for 85 000 KRW (85 000 × 0.00053333 = 45.33 EUR). Splits are ordered by participant id. Validation errors point at `title`, `note`, `amountMinor`, `spentOn`,
-`paidByParticipantId`, `splits` or `rateOverride`.
+`paidByParticipantId`, `splits`, `rateOverride` or `customCategory`.
 
 ### `GET /trips/{tripId}/expenses`
 All expenses, newest first (`spentOn`, then creation time).

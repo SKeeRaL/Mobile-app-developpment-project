@@ -8,6 +8,7 @@ import java.time.format.DateTimeParseException
 object Limits {
     const val NAME_MAX = TextRules.NAME_MAX
     const val TITLE_MAX = TextRules.TITLE_MAX
+    const val CATEGORY_MAX = TextRules.CATEGORY_MAX
     const val NOTE_MAX = TextRules.NOTE_MAX
     const val EMAIL_MAX = 254
     const val PASSWORD_MIN = 8

@@ -9,6 +9,9 @@ object TextRules {
     const val TITLE_MAX = 120
     const val NOTE_MAX = 500
 
+    /** A category the users name themselves (D-067). */
+    const val CATEGORY_MAX = 30
+
     /** Control, format (zero-width, bidi overrides) and line/paragraph separator characters. */
     private val INVISIBLE = Regex("""[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]""")
 

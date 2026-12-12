@@ -1,5 +1,6 @@
 package com.splittrip.app.data
 
+import com.splittrip.core.Category
 import com.splittrip.app.model.Currency
 import com.splittrip.app.model.Expense
 import com.splittrip.app.model.Member
@@ -59,9 +60,9 @@ class FakeRepository(
             ownerUserId = owner.id,
             inviteCode = "JEJU7K2P",
             expenses = listOf(
-                Expense("e1", "Taxi", 30_000, Currency.KRW, alice.id, SplitMode.EQUAL, everyone, 1.0, start),
-                Expense("e2", "Dinner", 60_000, Currency.KRW, bob.id, SplitMode.EQUAL, everyone, 1.0, start + day),
-                Expense("e3", "Hotel", 120_000, Currency.KRW, chloe.id, SplitMode.EQUAL, everyone, 1.0, start + day),
+                Expense("e1", "Taxi", 30_000, Currency.KRW, alice.id, SplitMode.EQUAL, everyone, 1.0, start, Category.TRANSPORT),
+                Expense("e2", "Dinner", 60_000, Currency.KRW, bob.id, SplitMode.EQUAL, everyone, 1.0, start + day, Category.OTHER, customCategory = "Street food"),
+                Expense("e3", "Hotel", 120_000, Currency.KRW, chloe.id, SplitMode.EQUAL, everyone, 1.0, start + day, Category.LODGING),
             ),
         )
     }

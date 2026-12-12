@@ -46,6 +46,17 @@ enum class Currency(val symbol: String, val decimals: Int) {
     fun toInput(minor: Long): String = BigDecimal.valueOf(minor).movePointLeft(decimals).toPlainString()
 }
 
+/** Display names of the built-in categories. */
+val Category.label: String
+    get() = when (this) {
+        Category.FOOD -> "Food"
+        Category.TRANSPORT -> "Transport"
+        Category.LODGING -> "Lodging"
+        Category.ACTIVITY -> "Activity"
+        Category.SHOPPING -> "Shopping"
+        Category.OTHER -> "Other"
+    }
+
 enum class SplitMode(val label: String, val hint: String) {
     EQUAL("Equal", "Everyone selected pays the same"),
     EXACT("Exact", "Type the exact amount for each person"),
@@ -91,7 +102,17 @@ data class Expense(
     val category: Category = Category.OTHER,
     /** The amount in the trip's base currency as the server stored it (exact); null until saved. */
     val baseAmountMinor: Long? = null,
+    /** A category the users named themselves; it refines [Category.OTHER]. */
+    val customCategory: String? = null,
 ) {
+    /** What the screens call the category: the custom name, or the built-in one. */
+    val categoryName: String
+        get() = customCategory ?: category.label
+
+    /** The calendar day, for grouping the list ("Tue, Dec 1"). */
+    val dayLabel: String
+        get() = SimpleDateFormat("EEE, MMM d", Locale.US).format(Date(dateMillis))
+
     val dateLabel: String
         get() = SimpleDateFormat("MMM d", Locale.US).format(Date(dateMillis))
 }

@@ -59,6 +59,7 @@ object ExpensesTable : Table("expenses") {
     val mode = text("mode")
     val spentOn = text("spent_on")
     val note = text("note").nullable()
+    val customCategory = text("custom_category").nullable()
     val createdByUserId = text("created_by_user_id")
     val createdAt = text("created_at")
     val updatedAt = text("updated_at")
