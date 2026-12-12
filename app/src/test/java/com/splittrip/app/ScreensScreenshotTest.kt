@@ -6,6 +6,7 @@ import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -85,7 +86,7 @@ class ScreensScreenshotTest {
 
         vm.back()
         vm.back()
-        vm.go(Screen.Profile)
+        compose.onNodeWithContentDescription("Profile").performClick()
         shot("profile")
     }
 

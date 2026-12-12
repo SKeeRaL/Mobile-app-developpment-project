@@ -2,6 +2,9 @@
 
 package com.splittrip.app.ui.components
 
+import com.splittrip.app.R
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,10 +40,20 @@ fun AppBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable () 
         title = { Text(title, fontWeight = FontWeight.Bold) },
         navigationIcon = {
             if (onBack != null) {
-                IconButton(onClick = onBack) { Text("←", fontSize = 22.sp) }
+                IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back") }
             }
         },
         actions = { actions() },
+    )
+}
+
+/** Extended floating action button with a "+" icon, for the main action of a screen. */
+@Composable
+fun AddFab(label: String, onClick: () -> Unit) {
+    ExtendedFloatingActionButton(
+        onClick = onClick,
+        icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
+        text = { Text(label, fontWeight = FontWeight.Bold) },
     )
 }
 

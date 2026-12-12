@@ -2,6 +2,14 @@
 
 package com.splittrip.app.ui.screens
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.foundation.layout.size
+import com.splittrip.app.ui.components.Avatar
+import com.splittrip.app.ui.components.AddFab
+import com.splittrip.app.R
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +30,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -62,11 +70,14 @@ fun TripsScreen(vm: AppViewModel) {
         topBar = {
             AppBar("My trips") {
                 TextButton(onClick = { joining = true }) { Text("Join") }
-                TextButton(onClick = { vm.go(Screen.Profile) }) { Text(vm.user?.name ?: "Profile") }
+                // The profile is the user's own avatar, as in most apps (a name in blue did not read as a button).
+                IconButton(onClick = { vm.go(Screen.Profile) }, modifier = Modifier.semantics { contentDescription = "Profile" }) {
+                    Avatar(vm.user?.name ?: "?", Modifier.size(36.dp).clearAndSetSemantics { })
+                }
             }
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = { creating = true }) { Text("+  New trip", fontWeight = FontWeight.Bold) }
+            AddFab("New trip") { creating = true }
         },
     ) { padding ->
         if (vm.trips.isEmpty()) {
@@ -162,7 +173,9 @@ private fun TripCard(trip: Trip, onOpen: () -> Unit, onRename: () -> Unit, onDel
                 }
             }
             Box {
-                IconButton(onClick = { menu = true }) { Text("⋮", fontSize = 20.sp) }
+                IconButton(onClick = { menu = true }) {
+                    Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "More options for ${trip.name}")
+                }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(text = { Text("Rename") }, onClick = { menu = false; onRename() })
                     DropdownMenuItem(
