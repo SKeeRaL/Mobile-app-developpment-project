@@ -105,6 +105,8 @@ data class Trip(
     val ownerUserId: String? = null,
     /** 8-character code friends type to join the trip with their own account. */
     val inviteCode: String? = null,
+    /** The signed-in user's balance in the base currency: negative = owes, positive = gets back. Null if unknown. */
+    val myNetMinor: Long? = null,
 ) {
     fun member(id: String): Member? = members.find { it.id == id }
 

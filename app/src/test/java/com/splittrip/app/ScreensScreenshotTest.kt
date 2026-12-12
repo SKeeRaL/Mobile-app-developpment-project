@@ -90,7 +90,7 @@ class ScreensScreenshotTest {
     }
 
     private companion object {
-        /** A fixed "today" (2026-12-12 12:00 UTC) so the images do not change from day to day. */
+        /** A fixed "today" (2026-12-10 12:00 UTC) so the images do not change from day to day. */
         const val NOW = 1_796_904_000_000L
         const val TIMEOUT_MS = 5_000L
     }

@@ -184,5 +184,7 @@ class AppViewModel(
     fun recordPayment(tripId: String, fromId: String, toId: String, amountMinor: Long) =
         task(onDone = { message = "Payment recorded"; settleVersion++ }) {
             repo.recordPayment(tripId, fromId, toId, amountMinor)
+            // Balances changed: refresh the list so the trip card shows the new "You owe".
+            trips = repo.trips()
         }
 }
