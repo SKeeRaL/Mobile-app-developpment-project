@@ -1,5 +1,17 @@
 package com.splittrip.app.ui.screens
 
+import java.util.Locale
+import java.time.format.DateTimeFormatter
+import java.time.ZoneOffset
+import java.time.ZoneId
+import java.time.LocalDate
+import java.time.Instant
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DatePicker
 import com.splittrip.core.TextRules.CATEGORY_MAX
 import com.splittrip.app.model.label
 import androidx.compose.foundation.layout.size
@@ -80,6 +92,9 @@ private fun ExpenseForm(vm: AppViewModel, trip: Trip, existing: Expense?) {
     var payerId by remember { mutableStateOf(existing?.payerId ?: trip.memberOf(vm.user?.id)?.id ?: trip.members.first().id) }
     var category by remember { mutableStateOf(CategoryChoice(existing?.category ?: Category.OTHER, existing?.customCategory)) }
     var namingCategory by remember { mutableStateOf(false) }
+    // The day it was spent (local noon, so the calendar day survives time zones); today for a new expense.
+    var dateMillis by remember { mutableStateOf(existing?.dateMillis ?: System.currentTimeMillis()) }
+    var pickingDate by remember { mutableStateOf(false) }
     // Built-in categories, then the ones people of this trip named themselves, then Other.
     val customs = remember(trip) {
         (trip.expenses.mapNotNull { it.customCategory } + listOfNotNull(existing?.customCategory)).distinct().sortedBy { it.lowercase() }
@@ -142,7 +157,7 @@ private fun ExpenseForm(vm: AppViewModel, trip: Trip, existing: Expense?) {
                     splitMode = mode,
                     splitValues = values.filterValues { it > 0.0 },
                     rateToBase = rate,
-                    dateMillis = existing?.dateMillis ?: System.currentTimeMillis(),
+                    dateMillis = dateMillis,
                     category = category.category,
                     customCategory = category.custom,
                 ),
@@ -195,6 +210,11 @@ private fun ExpenseForm(vm: AppViewModel, trip: Trip, existing: Expense?) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+
+            Spacer(Modifier.height(20.dp))
+            SectionLabel("Date")
+            Spacer(Modifier.height(4.dp))
+            OutlinedButton(onClick = { pickingDate = true }) { Text(dateLabel(dateMillis)) }
 
             Spacer(Modifier.height(20.dp))
             SectionLabel("Category")
@@ -280,6 +300,13 @@ private fun ExpenseForm(vm: AppViewModel, trip: Trip, existing: Expense?) {
         }
     }
 
+    if (pickingDate) {
+        ExpenseDatePicker(dateMillis, onDismiss = { pickingDate = false }) {
+            pickingDate = false
+            dateMillis = it
+        }
+    }
+
     if (namingCategory) {
         NewCategoryDialog(onDismiss = { namingCategory = false }) { name ->
             namingCategory = false
@@ -306,6 +333,47 @@ private fun ExpenseForm(vm: AppViewModel, trip: Trip, existing: Expense?) {
             },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
         )
+    }
+}
+
+/** "Today", "Yesterday" or "Tue, Dec 1". */
+private fun dateLabel(millis: Long): String {
+    val zone = ZoneId.systemDefault()
+    val day = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
+    val today = LocalDate.now(zone)
+    return when (day) {
+        today -> "Today"
+        today.minusDays(1) -> "Yesterday"
+        else -> day.format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US))
+    }
+}
+
+/** Material date picker for the day an expense was spent; future days cannot be picked. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ExpenseDatePicker(dateMillis: Long, onDismiss: () -> Unit, onPick: (Long) -> Unit) {
+    val zone = ZoneId.systemDefault()
+    // The picker works in UTC midnights; the expense keeps local noon of the same calendar day.
+    val initial = Instant.ofEpochMilli(dateMillis).atZone(zone).toLocalDate().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    val today = LocalDate.now(zone).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    val state = rememberDatePickerState(
+        initialSelectedDateMillis = initial,
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= today
+        },
+    )
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = {
+                val picked = state.selectedDateMillis ?: return@TextButton onDismiss()
+                val day = Instant.ofEpochMilli(picked).atZone(ZoneOffset.UTC).toLocalDate()
+                onPick(day.atTime(12, 0).atZone(zone).toInstant().toEpochMilli())
+            }) { Text("OK") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    ) {
+        DatePicker(state = state)
     }
 }
 
