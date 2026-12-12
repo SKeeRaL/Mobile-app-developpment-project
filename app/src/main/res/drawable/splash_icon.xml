@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Splash icon (DESIGN §5), drawn on `paper` without an icon background: the SplitMark — an ink-outlined square whose
+     lower-right half is accent blue. 240dp canvas; the 96dp square stays inside the 160dp circle the system shows. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="240dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240">
+    <path
+        android:fillColor="@color/brand_accent"
+        android:pathData="M72,168 L168,72 L168,168 Z" />
+    <path
+        android:strokeColor="@color/brand_ink"
+        android:strokeWidth="4"
+        android:pathData="M74,74 H166 V166 H74 Z" />
+</vector>

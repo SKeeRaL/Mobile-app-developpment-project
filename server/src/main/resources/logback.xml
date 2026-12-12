@@ -1,0 +1,13 @@
+<configuration>
+    <!-- Structured key=value lines; request bodies, passwords and tokens are never logged. -->
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>time=%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX,UTC} level=%level logger=%logger{20} %msg%n</pattern>
+        </encoder>
+    </appender>
+    <root level="INFO">
+        <appender-ref ref="STDOUT"/>
+    </root>
+    <logger name="io.netty" level="WARN"/>
+    <logger name="Exposed" level="WARN"/>
+</configuration>

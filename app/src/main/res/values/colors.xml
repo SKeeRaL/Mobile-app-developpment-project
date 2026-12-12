@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brand colours for resources the platform draws before Compose runs (launcher icon, splash). Same values as
+     ui/theme/Color.kt; the night variants are in values-night. -->
+<resources>
+    <color name="brand_paper">#FFFFFF</color>
+    <color name="brand_ink">#0A0A0A</color>
+    <color name="brand_accent">#3D5AFE</color>
+    <!-- DESIGN §5: the launcher icon is black in both themes. -->
+    <color name="launcher_background">#0A0A0A</color>
+</resources>

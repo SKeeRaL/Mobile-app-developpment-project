@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Français. Ton (DESIGN §4) : vouvoiement, phrases courtes, apostrophes typographiques (’), pas de point d’exclamation.
+     Espace fine insécable ( ) avant ? ! ; et %, espace insécable ( ) avant : et dans « ». -->
+<resources>
+    <string name="app_name">SplitTrip</string>
+
+    <!-- Common actions -->
+    <string name="action_back">Retour</string>
+    <string name="action_show_password">Afficher le mot de passe</string>
+    <string name="action_hide_password">Masquer le mot de passe</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="action_go_back">Revenir en arrière</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_ok">OK</string>
+    <string name="action_save">Enregistrer</string>
+
+    <!-- Errors -->
+    <string name="error_network">Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.</string>
+    <string name="error_server">Un problème est survenu sur le serveur. Réessayez dans un instant.</string>
+    <string name="error_rate_limited">Trop de tentatives. Patientez quelques minutes, puis réessayez.</string>
+    <string name="error_session_expired">Votre session a expiré. Reconnectez-vous.</string>
+    <string name="error_not_found">Élément introuvable. Il a peut-être été supprimé.</string>
+    <string name="error_forbidden">Seul l’organisateur du voyage peut faire cela. Demandez-lui d’effectuer le changement.</string>
+    <string name="error_validation">Certaines informations ne sont pas valides. Vérifiez-les et réessayez.</string>
+    <string name="error_conflict">Ces données ont changé entre-temps. Rechargez et réessayez.</string>
+
+    <!-- Welcome -->
+    <string name="welcome_label">SplitTrip</string>
+    <string name="welcome_title">Partagez les frais du voyage, équitablement.</string>
+    <string name="welcome_body">Notez ce que chacun a payé, dans n’importe quelle devise. SplitTrip calcule qui doit combien à qui, en un minimum de remboursements.</string>
+    <string name="welcome_create_account">Créer un compte</string>
+    <string name="welcome_log_in">Se connecter</string>
+
+    <!-- Auth -->
+    <string name="auth_label">Compte</string>
+    <string name="login_title">Connexion</string>
+    <string name="register_title">Créer un compte</string>
+    <string name="field_email">E-mail</string>
+    <string name="field_password">Mot de passe</string>
+    <string name="field_display_name">Votre nom</string>
+    <string name="field_password_hint">Au moins 8 caractères</string>
+    <string name="login_submit">Se connecter</string>
+    <string name="register_submit">Créer le compte</string>
+    <string name="login_switch_prompt">Pas encore de compte ?</string>
+    <string name="login_switch_action">Créer un compte</string>
+    <string name="register_switch_prompt">Déjà un compte ?</string>
+    <string name="register_switch_action">Se connecter</string>
+    <string name="error_email_invalid">Saisissez une adresse e-mail valide.</string>
+    <string name="error_password_short">Utilisez au moins 8 caractères.</string>
+    <string name="error_password_long">Ce mot de passe est trop long. Choisissez-en un plus court.</string>
+    <string name="error_required">Ce champ est obligatoire.</string>
+    <string name="error_name_invalid">Saisissez un nom de 1 à 80 caractères.</string>
+    <string name="error_login_failed">E-mail ou mot de passe incorrect. Vérifiez les deux et réessayez.</string>
+    <string name="error_email_taken">Un compte utilise déjà cet e-mail. Connectez-vous plutôt.</string>
+
+    <!-- Trips -->
+    <string name="trips_label">Vos voyages</string>
+    <string name="trips_title">Voyages</string>
+    <string name="trips_new">Nouveau voyage</string>
+    <string name="trips_join">Rejoindre avec un code</string>
+    <string name="trips_profile">Profil et réglages</string>
+    <string name="trips_empty_title">Aucun voyage pour l’instant.</string>
+    <string name="trips_empty_body">Créez un voyage et ajoutez vos compagnons de route, ou rejoignez-en un avec le code qu’un ami vous a envoyé.</string>
+    <string name="trips_error_title">Impossible de charger vos voyages.</string>
+    <string name="trip_owed_to_you">On vous doit</string>
+    <string name="trip_you_owe">Vous devez</string>
+    <string name="trip_settled">Soldé</string>
+    <plurals name="trip_people">
+        <item quantity="one">%d personne</item>
+        <item quantity="many">%d personnes</item>
+        <item quantity="other">%d personnes</item>
+    </plurals>
+    <string name="trip_subtitle">%1$s · %2$s</string>
+    <string name="trip_subtitle_stacked">%1$s\n%2$s</string>
+    <string name="trip_net_spoken">%1$s %2$s</string>
+    <string name="pattern_day_month">d MMM</string>
+    <string name="pattern_day_month_year">d MMM yyyy</string>
+
+    <!-- Balances -->
+    <string name="balance_owes">À rembourser</string>
+    <string name="balance_is_owed">À recevoir</string>
+    <string name="balance_spoken">%1$s, %2$s %3$s</string>
+    <string name="balance_spoken_settled">%1$s, %2$s</string>
+
+    <!-- New trip -->
+    <string name="new_trip_label">Nouveau voyage</string>
+    <string name="new_trip_title">Où partez-vous ?</string>
+    <string name="field_trip_name">Nom du voyage</string>
+    <string name="field_trip_name_hint">ex. Week-end à Jeju</string>
+    <string name="field_base_currency">Devise des soldes</string>
+    <string name="field_dates">Dates (facultatif)</string>
+    <string name="field_start_date">Début</string>
+    <string name="field_end_date">Fin</string>
+    <string name="date_not_set">Non définie</string>
+    <string name="action_clear_dates">Effacer les dates</string>
+    <string name="field_people">Participants</string>
+    <string name="field_add_person">Ajouter une personne</string>
+    <string name="field_add_person_hint">Nom</string>
+    <string name="action_add_person">Ajouter</string>
+    <string name="person_you">%1$s (vous)</string>
+    <string name="remove_person">Retirer %1$s</string>
+    <string name="new_trip_submit">Créer le voyage</string>
+
+    <string name="edit_trip_label">Modifier le voyage</string>
+    <string name="edit_trip_title">Infos du voyage</string>
+    <string name="edit_trip_submit">Enregistrer</string>
+    <string name="error_base_currency_locked">La devise des soldes ne peut plus changer une fois que le voyage a des dépenses ou des remboursements.</string>
+    <string name="trip_manage_label">Ce voyage</string>
+    <string name="trip_edit">Modifier le voyage</string>
+    <string name="trip_delete">Supprimer le voyage</string>
+    <string name="trip_delete_title">Supprimer « %1$s » ?</string>
+    <string name="trip_delete_body">Toutes ses dépenses et tous ses remboursements sont supprimés pour tout le monde. C’est définitif.</string>
+    <string name="trip_deleted">Voyage supprimé.</string>
+    <string name="error_trip_name">Donnez au voyage un nom de 1 à 80 caractères.</string>
+    <string name="error_person_duplicate">Ce nom est déjà dans le voyage. Choisissez-en un autre.</string>
+    <string name="error_person_too_many">Un voyage compte au maximum 50 personnes.</string>
+    <string name="error_end_before_start">La date de fin précède la date de début. Choisissez une date de fin plus tardive.</string>
+    <string name="error_dates_invalid">Ces dates ne sont pas valides. Choisissez-les à nouveau.</string>
+    <string name="error_people_invalid">Vérifiez les noms : chacun doit être différent et compter de 1 à 80 caractères.</string>
+
+    <!-- Trip screen -->
+    <string name="trip_label">Voyage · %1$s</string>
+    <string name="trip_title_unloaded">Voyage</string>
+    <string name="trip_error_title">Impossible de charger ce voyage.</string>
+    <string name="trip_gone_title">Ce voyage n’est plus disponible.</string>
+    <string name="trip_gone_message">Il a peut-être été supprimé, ou vous n’en faites plus partie.</string>
+    <string name="tab_expenses">Dépenses</string>
+    <string name="tab_balances">Soldes</string>
+    <!-- Short on purpose: the four tabs fit on one 360dp row at font scale 1.0 (they scroll above it). -->
+    <string name="tab_settle">Régler</string>
+    <string name="tab_people">Membres</string>
+
+    <!-- Expenses tab -->
+    <string name="expenses_add">Ajouter une dépense</string>
+    <string name="expenses_filter_all">Toutes</string>
+    <string name="expenses_empty_title">Aucune dépense pour l’instant.</string>
+    <string name="expenses_empty_body">Ajoutez la première : le montant, qui a payé et entre qui la partager.</string>
+    <string name="expenses_filter_empty_title">Rien dans cette catégorie.</string>
+    <string name="expenses_filter_empty_body">Choisissez une autre catégorie ou affichez toutes les dépenses.</string>
+    <string name="expense_paid_by">Payé par %1$s</string>
+    <string name="pattern_day_header">EEE d MMM</string>
+    <string name="pattern_day_header_year">EEE d MMM yyyy</string>
+    <string name="category_food">Repas</string>
+    <string name="category_transport">Transport</string>
+    <string name="category_lodging">Logement</string>
+    <string name="category_activity">Activités</string>
+    <string name="category_shopping">Achats</string>
+    <string name="category_other">Autre</string>
+
+    <!-- Balances tab -->
+    <string name="balances_total_label">Total dépensé · %1$s</string>
+    <string name="balances_label">Soldes</string>
+    <string name="balances_by_category">Par catégorie</string>
+    <string name="balances_empty_title">Aucune dépense pour l’instant.</string>
+    <string name="balances_empty_body">Les soldes apparaissent ici dès la première dépense.</string>
+    <string name="category_share_spoken">%1$s, %2$s, %3$d pour cent</string>
+    <string name="percent_value">%1$d %%</string>
+
+    <!-- Settle up tab -->
+    <plurals name="settle_headline">
+        <item quantity="one">%d remboursement suffit pour tout solder</item>
+        <item quantity="many">%d remboursements suffisent pour tout solder</item>
+        <item quantity="other">%d remboursements suffisent pour tout solder</item>
+    </plurals>
+    <plurals name="settle_saves">
+        <item quantity="one">%d remboursement de moins qu’en réglant chaque dépense séparément.</item>
+        <item quantity="many">%d remboursements de moins qu’en réglant chaque dépense séparément.</item>
+        <item quantity="other">%d remboursements de moins qu’en réglant chaque dépense séparément.</item>
+    </plurals>
+    <string name="settle_all_settled">Tout est soldé.</string>
+    <string name="settle_all_settled_body">Tout le monde est quitte. Les remboursements enregistrés restent listés ci-dessous.</string>
+    <string name="settle_nothing_title">Rien à rembourser pour l’instant.</string>
+    <string name="settle_nothing_body">Dès que des dépenses sont ajoutées, vous verrez ici le minimum de remboursements pour équilibrer les comptes.</string>
+    <string name="settle_transfer">%1$s rembourse %2$s</string>
+    <string name="settle_transfer_you_pay">Vous remboursez %1$s</string>
+    <string name="settle_transfer_pays_you">%1$s vous rembourse</string>
+    <string name="name_shortened">%1$s…</string>
+    <string name="settle_mark_paid">Marquer comme remboursé</string>
+    <string name="settle_confirm_title">Enregistrer ce remboursement ?</string>
+    <string name="settle_confirm_body">%1$s a remboursé %3$s à %2$s. Les soldes et le plan seront mis à jour.</string>
+    <string name="settle_history">Remboursements enregistrés</string>
+    <string name="settle_payment">%1$s a remboursé %2$s</string>
+    <string name="settle_delete_payment">Supprimer le remboursement</string>
+    <string name="settle_delete_title">Supprimer ce remboursement ?</string>
+    <string name="settle_delete_body">%1$s a remboursé %3$s à %2$s. Le supprimer remet ce montant dans les soldes.</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="settle_share">Partager le plan</string>
+    <string name="settle_share_title">%1$s : plan de remboursement</string>
+    <string name="settle_share_line">%1$s rembourse %3$s à %2$s</string>
+    <string name="settle_share_chooser">Partager le plan</string>
+    <string name="payment_recorded">Remboursement enregistré.</string>
+    <string name="saved_not_refreshed">Enregistré, mais les nouveaux chiffres ne se sont pas chargés. Tirez vers le bas pour actualiser avant de modifier autre chose.</string>
+    <string name="payment_deleted">Remboursement supprimé.</string>
+    <string name="error_too_many_payments">Ce voyage compte trop de remboursements. Supprimez-en d’anciens d’abord.</string>
+
+    <!-- People tab -->
+    <string name="people_invite_label">Code d’invitation</string>
+    <string name="people_invite_body">Vos amis rejoignent le voyage avec ce code, via « Rejoindre avec un code ».</string>
+    <string name="people_invite_copy">Copier</string>
+    <string name="people_invite_share">Partager</string>
+    <string name="people_invite_new">Nouveau code</string>
+    <string name="people_invite_copied">Code copié.</string>
+    <string name="people_invite_share_text">Rejoignez « %1$s » sur SplitTrip avec le code %2$s</string>
+    <string name="people_invite_spoken">Code d’invitation %1$s</string>
+    <string name="people_rotate_title">Remplacer le code d’invitation ?</string>
+    <string name="people_rotate_body">Le code actuel cessera de fonctionner. Les personnes déjà dans le voyage y restent.</string>
+    <string name="people_rotate_confirm">Remplacer</string>
+    <string name="people_label">Membres</string>
+    <string name="people_linked">A rejoint</string>
+    <string name="people_not_linked">Pas encore rejoint</string>
+    <string name="people_owner">Organisateur</string>
+    <string name="people_subtitle_owner">%1$s · %2$s</string>
+    <string name="people_rename_title">Renommer %1$s</string>
+    <string name="people_rename_field">Nom</string>
+    <string name="people_remove">Retirer du voyage</string>
+    <string name="people_remove_title">Retirer %1$s ?</string>
+    <string name="people_remove_body">Cette personne disparaît du voyage. Une personne qui a payé ou partage une dépense ne peut pas être retirée.</string>
+    <string name="people_remove_body_linked">Cette personne perd l’accès au voyage et le code d’invitation est remplacé. Une personne qui a payé ou partage une dépense ne peut pas être retirée.</string>
+    <string name="people_remove_confirm">Retirer</string>
+    <string name="person_added">Personne ajoutée.</string>
+    <string name="person_renamed">Nom modifié.</string>
+    <string name="person_removed">Personne retirée.</string>
+    <string name="invite_code_rotated">Nouveau code d’invitation prêt.</string>
+    <string name="error_person_in_use">Cette personne a payé, partage une dépense ou fait partie d’un remboursement : elle ne peut pas être retirée.</string>
+    <string name="error_person_is_owner">L’organisateur du voyage ne peut pas être retiré.</string>
+
+    <!-- Add / edit expense -->
+    <string name="expense_new_label">Nouvelle dépense</string>
+    <string name="expense_edit_label">Modifier la dépense</string>
+    <string name="expense_error_title">Impossible d’ouvrir le formulaire de dépense.</string>
+    <string name="field_amount">Montant</string>
+    <string name="field_currency_spoken">Devise : %1$s. Modifier</string>
+    <string name="currency_picker_title">Devise de cette dépense</string>
+    <string name="currency_option">%1$s · %2$s</string>
+    <string name="field_expense_title">Qu’avez-vous payé ?</string>
+    <string name="field_expense_title_hint">ex. Dîner de porc noir</string>
+    <string name="field_category">Catégorie</string>
+    <string name="field_spent_on">Date</string>
+    <string name="field_paid_by">Payé par</string>
+    <string name="field_split_between">Partagé entre</string>
+    <string name="field_split_mode">Répartition</string>
+    <string name="mode_equal">Égale</string>
+    <string name="mode_exact">Montants</string>
+    <string name="mode_percent">Pourcentages</string>
+    <string name="mode_shares">Parts</string>
+    <string name="split_input_exact">Montant pour %1$s</string>
+    <string name="split_input_percent">Pourcentage pour %1$s</string>
+    <string name="split_input_shares">Parts pour %1$s</string>
+    <string name="split_unit_percent" formatted="false">%</string>
+    <string name="split_unit_shares">×</string>
+    <string name="expense_check_fields">Certaines informations sont à corriger. Chaque problème est expliqué sous son champ, plus haut.</string>
+    <string name="split_remaining">Reste</string>
+    <string name="split_over">Excédent</string>
+    <string name="split_preview_none">Le détail par personne apparaît ici quand le total et la répartition concordent.</string>
+    <string name="field_note">Note (facultatif)</string>
+    <string name="rate_line">1 %1$s = %2$s %3$s</string>
+    <string name="percent_text">%1$s %%</string>
+    <string name="rate_source_live">taux en direct · %1$s</string>
+    <string name="rate_source_cache">dernier taux connu · %1$s</string>
+    <string name="rate_source_fallback">taux approximatif · %1$s</string>
+    <string name="rate_source_manual">votre taux</string>
+    <string name="rate_source_saved">taux enregistré avec cette dépense</string>
+    <string name="rate_unknown">Impossible de charger le taux du jour. Le serveur le fixera à l’enregistrement, ou saisissez le vôtre.</string>
+    <string name="rate_base_total">Compte pour %1$s dans les soldes</string>
+    <string name="rate_change">Modifier</string>
+    <string name="rate_dialog_title">Taux de change</string>
+    <string name="rate_dialog_field">%1$s pour 1 %2$s</string>
+    <string name="rate_dialog_use_auto">Utiliser le taux automatique</string>
+    <string name="expense_save">Enregistrer la dépense</string>
+    <string name="error_amount_invalid">Saisissez le montant, par exemple 24,50.</string>
+    <string name="error_amount_range">Ce montant est trop grand ou trop petit. Vérifiez-le et réessayez.</string>
+    <string name="error_expense_title">Indiquez de quoi il s’agit, en 1 à 120 caractères.</string>
+    <string name="error_payer_required">Choisissez qui a payé.</string>
+    <string name="error_note_long">La note doit faire moins de 500 caractères.</string>
+    <string name="error_text_invisible">Ce texte contient des caractères invisibles ou spéciaux (par exemple issus d’un copier-coller). Retapez-le.</string>
+    <string name="error_rate_invalid">Saisissez un taux supérieur à 0, avec 8 décimales au plus.</string>
+    <string name="error_split_none">Choisissez au moins une personne avec qui partager.</string>
+    <string name="error_split_input">Saisissez un nombre pour chaque personne.</string>
+    <string name="error_split_exact">La somme des montants doit être égale au total.</string>
+    <string name="error_split_percent">La somme des pourcentages doit faire 100 %.</string>
+    <string name="error_split_shares">Chaque personne doit avoir au moins 1 part.</string>
+    <string name="error_expense_changed">Quelqu’un vient de modifier cette dépense. Revenez en arrière et rouvrez-la.</string>
+    <string name="error_expense_unconfirmed">Le serveur n’a pas répondu : cette dépense est peut-être déjà enregistrée. Vérifiez la liste des dépenses avant d’enregistrer à nouveau.</string>
+    <string name="error_write_unconfirmed">Le serveur n’a pas répondu. Vérifiez sur le voyage actualisé si c’est passé avant de réessayer.</string>
+    <string name="error_trip_changed">La devise du voyage vient de changer. Revenez en arrière et réessayez.</string>
+    <string name="error_too_many_expenses">Ce voyage a atteint sa limite de 5 000 dépenses.</string>
+    <string name="error_expense_forbidden">Seuls l’auteur de cette dépense et l’organisateur du voyage peuvent la modifier.</string>
+
+    <!-- Expense detail -->
+    <string name="detail_label">Dépense · %1$s</string>
+    <string name="detail_error_title">Impossible de charger cette dépense.</string>
+    <string name="detail_base_amount">Compte pour %1$s dans les soldes</string>
+    <string name="detail_split">Répartition</string>
+    <string name="detail_shares">Montant par personne</string>
+    <string name="detail_note">Note</string>
+    <string name="detail_rate">Taux de change</string>
+    <string name="detail_rate_kept">%1$s, conservé avec cette dépense</string>
+    <string name="rate_kind_live">Taux en direct</string>
+    <string name="rate_kind_cache">Dernier taux connu</string>
+    <string name="rate_kind_fallback">Taux approximatif</string>
+    <string name="rate_kind_manual">Taux saisi à la main</string>
+    <plurals name="detail_input_shares">
+        <item quantity="one">%d part</item>
+        <item quantity="many">%d parts</item>
+        <item quantity="other">%d parts</item>
+    </plurals>
+    <string name="detail_edit">Modifier la dépense</string>
+    <string name="detail_delete">Supprimer la dépense</string>
+    <string name="detail_delete_title">Supprimer cette dépense ?</string>
+    <string name="detail_delete_body">%1$s, %2$s. Les soldes de chacun seront mis à jour. Cette action est définitive.</string>
+    <string name="detail_read_only">Seuls l’auteur de cette dépense et l’organisateur du voyage peuvent la modifier.</string>
+
+    <!-- Join -->
+    <string name="join_label">Rejoindre un voyage</string>
+    <string name="join_title">Saisissez le code d’invitation</string>
+    <string name="field_join_code">Code d’invitation</string>
+    <string name="field_join_code_hint">8 lettres et chiffres</string>
+    <string name="join_find">Trouver le voyage</string>
+    <string name="join_submit">Rejoindre le voyage</string>
+    <string name="join_open">Ouvrir le voyage</string>
+    <string name="join_who">Qui êtes-vous dans ce voyage ?</string>
+    <string name="join_new">Je ne suis pas dans la liste</string>
+    <string name="join_new_body">Votre nom sera ajouté au voyage comme nouvelle personne.</string>
+    <string name="join_already_in">Vous faites déjà partie de ce voyage.</string>
+    <string name="join_trip_meta">%1$s · %2$s</string>
+    <string name="error_join_code_format">Un code d’invitation compte 8 lettres et chiffres. Vérifiez-le et réessayez.</string>
+    <string name="error_join_code_unknown">Aucun voyage n’utilise ce code. Vérifiez-le auprès de la personne qui vous l’a envoyé.</string>
+    <string name="error_join_choose">Indiquez qui vous êtes, ou « Je ne suis pas dans la liste ».</string>
+    <string name="error_join_taken">Quelqu’un vient de prendre cette place. Choisissez à nouveau.</string>
+    <string name="error_join_already_member">Vous faites déjà partie de ce voyage sous un autre nom.</string>
+
+    <!-- Profile -->
+    <string name="profile_label">Profil</string>
+    <string name="profile_log_out">Se déconnecter</string>
+    <string name="profile_account">Compte</string>
+    <string name="profile_save_name">Enregistrer le nom</string>
+    <string name="profile_name_saved">Nom enregistré.</string>
+    <string name="profile_language">Langue</string>
+    <string name="language_system">Système</string>
+    <string name="profile_theme">Thème</string>
+    <string name="theme_system">Système</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="profile_password">Changer de mot de passe</string>
+    <string name="profile_password_title">Changer votre mot de passe</string>
+    <string name="profile_password_body">Les autres téléphones connectés à ce compte seront déconnectés.</string>
+    <string name="field_current_password">Mot de passe actuel</string>
+    <string name="field_new_password">Nouveau mot de passe</string>
+    <string name="profile_password_changed">Mot de passe modifié.</string>
+    <string name="profile_delete">Supprimer le compte</string>
+    <string name="profile_delete_title">Supprimer votre compte ?</string>
+    <string name="profile_delete_body">Votre nom reste sur les voyages partagés, pour que les soldes restent justes. Les voyages que vous organisez passent à un autre membre, ou sont supprimés si personne d’autre ne les a rejoints. Saisissez votre adresse e-mail et votre mot de passe pour confirmer.</string>
+    <string name="field_confirm_email">Votre adresse e-mail</string>
+    <string name="profile_delete_confirm">Supprimer le compte</string>
+    <string name="error_delete_email">Ce n’est pas l’adresse e-mail de ce compte.</string>
+    <string name="error_password_wrong">Ce mot de passe est incorrect. Réessayez.</string>
+
+    <string name="money_spoken_minus">moins %1$s</string>
+    <string name="money_spoken_plus">plus %1$s</string>
+    <plurals name="currency_krw">
+        <item quantity="one">%1$s won</item>
+        <item quantity="many">%1$s de wons</item>
+        <item quantity="other">%1$s wons</item>
+    </plurals>
+    <plurals name="currency_jpy">
+        <item quantity="one">%1$s yen</item>
+        <item quantity="many">%1$s de yens</item>
+        <item quantity="other">%1$s yens</item>
+    </plurals>
+    <plurals name="currency_usd">
+        <item quantity="one">%1$s dollar américain</item>
+        <item quantity="many">%1$s de dollars américains</item>
+        <item quantity="other">%1$s dollars américains</item>
+    </plurals>
+    <plurals name="currency_eur">
+        <item quantity="one">%1$s euro</item>
+        <item quantity="many">%1$s d’euros</item>
+        <item quantity="other">%1$s euros</item>
+    </plurals>
+    <plurals name="currency_gbp">
+        <item quantity="one">%1$s livre sterling</item>
+        <item quantity="many">%1$s de livres sterling</item>
+        <item quantity="other">%1$s livres sterling</item>
+    </plurals>
+    <plurals name="currency_cny">
+        <item quantity="one">%1$s yuan</item>
+        <item quantity="many">%1$s de yuans</item>
+        <item quantity="other">%1$s yuans</item>
+    </plurals>
+</resources>
