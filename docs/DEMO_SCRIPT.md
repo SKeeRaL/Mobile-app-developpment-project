@@ -69,11 +69,11 @@ Click path. What to **say** is in quotes; what to **show** is in the right colum
 
 | # | Click | Say | Point at |
 |---|---|---|---|
-| 1 | Trips list (already open). | "These are Erwan's trips, loaded from our server, with the total spent in each trip's currency." | The Jeju card: ₩210,000, 3 people · 3 expenses. |
-| 2 | Tap **Jeju weekend** (Expenses tab). | "Three expenses: I paid the taxi, Noah the dinner, 리쥔이 the hotel, all split equally." | "Erwan paid · Equal split · date" under each title. |
+| 1 | Trips list (already open). | "These are Erwan's trips, loaded from our server. Each card shows the total and where I stand." | The Jeju card: ₩210,000 and *You owe ₩40,000*. |
+| 2 | Tap **Jeju weekend** (Expenses tab). | "Three expenses, by day: I paid the taxi, Noah the dinner, 리쥔이 the hotel, all split equally." | Day headers with the day's total, "Erwan paid · Transport · Equal split". |
 | 3 | **Settle up** tab, top half. | (Erwan) "₩210,000 in total. I owe 40,000, Noah owes 10,000, 리쥔이 gets back 50,000." | The three balances, each with a word: *owes* / *gets back*. |
 | 4 | **Settle up**, bottom half. | (Erwan) "Paying expense by expense would take **six** transfers. Our algorithm finds the minimum: **two**. It splits people into the largest number of groups that cancel out, which is provably minimal. The exact search runs for up to 12 people with a balance, which is any real trip." | WHO PAYS WHOM, "2 payments instead of 6". |
-| 5 | **Expenses** → **Add expense**. Title `Museum tickets` · amount `24` · currency **EUR** · category *Activity* · paid by **Erwan** · split **Percent**: Erwan `50`, Noah `25`, 리쥔이 `25`. | (Erwan) "Shares update **while I type**: the preview runs the same Kotlin module as the server. Foreign amounts are converted with today's rate, saved with the expense." | Per-person shares in the right column; the error line until the percentages add up to 100. |
+| 5 | **Expenses** → **Add expense**. Title `Museum tickets` · amount `24` · currency **EUR** · category *Activity* (or *New category* → `Museums`, to show custom categories) · paid by **Erwan** · split **Percent**: Erwan `50`, Noah `25`, 리쥔이 `25`. | (Erwan) "Shares update **while I type**: the preview runs the same Kotlin module as the server. Foreign amounts are converted with today's rate, saved with the expense." | Per-person shares in the right column; the error line until the percentages add up to 100. |
 | 6 | **Add expense**. | "The server stores €24, the converted amount and the rate it was saved with, for good. If the euro moves tomorrow, this debt does not." | The new row: €24.00 with "≈ ₩…" under it. |
 | 7 | **Settle up**. | "The plan updated from the server: still the minimum number of payments." | New amounts. |
 | 8 | **Mark as paid** on "Erwan → 리쥔이" → confirm. | "Recording a payment changes the balances, and the plan shrinks." | Toast "Payment recorded", the shorter plan. |

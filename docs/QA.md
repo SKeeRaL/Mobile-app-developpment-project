@@ -18,10 +18,10 @@ the composables, which `ScreensScreenshotTest` renders).
 | # | Do | Expect |
 |---|---|---|
 | 1 | Open the app. | Sign-in screen: "Split**Trip**" (Trip in blue), *Welcome back*, Email, Password, *Sign in*, *New here? Create an account*. |
-| 2 | *Create an account*: name `Erwan`, a new email (e.g. `erwan+qa@demo.splittrip`), password `demo-1234`, home currency **₩ KRW**, *Sign up*. | *My trips* with "No trips yet", *Join* and *Erwan* top right, *+ New trip*. |
+| 2 | *Create an account*: name `Erwan`, a new email (e.g. `erwan+qa@demo.splittrip`), password `demo-1234`, home currency **₩ KRW**, *Sign up*. | *My trips* with "No trips yet", *Join* and the avatar "E" top right, *+ New trip*. |
 | 3 | *+ New trip*: name `Jeju weekend`, settle up in **₩ KRW**, *Save*. | The trip opens on **Expenses**: "No expenses yet". **People** lists Erwan only, with the INVITE CODE card. |
 | 4 | **People** → *+ Invite*: `Noah`, *Add*; again for `리쥔이`. | Both listed with "No account yet" and *Remove*. |
-| 5 | **Expenses** → *+ Add expense*: `Taxi from the airport`, `30000`, ₩ KRW, *Transport*, paid by **Erwan**, *Equal*, everyone ticked. | ₩10,000 shown next to each person while typing. *Add expense* returns to the list: "Erwan paid · Equal split · today". |
+| 5 | **Expenses** → *+ Add expense*: `Taxi from the airport`, `30000`, ₩ KRW, *Transport*, paid by **Erwan**, *Equal*, everyone ticked. | ₩10,000 shown next to each person while typing; *Date* says Today. *Add expense* returns to the list under today's header: "Erwan paid · Transport · Equal split". |
 | 6 | *Add expense*: `Black pork dinner`, `60000`, *Food*, paid by **Noah**, equal. | ₩20,000 each in the preview. |
 | 7 | *Add expense*: `Hotel by the sea`, `120000`, *Lodging*, paid by **리쥔이**, equal. | Total spent **₩210,000**, 3 expenses. |
 | 8 | **Settle up**. | BALANCES IN KRW: 리쥔이 *gets back ₩50,000*, Noah *owes ₩10,000*, Erwan *owes ₩40,000*. WHO PAYS WHOM: Erwan → 리쥔이 ₩40,000, Noah → 리쥔이 ₩10,000. "2 payments instead of 6 …". |
@@ -32,7 +32,11 @@ the composables, which `ScreensScreenshotTest` renders).
 
 ## Also check before a demo (2 minutes)
 - Dark theme: switch the phone to dark mode; every screen follows (the app follows the system theme).
-- Profile: change the name, *Save*: "Profile saved"; the name appears top right on *My trips*.
+- Profile (avatar top right): change the name, *Save*: "Profile saved"; the avatar's initial follows.
+- *My trips*: each card says *You owe* / *You get back* / *Settled* for the signed-in user.
+- Expense form: *New category* → `Coffee` → *Add*: the chip is selected and offered on the next expense of the trip
+  (also to the other members). *Date* → pick yesterday: the expense moves under yesterday's header; future days are greyed.
+- Two phones on the same trip: add an expense on one, pull down on the other: it appears, and Settle up updates.
 - Kill the server, then pull an action (e.g. *Add expense*): an error line says the server can't be reached; restart it
   and the same action works.
 - Seeded trips (sign in as `erwan@demo.splittrip`): **Jeju weekend** shows −40,000 / −10,000 / +50,000 and a 2-payment

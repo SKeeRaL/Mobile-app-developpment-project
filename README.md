@@ -19,6 +19,8 @@ Course project — Chung-Ang University, *Application Development for Mobile Com
   converted once with a rate snapshot (automatic from a public exchange-rate API, or typed by hand).
 - Balances per person and a **settle-up plan with the minimum number of payments**
   (the Jeju demo: 2 payments instead of 6). Payments can be marked as paid and the plan updates.
+- Each trip card says where you stand ("You owe ₩40,000"); expenses are grouped by day with their category, and users
+  can name their own categories; pull down to see what friends changed on their phones.
 - Light and dark theme (follows the system). The interface is in English.
 
 ## Architecture
