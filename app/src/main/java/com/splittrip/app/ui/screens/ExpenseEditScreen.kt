@@ -1,5 +1,12 @@
 package com.splittrip.app.ui.screens
 
+import com.splittrip.core.TextRules.CATEGORY_MAX
+import com.splittrip.app.model.label
+import androidx.compose.foundation.layout.size
+import com.splittrip.app.R
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.Icon
+import androidx.compose.material3.AssistChip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -71,7 +78,16 @@ private fun ExpenseForm(vm: AppViewModel, trip: Trip, existing: Expense?) {
     var currency by remember { mutableStateOf(existing?.currency ?: trip.baseCurrency) }
     var amountText by remember { mutableStateOf(existing?.let { it.currency.toInput(it.amountMinor) } ?: "") }
     var payerId by remember { mutableStateOf(existing?.payerId ?: trip.memberOf(vm.user?.id)?.id ?: trip.members.first().id) }
-    var category by remember { mutableStateOf(existing?.category ?: Category.OTHER) }
+    var category by remember { mutableStateOf(CategoryChoice(existing?.category ?: Category.OTHER, existing?.customCategory)) }
+    var namingCategory by remember { mutableStateOf(false) }
+    // Built-in categories, then the ones people of this trip named themselves, then Other.
+    val customs = remember(trip) {
+        (trip.expenses.mapNotNull { it.customCategory } + listOfNotNull(existing?.customCategory)).distinct().sortedBy { it.lowercase() }
+    }
+    var addedCustoms by remember { mutableStateOf(emptyList<String>()) }
+    val categoryOptions = Category.entries.filter { it != Category.OTHER }.map { CategoryChoice(it, null) } +
+        (customs + addedCustoms).distinct().map { CategoryChoice(Category.OTHER, it) } +
+        CategoryChoice(Category.OTHER, null)
     var mode by remember { mutableStateOf(existing?.splitMode ?: SplitMode.EQUAL) }
     var confirmDelete by remember { mutableStateOf(false) }
     var formError by remember { mutableStateOf<String?>(null) }
@@ -127,7 +143,8 @@ private fun ExpenseForm(vm: AppViewModel, trip: Trip, existing: Expense?) {
                     splitValues = values.filterValues { it > 0.0 },
                     rateToBase = rate,
                     dateMillis = existing?.dateMillis ?: System.currentTimeMillis(),
-                    category = category,
+                    category = category.category,
+                    customCategory = category.custom,
                 ),
             )
         }
@@ -182,7 +199,16 @@ private fun ExpenseForm(vm: AppViewModel, trip: Trip, existing: Expense?) {
             Spacer(Modifier.height(20.dp))
             SectionLabel("Category")
             Spacer(Modifier.height(8.dp))
-            ChoiceChips(Category.entries.toList(), category, { categoryLabel(it) }) { category = it }
+            ChoiceChips(
+                categoryOptions, category, { it.custom ?: it.category.label },
+                trailing = {
+                    AssistChip(
+                        onClick = { namingCategory = true },
+                        label = { Text("New category") },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null, Modifier.size(18.dp)) },
+                    )
+                },
+            ) { category = it }
 
             Spacer(Modifier.height(20.dp))
             SectionLabel("Paid by")
@@ -254,6 +280,20 @@ private fun ExpenseForm(vm: AppViewModel, trip: Trip, existing: Expense?) {
         }
     }
 
+    if (namingCategory) {
+        NewCategoryDialog(onDismiss = { namingCategory = false }) { name ->
+            namingCategory = false
+            // Same name as an existing category (any case): select that one instead of adding a twin.
+            val builtIn = Category.entries.firstOrNull { it.label.equals(name, ignoreCase = true) }
+            val known = (customs + addedCustoms).firstOrNull { it.equals(name, ignoreCase = true) }
+            category = when {
+                builtIn != null -> CategoryChoice(builtIn, null)
+                known != null -> CategoryChoice(Category.OTHER, known)
+                else -> CategoryChoice(Category.OTHER, name).also { addedCustoms = addedCustoms + name }
+            }
+        }
+    }
+
     if (confirmDelete && existing != null) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
@@ -269,13 +309,30 @@ private fun ExpenseForm(vm: AppViewModel, trip: Trip, existing: Expense?) {
     }
 }
 
-private fun categoryLabel(c: Category): String = when (c) {
-    Category.FOOD -> "Food"
-    Category.TRANSPORT -> "Transport"
-    Category.LODGING -> "Lodging"
-    Category.ACTIVITY -> "Activity"
-    Category.SHOPPING -> "Shopping"
-    Category.OTHER -> "Other"
+/** A built-in category, or one the users named ([custom], stored as a refinement of OTHER). */
+private data class CategoryChoice(val category: Category, val custom: String?)
+
+@Composable
+private fun NewCategoryDialog(onDismiss: () -> Unit, onAdd: (String) -> Unit) {
+    var name by remember { mutableStateOf("") }
+    val trimmed = name.trim()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("New category") },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { if (it.length <= CATEGORY_MAX) name = it },
+                label = { Text("Name") },
+                placeholder = { Text("e.g. Coffee, Souvenirs") },
+                supportingText = { Text("Everyone in the trip can use it.") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = { TextButton(onClick = { onAdd(trimmed) }, enabled = trimmed.isNotEmpty()) { Text("Add") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }
 
 private fun trimNumber(v: Double): String = if (v == v.toLong().toDouble()) v.toLong().toString() else v.toString()

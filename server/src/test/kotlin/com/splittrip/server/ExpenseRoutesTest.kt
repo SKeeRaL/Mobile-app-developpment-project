@@ -216,6 +216,34 @@ class ExpenseRoutesTest {
     }
 
     @Test
+    fun `a custom category refines OTHER and is kept, edited and validated`() = withServer(dir) { _, client ->
+        val t = client.sharedTrip()
+        val coffee = equalExpense("Latte", 5_500, t.ownerPid, t.allPids, category = Category.OTHER).copy(customCategory = "  Coffee ")
+        val created = client.addExpense(t.owner.token, t.trip.id, coffee)
+        assertEquals(Category.OTHER, created.category)
+        assertEquals("Coffee", created.customCategory)
+        assertEquals("Coffee", client.getWith("${t.base}/expenses/${created.id}", t.third.token).ok<ExpenseDto>().customCategory)
+        // Without one, the field stays absent (older apps keep working).
+        assertEquals(null, client.addExpense(t.owner.token, t.trip.id, equalExpense("Bus", 1_500, t.ownerPid, t.allPids)).customCategory)
+
+        val renamed = client.sendJson(HttpMethod.Put, "${t.base}/expenses/${created.id}", coffee.copy(customCategory = "Cafés"), t.owner.token).ok<ExpenseDto>()
+        assertEquals("Cafés", renamed.customCategory)
+        val cleared = client.sendJson(HttpMethod.Put, "${t.base}/expenses/${created.id}", coffee.copy(category = Category.FOOD, customCategory = null), t.owner.token)
+            .ok<ExpenseDto>()
+        assertEquals(Category.FOOD, cleared.category)
+        assertEquals(null, cleared.customCategory)
+
+        suspend fun rejects(request: com.splittrip.core.api.ExpenseRequest) {
+            val error = client.postJson("${t.base}/expenses", request, t.owner.token).assertError(HttpStatusCode.BadRequest, "VALIDATION")
+            assertEquals(setOf("customCategory"), error.error.fields!!.keys, "for $request")
+        }
+        rejects(coffee.copy(customCategory = " "))
+        rejects(coffee.copy(customCategory = "x".repeat(31)))
+        rejects(coffee.copy(customCategory = "Tab\tname"))
+        rejects(coffee.copy(category = Category.FOOD))
+    }
+
+    @Test
     fun `converted shares distribute the leftover base units by largest remainder`() = withServer(dir) { _, client ->
         val t = client.sharedTrip(baseCurrency = Currency.EUR)
         // 1 000 JPY at 0.00533333 EUR = 5.33 EUR. JPY shares 334/333/333 (extra yen to the smallest id); base 533 cents:

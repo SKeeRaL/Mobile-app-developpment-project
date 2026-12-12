@@ -1,5 +1,6 @@
 package com.splittrip.server.expenses
 
+import com.splittrip.core.Category
 import com.splittrip.core.Currency
 import com.splittrip.core.ExpenseCalculator
 import com.splittrip.core.RateConverter
@@ -111,15 +112,27 @@ class ExpenseService(private val db: Database, private val rates: RateService, p
     }
 
     /** A request that passed every check that needs no database. */
-    private class CheckedRequest(val title: String, val note: String?, val spec: SplitSpec, val rateOverride: BigDecimal?)
+    private class CheckedRequest(
+        val title: String,
+        val note: String?,
+        val spec: SplitSpec,
+        val rateOverride: BigDecimal?,
+        val customCategory: String?,
+    )
 
     private fun checkRequest(request: ExpenseRequest): CheckedRequest {
         val title = request.title.trim()
         val note = request.note?.trim()?.takeIf { it.isNotEmpty() }
+        val customCategory = request.customCategory?.trim()
         val rateOverride = request.rateOverride?.trim()?.let(RateConverter::parseRate)
         val spec = SplitCalculator.specOf(request.mode, request.splits.map { it.participantId to it.value })
         validate {
             check(Limits.isName(title, Limits.TITLE_MAX), "title", "Enter a title of 1 to ${Limits.TITLE_MAX} characters")
+            check(
+                customCategory == null || Limits.isName(customCategory, Limits.CATEGORY_MAX),
+                "customCategory", "Name the category in 1 to ${Limits.CATEGORY_MAX} characters",
+            )
+            check(customCategory == null || request.category == Category.OTHER, "customCategory", "A custom category goes with the category OTHER")
             check(note == null || Limits.isNoteLength(note), "note", "Notes have at most ${Limits.NOTE_MAX} characters")
             check(note == null || Limits.isNoteText(note), "note", "Notes cannot contain control characters")
             check(Limits.parseDate(request.spentOn) != null, "spentOn", "Use the format yyyy-MM-dd")
@@ -129,7 +142,7 @@ class ExpenseService(private val db: Database, private val rates: RateService, p
             check(request.splits.all { isId(it.participantId) }, "splits", "Unknown person")
             spec.errorOrNull()?.let { check(false, it.field, it.describe()) }
         }
-        return CheckedRequest(title, note, (spec as Validated.Valid).value, rateOverride?.normalizedRate())
+        return CheckedRequest(title, note, (spec as Validated.Valid).value, rateOverride?.normalizedRate(), customCategory)
     }
 
     private fun build(
@@ -171,6 +184,7 @@ class ExpenseService(private val db: Database, private val rates: RateService, p
             createdByUserId = createdByUserId,
             createdAt = createdAt,
             updatedAt = updatedAt,
+            customCategory = input.customCategory,
         )
     }
 

@@ -108,6 +108,8 @@ object Migrations {
         ),
         // v2 — token version: bumped on password change so older JWTs stop working (DECISIONS D-026).
         listOf("ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0"),
+        // v3 — categories named by the users, refining OTHER (DECISIONS D-067).
+        listOf("ALTER TABLE expenses ADD COLUMN custom_category TEXT"),
     )
 
     val latestVersion: Int get() = all.size

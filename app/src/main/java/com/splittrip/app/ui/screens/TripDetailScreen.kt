@@ -2,6 +2,7 @@
 
 package com.splittrip.app.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import com.splittrip.app.ui.components.AddFab
 import androidx.compose.foundation.clickable
@@ -141,10 +142,26 @@ private fun ExpensesTab(trip: Trip, onOpen: (Expense) -> Unit) {
             item { Box(Modifier.fillParentMaxSize()) { EmptyState("No expenses yet", "Tap “Add expense” for the first taxi, meal or hotel.") } }
             return@LazyColumn
         }
-        items(trip.expenses.sortedByDescending { it.dateMillis }, key = { it.id }) { e ->
-            ExpenseRow(trip, e) { onOpen(e) }
-            HorizontalDivider(Modifier.padding(start = 72.dp))
+        // Newest day first, one header per day with what was spent that day.
+        val days = trip.expenses.sortedByDescending { it.dateMillis }.groupBy { it.dayLabel }
+        days.forEach { (day, expenses) ->
+            item(key = "day-$day") { DayHeader(day, trip.baseCurrency.format(expenses.sumOf { trip.baseMinorOf(it) })) }
+            items(expenses, key = { it.id }) { e ->
+                ExpenseRow(trip, e) { onOpen(e) }
+                HorizontalDivider(Modifier.padding(start = 72.dp))
+            }
         }
+    }
+}
+
+@Composable
+private fun DayHeader(day: String, total: String) {
+    Row(
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SectionLabel(day, Modifier.weight(1f))
+        Text(total, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -160,7 +177,7 @@ private fun ExpenseRow(trip: Trip, e: Expense, onClick: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(e.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(
-                "$payer paid · ${e.splitMode.label} split · ${e.dateLabel}",
+                "$payer paid · ${e.categoryName} · ${e.splitMode.label} split",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

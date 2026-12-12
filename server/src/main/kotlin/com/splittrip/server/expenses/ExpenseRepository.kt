@@ -79,6 +79,7 @@ object ExpenseRepository {
         row[ExpensesTable.mode] = expense.mode.name
         row[ExpensesTable.spentOn] = expense.spentOn
         row[ExpensesTable.note] = expense.note
+        row[ExpensesTable.customCategory] = expense.customCategory
         row[ExpensesTable.updatedAt] = expense.updatedAt
     }
 
@@ -117,5 +118,6 @@ object ExpenseRepository {
         createdByUserId = this[ExpensesTable.createdByUserId],
         createdAt = this[ExpensesTable.createdAt],
         updatedAt = this[ExpensesTable.updatedAt],
+        customCategory = this[ExpensesTable.customCategory],
     )
 }

@@ -81,7 +81,9 @@ class ScreensScreenshotTest {
         settle()
         compose.onNodeWithText("What was it?").performTextInput("Museum tickets")
         compose.onNodeWithText("Amount").performTextInput("45000")
-        compose.onNodeWithText("Activity").performClick()
+        // A category named by the users (seeded on the dinner). Dialogs do not settle in Robolectric at this window
+        // size, so the "New category" dialog itself is not captured.
+        compose.onNodeWithText("Street food").performClick()
         shot("expense_add")
 
         vm.back()

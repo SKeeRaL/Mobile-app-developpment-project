@@ -226,6 +226,7 @@ class ApiRepository(
             dateMillis = LocalDate.parse(spentOn).atTime(12, 0).atZone(zone).toInstant().toEpochMilli(),
             category = category,
             baseAmountMinor = baseAmountMinor,
+            customCategory = customCategory,
         )
     }
 
@@ -241,6 +242,7 @@ class ApiRepository(
             mode = com.splittrip.core.SplitMode.valueOf(splitMode.name),
             splits = inputs.map { (id, value) -> SplitInputDto(id, value) },
             spentOn = Instant.ofEpochMilli(dateMillis).atZone(zone).toLocalDate().toString(),
+            customCategory = customCategory,
         )
     }
 
