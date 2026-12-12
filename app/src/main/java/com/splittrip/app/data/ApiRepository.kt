@@ -177,7 +177,7 @@ class ApiRepository(
     // ----- Conversions -----
 
     /** The trip, its expenses and the signed-in user's balance (for the trips list), read together. */
-    private suspend fun trip(tripId: String): Trip = coroutineScope {
+    override suspend fun trip(tripId: String): Trip = coroutineScope {
         val detail = async { api.trip(tripId).orThrow() }
         val expenses = async { api.expenses(tripId).orThrow() }
         val balances = async { api.balances(tripId).orThrow() }
