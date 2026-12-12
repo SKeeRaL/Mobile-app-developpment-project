@@ -2,6 +2,7 @@
 
 package com.splittrip.app.ui.screens
 
+import com.splittrip.app.ui.components.AddFab
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +23,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -80,12 +80,8 @@ fun TripDetailScreen(vm: AppViewModel, tripId: String) {
         topBar = { AppBar(trip.name, onBack = { vm.back() }) },
         floatingActionButton = {
             when (tab) {
-                0 -> ExtendedFloatingActionButton(onClick = { vm.go(Screen.EditExpense(trip.id, null)) }) {
-                    Text("+  Add expense", fontWeight = FontWeight.Bold)
-                }
-                1 -> ExtendedFloatingActionButton(onClick = { inviting = true }) {
-                    Text("+  Invite", fontWeight = FontWeight.Bold)
-                }
+                0 -> AddFab("Add expense") { vm.go(Screen.EditExpense(trip.id, null)) }
+                1 -> AddFab("Invite") { inviting = true }
             }
         },
     ) { padding ->
