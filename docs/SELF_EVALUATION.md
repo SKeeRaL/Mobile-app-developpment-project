@@ -129,6 +129,8 @@ An independent code review and UI review of the whole branch ran after `STATUS: 
 - **Still unverified on a device**: everything in 6.1.
 
 ### 6.5 After merging 리쥔이's UI (2026-12-12, D-062)
+Added back on top of 리쥔이's screens afterwards (D-063 to D-068): the user's balance on each trip card, real icons,
+pull to refresh, expenses grouped by day with their category, categories named by the users, the day of an expense.
 Not in the app any more (the server still supports the ones marked *server*): Korean and French; TalkBack labels for
 amounts; the Balances tab with bars and the spending-by-category summary (*server*: `/summary`); the expense detail
 screen with the stored rate and its source; trip dates (*server*); typing a rate by hand (*server*: `rateOverride`);

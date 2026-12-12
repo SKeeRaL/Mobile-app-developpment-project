@@ -133,6 +133,10 @@ class ApiRepositoryServerTest {
             museum.copy(id = "", title = "Coffee", amountMinor = 900, splitMode = SplitMode.EQUAL, splitValues = mapOf(e to 1.0), category = Category.OTHER, customCategory = "Coffee"),
         ).expenses.single { it.title == "Coffee" }
         assertEquals("Coffee", coffee.categoryName)
+        // The day picked on the form is the day the server stores (local noon in Seoul → 2026-11-28).
+        val nov28 = java.time.LocalDate.of(2026, 11, 28).atTime(12, 0).atZone(ZoneId.of("Asia/Seoul")).toInstant().toEpochMilli()
+        val dated = repo.saveExpense(jeju.id, coffee.copy(dateMillis = nov28)).expenses.single { it.id == coffee.id }
+        assertEquals(nov28, dated.dateMillis)
         repo.deleteExpense(jeju.id, coffee.id)
         assertEquals(255_000L, afterAdd.totalBaseMinor)
 
