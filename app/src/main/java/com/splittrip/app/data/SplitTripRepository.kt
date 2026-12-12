@@ -26,6 +26,8 @@ interface SplitTripRepository {
 
     // Trips (CRUD)
     suspend fun trips(): List<Trip>
+    /** One trip, fresh from the server (pull to refresh). */
+    suspend fun trip(tripId: String): Trip
     suspend fun createTrip(name: String, baseCurrency: Currency): Trip
     suspend fun renameTrip(tripId: String, name: String): Trip
     suspend fun deleteTrip(tripId: String)

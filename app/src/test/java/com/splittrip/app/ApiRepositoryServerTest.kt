@@ -173,6 +173,12 @@ class ApiRepositoryServerTest {
         assertEquals(4, other.joinTrip(created.inviteCode!!).members.size.also { assertNotNull(other.trips().single().memberOf(otherUser.id)) })
         assertEquals(listOf("Tokyo week"), friend.trips().map { it.name })
 
+        // An expense added on Hana's phone appears on the owner's after a refresh (pull to refresh).
+        val hanaPlace = joined.memberOf(friendUser.id)!!.id
+        friend.saveExpense(created.id, Expense("", "Ramen", 1_200, Currency.JPY, hanaPlace, SplitMode.EQUAL, mapOf(hanaPlace to 1.0), 1.0, System.currentTimeMillis()))
+        assertEquals(listOf("Ramen"), owner.trip(created.id).expenses.map { it.title })
+        assertEquals(0L, owner.trip(created.id).myNetMinor)
+
         // Members are removed by the owner only.
         assertFailsWith<IllegalStateException> { friend.removeMember(created.id, min.id) }
         assertEquals(3, owner.removeMember(created.id, min.id).members.size)

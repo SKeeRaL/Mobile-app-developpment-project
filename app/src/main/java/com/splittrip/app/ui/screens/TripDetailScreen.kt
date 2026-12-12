@@ -2,6 +2,7 @@
 
 package com.splittrip.app.ui.screens
 
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import com.splittrip.app.ui.components.AddFab
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -93,10 +94,17 @@ fun TripDetailScreen(vm: AppViewModel, tripId: String) {
                 }
             }
             ErrorText(vm.error?.let { "  $it" })
-            when (tab) {
-                0 -> ExpensesTab(trip) { vm.go(Screen.EditExpense(trip.id, it.id)) }
-                1 -> PeopleTab(trip, vm.user?.id) { vm.removeMember(trip.id, it.id) }
-                else -> SettleTab(vm, trip)
+            // Pull down on any tab to get what others changed on their phones.
+            PullToRefreshBox(
+                isRefreshing = vm.refreshing,
+                onRefresh = { vm.refreshTrip(trip.id) },
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                when (tab) {
+                    0 -> ExpensesTab(trip) { vm.go(Screen.EditExpense(trip.id, it.id)) }
+                    1 -> PeopleTab(trip, vm.user?.id) { vm.removeMember(trip.id, it.id) }
+                    else -> SettleTab(vm, trip)
+                }
             }
         }
     }
@@ -127,11 +135,12 @@ private fun Summary(trip: Trip, myId: String?) {
 
 @Composable
 private fun ExpensesTab(trip: Trip, onOpen: (Expense) -> Unit) {
-    if (trip.expenses.isEmpty()) {
-        EmptyState("No expenses yet", "Tap “Add expense” for the first taxi, meal or hotel.")
-        return
-    }
-    LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+        if (trip.expenses.isEmpty()) {
+            // Inside the list, so that pull to refresh also works when there is nothing yet.
+            item { Box(Modifier.fillParentMaxSize()) { EmptyState("No expenses yet", "Tap “Add expense” for the first taxi, meal or hotel.") } }
+            return@LazyColumn
+        }
         items(trip.expenses.sortedByDescending { it.dateMillis }, key = { it.id }) { e ->
             ExpenseRow(trip, e) { onOpen(e) }
             HorizontalDivider(Modifier.padding(start = 72.dp))

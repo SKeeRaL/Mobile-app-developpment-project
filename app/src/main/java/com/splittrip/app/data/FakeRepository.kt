@@ -127,6 +127,11 @@ class FakeRepository(
         return trips.filter { t -> t.members.any { it.userId == user.id } }.map(::withNet)
     }
 
+    override suspend fun trip(tripId: String): Trip {
+        network()
+        return withNet(trips[tripIndex(tripId)])
+    }
+
     override suspend fun createTrip(name: String, baseCurrency: Currency): Trip {
         network()
         val user = me()

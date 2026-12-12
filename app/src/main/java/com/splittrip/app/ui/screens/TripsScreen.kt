@@ -2,6 +2,7 @@
 
 package com.splittrip.app.ui.screens
 
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -80,17 +81,27 @@ fun TripsScreen(vm: AppViewModel) {
             AddFab("New trip") { creating = true }
         },
     ) { padding ->
-        if (vm.trips.isEmpty()) {
-            Box(Modifier.padding(padding)) {
-                EmptyState("No trips yet", "Create a trip, or tap Join and type the code a friend sent you.")
-                ErrorText(vm.error)
-            }
-        } else {
+        // Pull down to see what friends added on their phones.
+        PullToRefreshBox(
+            isRefreshing = vm.refreshing,
+            onRefresh = { vm.refreshTrips() },
+            modifier = Modifier.fillMaxSize().padding(padding),
+        ) {
             LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding),
+                modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (vm.trips.isEmpty()) {
+                    item {
+                        Box(Modifier.fillParentMaxSize()) {
+                            EmptyState("No trips yet", "Create a trip, or tap Join and type the code a friend sent you.")
+                            ErrorText(vm.error)
+                        }
+                    }
+                    return@LazyColumn
+                }
+                vm.error?.let { item { ErrorText(it) } }
                 item { SectionLabel("${vm.trips.size} trip${if (vm.trips.size == 1) "" else "s"}") }
                 items(vm.trips, key = { it.id }) { trip ->
                     TripCard(

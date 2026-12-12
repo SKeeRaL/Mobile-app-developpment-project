@@ -45,6 +45,9 @@ class AppViewModel(
         private set
     var busy by mutableStateOf(false)
         private set
+    /** A pull-to-refresh is running (shown by the pull indicator, not by [busy]). */
+    var refreshing by mutableStateOf(false)
+        private set
     var error by mutableStateOf<String?>(null)
     var message by mutableStateOf<String?>(null)
 
@@ -139,6 +142,35 @@ class AppViewModel(
     // ----- Trips -----
 
     fun refresh() = task { trips = repo.trips() }
+
+    /** Pull to refresh on My trips: everything other people changed since. */
+    fun refreshTrips() = pull { trips = repo.trips() }
+
+    /** Pull to refresh on a trip: its expenses and people, and the settle-up plan. */
+    fun refreshTrip(id: String) = pull {
+        replaceTrip(repo.trip(id))
+        settleVersion++
+    }
+
+    private fun pull(block: suspend () -> Unit) {
+        if (refreshing) return
+        viewModelScope.launch {
+            refreshing = true
+            error = null
+            try {
+                block()
+            } catch (e: SessionExpiredException) {
+                user = null
+                trips = emptyList()
+                resetTo(Screen.SignIn)
+                error = e.message
+            } catch (e: Exception) {
+                error = e.message ?: "Something went wrong"
+            } finally {
+                refreshing = false
+            }
+        }
+    }
 
     fun createTrip(name: String, currency: Currency) = task {
         val t = repo.createTrip(name, currency)
