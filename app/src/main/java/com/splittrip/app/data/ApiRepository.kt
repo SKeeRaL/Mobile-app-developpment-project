@@ -5,10 +5,12 @@ import com.splittrip.app.model.Currency
 import com.splittrip.app.model.Expense
 import com.splittrip.app.model.Member
 import com.splittrip.app.model.Payment
+import com.splittrip.app.model.RecordedPayment
 import com.splittrip.app.model.Settlement
 import com.splittrip.app.model.SplitMode
 import com.splittrip.app.model.Trip
 import com.splittrip.app.model.User
+import com.splittrip.core.SettlementStrategy
 import com.splittrip.core.api.CreateTripRequest
 import com.splittrip.core.api.ExpenseDto
 import com.splittrip.core.api.ExpenseRequest
@@ -160,6 +162,7 @@ class ApiRepository(
         val detail = async { api.trip(tripId).orThrow() }
         val balances = async { api.balances(tripId).orThrow() }
         val plan = async { api.settlement(tripId).orThrow() }
+        val recorded = async { api.payments(tripId).orThrow() }
         val members = detail.await().participants.associate { it.id to Member(it.id, it.name, userId = it.userId) }
         fun member(id: String) = members[id] ?: Member(id, "?")
         Settlement(
@@ -167,11 +170,27 @@ class ApiRepository(
                 .sortedByDescending { it.netMinor },
             payments = plan.await().transfers.map { Payment(member(it.fromParticipantId), member(it.toParticipantId), it.amountMinor) },
             naivePaymentCount = plan.await().naiveCount,
+            recorded = recorded.await().map {
+                RecordedPayment(
+                    id = it.id,
+                    from = member(it.fromParticipantId),
+                    to = member(it.toParticipantId),
+                    amountMinor = it.amountMinor,
+                    createdAtMillis = runCatching { Instant.parse(it.createdAt).toEpochMilli() }.getOrDefault(0L),
+                )
+            }.sortedByDescending { it.createdAtMillis },
+            optimal = plan.await().strategy == SettlementStrategy.OPTIMAL,
         )
     }
 
-    override suspend fun recordPayment(tripId: String, fromId: String, toId: String, amountMinor: Long) {
-        api.createPayment(tripId, PaymentRequest(fromId, toId, amountMinor)).orThrow()
+    override suspend fun recordPayment(tripId: String, fromId: String, toId: String, amountMinor: Long, requestId: String?) {
+        api.createPayment(tripId, PaymentRequest(fromId, toId, amountMinor, clientRequestId = requestId)).orThrow()
+    }
+
+    override suspend fun exportCsv(tripId: String): String = api.exportCsv(tripId).orThrow()
+
+    override suspend fun deletePayment(tripId: String, paymentId: String) {
+        api.deletePayment(tripId, paymentId).orThrow()
     }
 
     // ----- Conversions -----
@@ -227,6 +246,11 @@ class ApiRepository(
             category = category,
             baseAmountMinor = baseAmountMinor,
             customCategory = customCategory,
+            rateSource = rateSource,
+            rateText = rate,
+            baseShares = splits.associate { it.participantId to it.baseShareMinor },
+            updatedAt = updatedAt,
+            note = note,
         )
     }
 
@@ -242,7 +266,11 @@ class ApiRepository(
             mode = com.splittrip.core.SplitMode.valueOf(splitMode.name),
             splits = inputs.map { (id, value) -> SplitInputDto(id, value) },
             spentOn = Instant.ofEpochMilli(dateMillis).atZone(zone).toLocalDate().toString(),
+            rateOverride = rateOverride?.trim()?.takeIf { it.isNotEmpty() },
             customCategory = customCategory,
+            expectedUpdatedAt = updatedAt,
+            note = note?.trim()?.takeIf { it.isNotEmpty() },
+            clientRequestId = requestId.takeIf { id.isBlank() },
         )
     }
 

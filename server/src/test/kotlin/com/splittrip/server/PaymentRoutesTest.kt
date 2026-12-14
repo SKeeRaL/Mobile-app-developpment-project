@@ -18,6 +18,18 @@ class PaymentRoutesTest {
     lateinit var dir: Path
 
     @Test
+    fun `a repeated payment request records one payment`() = withServer(dir) { _, client ->
+        val t = client.sharedTrip()
+        val (a, b, _) = t.allPids
+        val request = PaymentRequest(b, a, 5_000, clientRequestId = "5f1e2d3c-4b5a-4968-8776-655443322110")
+        val first = client.postJson("${t.base}/payments", request, t.second.token).ok<PaymentDto>(HttpStatusCode.Created)
+        val again = client.postJson("${t.base}/payments", request, t.second.token).ok<PaymentDto>(HttpStatusCode.Created)
+        assertEquals(first, again)
+        assertEquals(listOf(first), client.getWith("${t.base}/payments", t.owner.token).ok<List<PaymentDto>>())
+        client.postJson("${t.base}/payments", request, t.owner.token).assertError(HttpStatusCode.Conflict, "REQUEST_ID_TAKEN")
+    }
+
+    @Test
     fun `payments are validated, listed newest first and deleted by creator or owner`() {
         val clock = MutableClock()
         withServer(dir, clock) { _, client ->

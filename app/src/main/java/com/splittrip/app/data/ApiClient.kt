@@ -57,6 +57,10 @@ class ApiClient(
         authenticated: Boolean = true,
     ): ApiResult<T> = exchange(method, path, body, authenticated) { text -> ApiJson.decodeFromString(response, text) }
 
+    /** A GET whose 2xx body is plain text (a CSV export), returned as is. */
+    suspend fun getText(path: String): ApiResult<String> =
+        exchange(HttpMethod.Get, path, body = null, authenticated = true) { text -> text }
+
     /** A request whose 2xx answer has no body we need (204, or a body we ignore). */
     suspend fun sendNoContent(method: HttpMethod, path: String, body: String? = null): ApiResult<Unit> =
         exchange(method, path, body, authenticated = true) { }

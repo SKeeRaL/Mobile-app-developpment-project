@@ -4,6 +4,7 @@ import com.splittrip.core.Category
 import com.splittrip.app.model.Currency
 import com.splittrip.app.model.Expense
 import com.splittrip.app.model.Member
+import com.splittrip.app.model.RecordedPayment
 import com.splittrip.app.model.Settlement
 import com.splittrip.app.model.SplitMode
 import com.splittrip.app.model.Trip
@@ -192,7 +193,9 @@ class FakeRepository(
     override suspend fun saveExpense(tripId: String, expense: Expense): Trip {
         network()
         return update(tripId) { trip ->
-            if (expense.id.isBlank()) {
+            if (expense.id.isBlank() && trip.expenses.any { it.requestId != null && it.requestId == expense.requestId }) {
+                trip
+            } else if (expense.id.isBlank()) {
                 val created = expense.copy(id = "e-" + UUID.randomUUID().toString().take(8))
                 trip.copy(expenses = trip.expenses + created)
             } else {
@@ -214,16 +217,36 @@ class FakeRepository(
         val trip = trips[tripIndex(tripId)]
         val withPaybacks = trip.copy(expenses = trip.expenses + paybacks[tripId].orEmpty())
         val plan = SplitMath.settle(withPaybacks)
+        val recorded = paybacks[tripId].orEmpty().map { p ->
+            val to = p.splitValues.keys.first()
+            RecordedPayment(p.id, trip.member(p.payerId) ?: Member(p.payerId, "?"), trip.member(to) ?: Member(to, "?"), p.amountMinor, p.dateMillis)
+        }.sortedByDescending { it.createdAtMillis }
         // A payback is not an expense: it must not count in "if everyone paid back expense by expense".
-        return plan.copy(naivePaymentCount = SplitMath.settle(trip).naivePaymentCount)
+        return plan.copy(naivePaymentCount = SplitMath.settle(trip).naivePaymentCount, recorded = recorded)
     }
 
-    override suspend fun recordPayment(tripId: String, fromId: String, toId: String, amountMinor: Long) {
+    /** A short stand-in for the server's export: one row per expense, in its own currency. */
+    override suspend fun exportCsv(tripId: String): String {
         network()
         val trip = trips[tripIndex(tripId)]
+        return "date,title,amount,currency\r\n" + trip.expenses.joinToString("") {
+            "${it.dateLabel},${it.title.replace(",", " ")},${it.currency.toInput(it.amountMinor)},${it.currency.name}\r\n"
+        }
+    }
+
+    override suspend fun deletePayment(tripId: String, paymentId: String) {
+        network()
+        val removed = paybacks[tripId]?.removeAll { it.id == paymentId } ?: false
+        if (!removed) throw IllegalStateException("This no longer exists. It may have been deleted.")
+    }
+
+    override suspend fun recordPayment(tripId: String, fromId: String, toId: String, amountMinor: Long, requestId: String?) {
+        network()
+        val trip = trips[tripIndex(tripId)]
+        if (requestId != null && paybacks[tripId].orEmpty().any { it.id == requestId }) return
         val major = trip.baseCurrency.toInput(amountMinor).toDouble()
         paybacks.getOrPut(tripId) { mutableListOf() } += Expense(
-            "p-" + UUID.randomUUID().toString().take(8), "Payback", amountMinor, trip.baseCurrency, fromId,
+            requestId ?: ("p-" + UUID.randomUUID().toString().take(8)), "Payback", amountMinor, trip.baseCurrency, fromId,
             SplitMode.EXACT, mapOf(toId to major), 1.0, System.currentTimeMillis(),
         )
     }

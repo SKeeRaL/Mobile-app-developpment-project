@@ -48,8 +48,17 @@ interface SplitTripRepository {
     // Settle-up plan (Erwan's core logic on the server side).
     suspend fun settle(tripId: String): Settlement
 
-    /** Records that [fromId] paid [toId] back; balances and the plan then shrink. */
-    suspend fun recordPayment(tripId: String, fromId: String, toId: String, amountMinor: Long)
+    /**
+     * Records that [fromId] paid [toId] back; balances and the plan then shrink. The same [requestId] sent twice
+     * records one payment (D-074).
+     */
+    suspend fun recordPayment(tripId: String, fromId: String, toId: String, amountMinor: Long, requestId: String? = null)
+
+    /** The trip's expenses as a CSV file made by the server (stored amounts, rates and shares). */
+    suspend fun exportCsv(tripId: String): String
+
+    /** Undoes a recorded payment (one marked as paid by mistake). */
+    suspend fun deletePayment(tripId: String, paymentId: String)
 }
 
 /** The stored session was refused by the server: the app goes back to the sign-in screen. */

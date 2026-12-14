@@ -22,7 +22,9 @@ sealed interface Screen {
     data object SignUp : Screen
     data object Trips : Screen
     data class TripDetail(val tripId: String) : Screen
-    data class EditExpense(val tripId: String, val expenseId: String?) : Screen
+    data class ExpenseDetail(val tripId: String, val expenseId: String) : Screen
+    /** [copyOf]: a new expense prefilled from that one (Duplicate on the details screen). */
+    data class EditExpense(val tripId: String, val expenseId: String?, val copyOf: String? = null) : Screen
     data object Profile : Screen
 }
 
@@ -207,16 +209,32 @@ class AppViewModel(
         replaceTrip(repo.saveExpense(tripId, expense))
     }
 
-    fun deleteExpense(tripId: String, expenseId: String) = task(onDone = { back() }) {
+    /** After a delete, the expense's own screens (details, edit form) are gone: go back to the trip. */
+    fun deleteExpense(tripId: String, expenseId: String) = task(onDone = { message = "Expense deleted"; backToTrip() }) {
         replaceTrip(repo.deleteExpense(tripId, expenseId))
+    }
+
+    private fun backToTrip() {
+        while (backStack.size > 1 && (screen is Screen.ExpenseDetail || screen is Screen.EditExpense)) {
+            backStack.removeAt(backStack.lastIndex)
+        }
     }
 
     suspend fun settle(tripId: String): Settlement = repo.settle(tripId)
 
-    fun recordPayment(tripId: String, fromId: String, toId: String, amountMinor: Long) =
+    /** Downloads the trip's CSV export and hands it to [share]; failures land in [error] like any other call. */
+    fun exportCsv(tripId: String, share: (String) -> Unit) = task { share(repo.exportCsv(tripId)) }
+
+    fun recordPayment(tripId: String, fromId: String, toId: String, amountMinor: Long, requestId: String? = null) =
         task(onDone = { message = "Payment recorded"; settleVersion++ }) {
-            repo.recordPayment(tripId, fromId, toId, amountMinor)
+            repo.recordPayment(tripId, fromId, toId, amountMinor, requestId)
             // Balances changed: refresh the list so the trip card shows the new "You owe".
+            trips = repo.trips()
+        }
+
+    fun deletePayment(tripId: String, paymentId: String) =
+        task(onDone = { message = "Payment undone"; settleVersion++ }) {
+            repo.deletePayment(tripId, paymentId)
             trips = repo.trips()
         }
 }

@@ -56,6 +56,13 @@ object ExpenseRepository {
         return row.toExpense(splits.sortedBy { it.participantId })
     }
 
+    /** An expense by id in any trip (to recognise a repeated create, D-074). */
+    fun findAnywhere(expenseId: String): ExpenseDto? {
+        val tripId = ExpensesTable.select(ExpensesTable.tripId).where { ExpensesTable.id eq expenseId }
+            .firstOrNull()?.get(ExpensesTable.tripId) ?: return null
+        return find(tripId, expenseId)
+    }
+
     /** All expenses of a trip, newest first: by spending date, then creation time, then id (all descending). */
     fun list(tripId: String): List<ExpenseDto> {
         val splitsByExpense = ExpenseSplitsTable.join(ExpensesTable, JoinType.INNER, ExpenseSplitsTable.expenseId, ExpensesTable.id)

@@ -15,6 +15,7 @@ STATUS: DONE
 | M5 Android core flows | done | 2026-12-02; `check.sh --full` green; `JejuDemoPathTest` (QA.md 2–12 against the real server); ui-reviewer ×2 no S1/S2 left (D-047), code-reviewer no HIGH/MEDIUM (D-045, D-048); tag `demo-ready` |
 | M6 Polish | done | 2026-12-02: ko/fr (D-050/051), icon + splash, accessibility (D-052), motion + reduced motion (D-053), states (D-054/055), performance + demo build type (D-056), code-review fixes (D-057), final full-matrix ui-review S1 0 / S2 fixed (D-058); `check.sh --full` green |
 | UI merge (after v1.0) | done | 2026-12-12: 리쥔이's UI merged with its history and connected to the server (D-062); `check.sh --full` green |
+| Features after the merge | done | 2026-12-15: expense details, Stats tab, payment history with undo, share plan, manual rate, CSV export, optimistic locking, search, idempotent creates, notes, duplicate, overview (D-069 to D-075) |
 | M7 Demo hardening and delivery | done | 2026-12-02: seed, `scripts/build-apk.sh` → `dist/SplitTrip-v1.apk`, README (D-049); ARCHITECTURE, DEMO_SCRIPT, TEAM_BRIEFING, SELF_EVALUATION + `HandComputedTest` (D-059); code-reviewer on the docs, all fixed (D-060); `check.sh --full` green; tag `v1.0`; CI not done (optional); final review done (D-061: edit/delete trip added, review fixes), `v1.0` moved to it |
 
 ## Environment facts (filled by M0)

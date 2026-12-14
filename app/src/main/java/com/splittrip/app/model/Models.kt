@@ -1,6 +1,7 @@
 package com.splittrip.app.model
 
 import com.splittrip.core.Category
+import com.splittrip.core.RateSource
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.SimpleDateFormat
@@ -104,6 +105,20 @@ data class Expense(
     val baseAmountMinor: Long? = null,
     /** A category the users named themselves; it refines [Category.OTHER]. */
     val customCategory: String? = null,
+    /** Where the stored rate came from (live API, cache, built-in table, typed by hand); null until saved. */
+    val rateSource: RateSource? = null,
+    /** The stored rate exactly as the server keeps it, e.g. "1480.55"; null until saved. */
+    val rateText: String? = null,
+    /** Each person's share in the trip's base currency as the server stored it; empty until saved. */
+    val baseShares: Map<String, Long> = emptyMap(),
+    /** A rate typed by hand (1 unit of [currency] in the base currency), sent instead of today's rate. */
+    val rateOverride: String? = null,
+    /** The server's version of this expense when it was read; sent back on edit so a newer save is never overwritten. */
+    val updatedAt: String? = null,
+    /** Free text kept with the expense (what was in it, who forgot their wallet…). */
+    val note: String? = null,
+    /** New expenses only: an id made once per form, so a repeated save never creates a second expense (D-074). */
+    val requestId: String? = null,
 ) {
     /** What the screens call the category: the custom name, or the built-in one. */
     val categoryName: String
@@ -151,9 +166,22 @@ data class Balance(val member: Member, val netMinor: Long)
 
 data class Payment(val from: Member, val to: Member, val amountMinor: Long)
 
+/** A payment someone recorded from the settle-up plan; it can be undone. */
+data class RecordedPayment(
+    val id: String,
+    val from: Member,
+    val to: Member,
+    val amountMinor: Long,
+    val createdAtMillis: Long,
+)
+
 data class Settlement(
     val balances: List<Balance>,
     val payments: List<Payment>,
     /** How many payments it would take to pay back expense by expense. */
     val naivePaymentCount: Int,
+    /** Payments already recorded, newest first. */
+    val recorded: List<RecordedPayment> = emptyList(),
+    /** False when the server fell back to the greedy plan (more than 12 people with a balance). */
+    val optimal: Boolean = true,
 )

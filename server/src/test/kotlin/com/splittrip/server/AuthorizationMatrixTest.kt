@@ -59,6 +59,7 @@ class AuthorizationMatrixTest {
             Call(HttpMethod.Get, "$base/balances"),
             Call(HttpMethod.Get, "$base/settlement"),
             Call(HttpMethod.Get, "$base/summary"),
+            Call(HttpMethod.Get, "$base/export.csv"),
             Call(HttpMethod.Get, "$base/payments"),
             Call(HttpMethod.Post, "$base/payments", PaymentRequest(t.ownerPid, t.secondPid, 1_000)),
             Call(HttpMethod.Delete, "$base/payments/$paymentId"),

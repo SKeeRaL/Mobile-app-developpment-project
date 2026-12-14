@@ -159,6 +159,56 @@ class ExpenseRoutesTest {
     }
 
     @Test
+    fun `a repeated create returns the first expense instead of a duplicate`() = withServer(dir) { _, client ->
+        val t = client.sharedTrip()
+        val other = client.sharedTrip(tag = "other")
+        val requestId = "0b6a3c1e-1d2f-4a5b-8c9d-0e1f2a3b4c5d"
+        val request = equalExpense("Taxi", 30_000, t.ownerPid, t.allPids).copy(clientRequestId = requestId)
+
+        val first = client.addExpense(t.owner.token, t.trip.id, request)
+        assertEquals(requestId, first.id)
+        // The answer was lost and the phone sends the same request again: same expense, nothing added.
+        val again = client.addExpense(t.owner.token, t.trip.id, request.copy(title = "Taxi (retry)"))
+        assertEquals(first, again)
+        assertEquals(listOf(first), client.getWith("${t.base}/expenses", t.owner.token).ok<List<ExpenseDto>>())
+
+        // The id belongs to someone else's request: refused, never revealed.
+        client.postJson("${t.base}/expenses", request, t.second.token).assertError(HttpStatusCode.Conflict, "REQUEST_ID_TAKEN")
+        client.postJson("${other.base}/expenses", equalExpense("X", 1_000, other.ownerPid, other.allPids).copy(clientRequestId = requestId), other.owner.token)
+            .assertError(HttpStatusCode.Conflict, "REQUEST_ID_TAKEN")
+        client.postJson("${t.base}/expenses", request.copy(clientRequestId = "not-a-uuid"), t.owner.token)
+            .assertError(HttpStatusCode.BadRequest, "VALIDATION")
+    }
+
+    @Test
+    fun `an edit from a stale copy is refused instead of overwriting a newer save`() {
+        val clock = MutableClock()
+        withServer(dir, clock) { _, client ->
+            val t = client.sharedTrip()
+            val created = client.addExpense(t.owner.token, t.trip.id, equalExpense("Taxi", 30_000, t.ownerPid, t.allPids))
+            val path = "${t.base}/expenses/${created.id}"
+            val base = equalExpense("Taxi", 30_000, t.ownerPid, t.allPids)
+
+            // Both people opened version 1. The first save goes through.
+            clock.instant = clock.instant.plusSeconds(5)
+            val first: ExpenseDto = client.sendJson(HttpMethod.Put, path, base.copy(title = "Taxi to the airport", expectedUpdatedAt = created.updatedAt), t.owner.token).ok()
+
+            // The second save still says version 1: refused, and the first change is kept.
+            clock.instant = clock.instant.plusSeconds(5)
+            client.sendJson(HttpMethod.Put, path, base.copy(amountMinor = 33_000, expectedUpdatedAt = created.updatedAt), t.owner.token)
+                .assertError(HttpStatusCode.Conflict, "EXPENSE_STALE")
+            assertEquals(first, client.getWith(path, t.owner.token).ok())
+
+            // With the fresh version it works; without the field (older clients) the last write still wins.
+            val second: ExpenseDto = client.sendJson(HttpMethod.Put, path, base.copy(amountMinor = 33_000, expectedUpdatedAt = first.updatedAt), t.owner.token).ok()
+            assertEquals(33_000, second.amountMinor)
+            clock.instant = clock.instant.plusSeconds(5)
+            val legacy: ExpenseDto = client.sendJson(HttpMethod.Put, path, base, t.owner.token).ok()
+            assertEquals(30_000, legacy.amountMinor)
+        }
+    }
+
+    @Test
     fun `creator or owner may edit and delete, other members may not`() = withServer(dir) { _, client ->
         val t = client.sharedTrip()
         val byBob = client.addExpense(t.second.token, t.trip.id, equalExpense("Coffee", 6_000, t.secondPid, t.allPids))

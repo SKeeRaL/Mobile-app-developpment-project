@@ -220,6 +220,9 @@ class FakeApi : SplitTripApi {
 
     override suspend fun rates(base: Currency) = read(ratesAnswer)
 
+    var exportAnswer: ApiResult<String> = ApiResult.Ok("")
+    override suspend fun exportCsv(tripId: String) = read(exportAnswer)
+
     /** The Jeju trip of the vectors (SPEC 10): taxi 30,000 by Erwan, dinner 60,000 by Noah, hotel 120,000 by 리쥔이. */
     fun jeju() {
         tripAnswer = ApiResult.Ok(JEJU)

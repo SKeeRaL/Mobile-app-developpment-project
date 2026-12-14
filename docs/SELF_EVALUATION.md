@@ -94,15 +94,14 @@ renders and JVM tests, which cover a lot but not the following. **Run these on a
   historical KRW rates (D-029). The rate is still frozen at save time, and can be typed by hand.
 - No offline mode, no push notifications, no password reset by email, no receipts (out of scope, SPEC §1).
 - COULD items not done: QR invite, CSV export, text search, an archive screen, CI workflow.
-- **Concurrent edits are last-write-wins.** If two people open the same expense and both save, the second save
-  replaces the first without a warning. The server only refuses (`409 EXPENSE_CHANGED`) a change that lands while one
-  save is in progress; requests carry no version number (D-031).
+- **Concurrent edits** are refused, not overwritten, since D-072: the app sends the version it read and the server
+  answers `409 EXPENSE_STALE` if someone saved the expense since. Older clients that omit the version keep
+  last-write-wins.
 - The trip screen loads its six parts with separate requests. If someone else writes at the same moment, two tabs can
   disagree until the next reload (D-045).
 - French "many" plural wording ("de wons") needs Android 12+; older phones say "1 000 000 wons" (D-057).
-- A write whose answer is lost (the request reached the server, the reply did not) is not deduplicated: the app reloads
-  the trip and says to check before trying again, and a new expense says it may already be saved, but requests carry no
-  idempotency key (D-061).
+- A write whose answer is lost is safe to repeat since D-074: new expenses and payments carry a request id made once
+  per form, and the server returns the first result instead of creating a duplicate.
 - Typed input survives rotation but not Android killing the app in the background (no `SavedStateHandle`); the
   settle-up confirmation dialogs close on rotation (D-061).
 
@@ -131,10 +130,12 @@ An independent code review and UI review of the whole branch ran after `STATUS: 
 ### 6.5 After merging 리쥔이's UI (2026-12-12, D-062)
 Added back on top of 리쥔이's screens afterwards (D-063 to D-068): the user's balance on each trip card, real icons,
 pull to refresh, expenses grouped by day with their category, categories named by the users, the day of an expense.
-Not in the app any more (the server still supports the ones marked *server*): Korean and French; TalkBack labels for
-amounts; the Balances tab with bars and the spending-by-category summary (*server*: `/summary`); the expense detail
-screen with the stored rate and its source; trip dates (*server*); typing a rate by hand (*server*: `rateOverride`);
-theme and language settings; change password and delete account (*server*); share plan; deleting a recorded payment
-(*server*). Text is written in the screens, not in string resources. The trip list loads each trip's details (one
+Added back on 2026-12-15 (D-069 to D-071): the expense detail screen with the stored rate and its source, a Stats
+tab (spending by category, paid vs. share per person), typing a rate by hand, sharing the settle-up plan, undoing a
+recorded payment, a CSV export made by the server (`GET /trips/{id}/export.csv`), optimistic locking of expense edits
+(D-072), an expense search (D-073), idempotent creates (D-074), notes, Duplicate, a smarter default currency and an
+*Across your trips* overview (D-075).
+Still not in the app (the server supports the ones marked *server*): Korean and French; TalkBack labels for amounts;
+trip dates (*server*); theme and language settings; change password and delete account (*server*). Text is written in the screens, not in string resources. The trip list loads each trip's details (one
 request per trip), fine for a few trips. Rates in the app's models are `Double` for display only: amounts stay `Long`
 and the server computes every converted amount.

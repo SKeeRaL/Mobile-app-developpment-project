@@ -153,6 +153,16 @@ data class ExpenseRequest(
     val rateOverride: String? = null,
     /** A category named by the users (1–30 characters); only with [category] = OTHER, which it refines (D-067). */
     val customCategory: String? = null,
+    /**
+     * PUT only, optional: the `updatedAt` of the expense as the client last read it. When someone saved it since, the
+     * server refuses with `409 EXPENSE_STALE` instead of overwriting their change (optimistic locking, D-072).
+     */
+    val expectedUpdatedAt: String? = null,
+    /**
+     * POST only, optional: a UUID the client made once for this form. Sending the same request again (an answer lost on
+     * the network, a second tap) returns the expense created the first time instead of a duplicate (D-074).
+     */
+    val clientRequestId: String? = null,
 )
 
 @Serializable
@@ -206,6 +216,8 @@ data class PaymentRequest(
     val toParticipantId: String,
     val amountMinor: Long,
     val note: String? = null,
+    /** Optional UUID the client made once for this payment: a repeat returns the first payment, not a second one (D-074). */
+    val clientRequestId: String? = null,
 )
 
 @Serializable
