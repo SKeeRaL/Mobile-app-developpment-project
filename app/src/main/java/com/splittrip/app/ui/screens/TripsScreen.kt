@@ -57,6 +57,8 @@ import com.splittrip.app.ui.components.ChoiceChips
 import com.splittrip.app.ui.components.EmptyState
 import com.splittrip.app.ui.components.ErrorText
 import com.splittrip.app.ui.components.SectionLabel
+import com.splittrip.app.data.BalanceOverview
+import com.splittrip.app.data.CurrencyTotals
 import com.splittrip.app.ui.theme.Owed
 import com.splittrip.app.ui.theme.Owes
 
@@ -102,6 +104,8 @@ fun TripsScreen(vm: AppViewModel) {
                     return@LazyColumn
                 }
                 vm.error?.let { item { ErrorText(it) } }
+                val totals = BalanceOverview.of(vm.trips)
+                if (totals.isNotEmpty()) item(key = "overview") { Overview(totals) }
                 item { SectionLabel("${vm.trips.size} trip${if (vm.trips.size == 1) "" else "s"}") }
                 items(vm.trips, key = { it.id }) { trip ->
                     TripCard(
@@ -193,6 +197,27 @@ private fun TripCard(trip: Trip, onOpen: () -> Unit, onRename: () -> Unit, onDel
                         text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
                         onClick = { menu = false; onDelete() },
                     )
+                }
+            }
+        }
+    }
+}
+
+/** Where the user stands over all trips, one line per currency (amounts are never converted between currencies). */
+@Composable
+private fun Overview(totals: List<CurrencyTotals>) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+    ) {
+        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+            SectionLabel("Across your trips")
+            totals.forEach { t ->
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(t.currency.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    if (t.oweMinor > 0) Text("You owe ${t.currency.format(t.oweMinor)}", color = Owes, fontWeight = FontWeight.Bold)
+                    if (t.oweMinor > 0 && t.getBackMinor > 0) Text("  ·  ", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (t.getBackMinor > 0) Text("You get back ${t.currency.format(t.getBackMinor)}", color = Owed, fontWeight = FontWeight.Bold)
                 }
             }
         }

@@ -6,6 +6,7 @@ import com.splittrip.server.config.ServerConfig
 import com.splittrip.server.db.DatabaseFactory
 import com.splittrip.server.db.Migrations
 import com.splittrip.server.expenses.ExpenseService
+import com.splittrip.server.export.ExportService
 import com.splittrip.server.ledger.LedgerService
 import com.splittrip.server.payments.PaymentService
 import com.splittrip.server.rates.ExchangeRateSource
@@ -32,6 +33,7 @@ class ServerContext(
     val expenses = ExpenseService(db, rates, clock)
     val payments = PaymentService(db, clock)
     val ledger = LedgerService(db)
+    val export = ExportService(db)
 
     companion object {
         /** Opens the database in `config.dataDir`, applies migrations and wires the services. */

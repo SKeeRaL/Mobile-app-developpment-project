@@ -76,6 +76,12 @@ class ScreensScreenshotTest {
         compose.onNodeWithText("Settle up").performClick()
         compose.waitUntil(TIMEOUT_MS) { compose.onAllNodesWithText("WHO PAYS WHOM").fetchSemanticsNodes().isNotEmpty() }
         shot("trip_settle")
+        compose.onNodeWithText("Stats").performClick()
+        shot("trip_stats")
+        compose.onNodeWithText("Expenses").performClick()
+        compose.onNodeWithText("Dinner").performClick()
+        shot("expense_detail")
+        vm.back()
 
         vm.go(Screen.EditExpense("t-jeju", null))
         settle()

@@ -66,6 +66,7 @@ interface SplitTripApi {
     suspend fun deletePayment(tripId: String, paymentId: String): ApiResult<Unit>
 
     suspend fun rates(base: Currency): ApiResult<RatesDto>
+    suspend fun exportCsv(tripId: String): ApiResult<String>
 }
 
 /** Path segments are server-issued UUIDs and enum names: nothing to escape. */
@@ -163,4 +164,6 @@ class HttpSplitTripApi(private val client: ApiClient) : SplitTripApi {
         client.sendNoContent(HttpMethod.Delete, "/trips/$tripId/payments/$paymentId")
 
     override suspend fun rates(base: Currency) = client.send(HttpMethod.Get, "/rates?base=${base.name}", RatesDto.serializer())
+
+    override suspend fun exportCsv(tripId: String) = client.getText("/trips/$tripId/export.csv")
 }

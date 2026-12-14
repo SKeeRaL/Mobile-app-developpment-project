@@ -29,7 +29,7 @@ Every non-2xx answer has this body:
 | 401 | `UNAUTHORIZED` | missing, expired, forged or revoked token; wrong email/password at login |
 | 403 | `FORBIDDEN` | a member tries an owner-only action, or to change an item created by someone else |
 | 404 | `NOT_FOUND` | unknown route or id, **or a trip the caller is not a member of** (existence is not revealed) |
-| 409 | specific code | `EMAIL_TAKEN`, `BASE_CURRENCY_LOCKED`, `PARTICIPANT_IN_USE`, `PARTICIPANT_IS_OWNER`, `PARTICIPANT_LINKED`, `ALREADY_MEMBER`, `NAME_TAKEN`, `TRIP_FULL`, `TOO_MANY_EXPENSES`, `TOO_MANY_PAYMENTS`, `EXPENSE_CHANGED`, `TRIP_CHANGED` |
+| 409 | specific code | `EMAIL_TAKEN`, `BASE_CURRENCY_LOCKED`, `PARTICIPANT_IN_USE`, `PARTICIPANT_IS_OWNER`, `PARTICIPANT_LINKED`, `ALREADY_MEMBER`, `NAME_TAKEN`, `TRIP_FULL`, `TOO_MANY_EXPENSES`, `TOO_MANY_PAYMENTS`, `EXPENSE_CHANGED`, `EXPENSE_STALE`, `REQUEST_ID_TAKEN`, `TRIP_CHANGED` |
 | 413 | `PAYLOAD_TOO_LARGE` | body over 64 KB |
 | 429 | `RATE_LIMITED` | login (10 / 10 min per address+email), registration (20 / 10 min per address), current-password checks (10 / 10 min per user), joins and join previews together (20 / 10 min per user) |
 | 500 | `INTERNAL` | server bug (no details are leaked) |
@@ -182,6 +182,10 @@ A KRW expense in a EUR trip would show, with the illustrative rate 1 EUR = 1 875
 `"rate": "0.00053333", "rateSource": "LIVE", "baseAmountMinor": 4533` for 85 000 KRW (85 000 × 0.00053333 = 45.33 EUR). Splits are ordered by participant id. Validation errors point at `title`, `note`, `amountMinor`, `spentOn`,
 `paidByParticipantId`, `splits`, `rateOverride` or `customCategory`.
 
+Optional `clientRequestId` (a lower-case UUID made once per form): sending the same request again returns the expense
+the first one created instead of a duplicate; the same id from another user or trip → `409 REQUEST_ID_TAKEN`.
+`POST /payments` takes the same field.
+
 ### `GET /trips/{tripId}/expenses`
 All expenses, newest first (`spentOn`, then creation time).
 
@@ -189,7 +193,9 @@ All expenses, newest first (`spentOn`, then creation time).
 
 ### `PUT /trips/{tripId}/expenses/{expenseId}` (creator or owner)
 Same body as `POST`; replaces everything. The stored rate is kept unless the currency or the date changes or a
-`rateOverride` is sent. `409 EXPENSE_CHANGED` if someone else saved it at the same moment.
+`rateOverride` is sent. `409 EXPENSE_CHANGED` if someone else saved it at the same moment. Optional `expectedUpdatedAt` (the `updatedAt` the
+client read): if the stored expense has another one, `409 EXPENSE_STALE` and nothing is written (optimistic locking;
+the app always sends it).
 
 ### `DELETE /trips/{tripId}/expenses/{expenseId}` (creator or owner) → 204
 
@@ -220,6 +226,19 @@ The fewest transfers that settle everyone (optimal up to 12 people with a non-ze
   {"category": "LODGING", "totalMinor": 120000}, {"category": "FOOD", "totalMinor": 60000}, {"category": "TRANSPORT", "totalMinor": 30000}]}
 ```
 Non-empty categories only, largest first.
+
+### `GET /trips/{tripId}/export.csv`
+The trip's expenses as a CSV file (`text/csv; charset=utf-8`, `Content-Disposition: attachment; filename="splittrip-<trip>.csv"`),
+for a spreadsheet. UTF-8 with a byte-order mark (Excel shows Hangul), CRLF line ends, RFC 4180 quoting.
+```
+date,title,category,paid_by,amount,currency,rate,rate_source,amount_KRW,share_Erwan_KRW,share_Noah_KRW,share_리쥔이_KRW
+2026-12-01,Taxi,Transport,Erwan,30000,KRW,1,NONE,30000,10000,10000,10000
+...
+,TOTAL,,,,,,,210000,70000,70000,70000
+```
+One row per expense (by date, then creation), the **stored** amounts, rate and shares (never recomputed), then a total
+row. Text cells starting with `=`, `+`, `-`, `@`, tab or CR get a leading `'` so a spreadsheet does not run them as
+formulas (CSV injection). Members only, like every trip route.
 
 ## Payments
 

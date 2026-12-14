@@ -9,6 +9,7 @@ import com.splittrip.server.db.Timestamps
 import com.splittrip.server.http.Limits
 import com.splittrip.server.http.installErrorHandling
 import com.splittrip.server.expenses.expenseRoutes
+import com.splittrip.server.export.exportRoutes
 import com.splittrip.server.ledger.ledgerRoutes
 import com.splittrip.server.payments.paymentRoutes
 import com.splittrip.server.rates.rateRoutes
@@ -72,6 +73,7 @@ fun Application.splitTripModule(context: ServerContext) {
                 expenseRoutes(context.expenses)
                 paymentRoutes(context.payments)
                 ledgerRoutes(context.ledger)
+                exportRoutes(context.export)
                 rateRoutes(context.rates)
             }
         }

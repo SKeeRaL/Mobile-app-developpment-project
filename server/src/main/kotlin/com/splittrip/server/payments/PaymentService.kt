@@ -44,10 +44,21 @@ class PaymentService(private val db: Database, private val clock: Clock) {
             check(note == null || Limits.isNoteText(note), "note", "Notes cannot contain control characters")
             Money.validatePayment(request.fromParticipantId, request.toParticipantId, request.amountMinor)
                 ?.let { check(false, it.field, it.describe()) }
+            val requestId = request.clientRequestId
+            check(requestId == null || isId(requestId), "clientRequestId", "Use a lower-case UUID")
         }
         val now = Timestamps.now(clock)
         return db.tx {
             requireMembership(tripId, userId)
+            // A repeat of a request that already went through answers with the payment it created (D-074).
+            request.clientRequestId?.let { requestId ->
+                PaymentsTable.selectAll().where { PaymentsTable.id eq requestId }.firstOrNull()?.toPayment()?.let { found ->
+                    if (found.tripId != tripId || found.createdByUserId != userId) {
+                        throw ApiException.conflict("REQUEST_ID_TAKEN", "This request id is already used; make a new one")
+                    }
+                    return@tx found
+                }
+            }
             val ids = TripRepository.participants(tripId).map { it.id }.toSet()
             validate {
                 check(request.fromParticipantId in ids, "fromParticipantId", "Not a person of this trip")
@@ -58,7 +69,7 @@ class PaymentService(private val db: Database, private val clock: Clock) {
                 throw ApiException.conflict("TOO_MANY_PAYMENTS", "A trip holds at most ${Limits.PAYMENTS_PER_TRIP} payments")
             }
             val payment = PaymentDto(
-                id = newId(),
+                id = request.clientRequestId ?: newId(),
                 tripId = tripId,
                 fromParticipantId = request.fromParticipantId,
                 toParticipantId = request.toParticipantId,

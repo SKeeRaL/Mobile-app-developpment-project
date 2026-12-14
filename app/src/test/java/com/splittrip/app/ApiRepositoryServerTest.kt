@@ -10,6 +10,7 @@ import com.splittrip.app.model.Expense
 import com.splittrip.app.model.SplitMode
 import com.splittrip.app.testing.FakeSessionStore
 import com.splittrip.core.Category
+import com.splittrip.core.RateSource
 import com.splittrip.server.ServerContext
 import com.splittrip.server.config.ServerConfig
 import com.splittrip.server.rates.ExchangeRateSource
@@ -155,6 +156,70 @@ class ApiRepositoryServerTest {
         assertEquals("Museum + audio guide", edited.expenses.single { it.id == museum.id }.title)
         assertEquals(museum.rateToBase, edited.expenses.single { it.id == museum.id }.rateToBase)
         assertEquals(3, repo.deleteExpense(jeju.id, museum.id).expenses.size)
+    }
+
+    @Test
+    fun detailsHistoryStaleEditsAndExport() = runBlocking<Unit> {
+        val repo = phone()
+        repo.signIn(ERWAN, PASSWORD)
+        val jeju = repo.trips().single { it.name == "Jeju weekend" }
+        val (e, n, r) = listOf("Erwan", "Noah", "리쥔이").map { name -> jeju.members.single { it.name == name }.id }
+
+        // Details: a foreign expense comes back with its rate text, source and per-person base shares.
+        val museum = repo.saveExpense(
+            jeju.id,
+            Expense(
+                id = "", title = "Museum tickets", amountMinor = 2_400, currency = Currency.EUR, payerId = e,
+                splitMode = SplitMode.PERCENT, splitValues = mapOf(e to 50.0, n to 25.0, r to 25.0),
+                rateToBase = 0.0, dateMillis = System.currentTimeMillis(), category = Category.ACTIVITY,
+            ),
+        ).expenses.single { it.title == "Museum tickets" }
+        assertEquals("1875", museum.rateText)
+        assertEquals(RateSource.LIVE, museum.rateSource)
+        assertEquals(mapOf(e to 22_500L, n to 11_250L, r to 11_250L), museum.baseShares)
+        assertNotNull(museum.updatedAt)
+
+        // A rate typed by hand is stored as MANUAL.
+        val manual = repo.saveExpense(jeju.id, museum.copy(rateOverride = "1500")).expenses.single { it.id == museum.id }
+        assertEquals(RateSource.MANUAL, manual.rateSource)
+        assertEquals(36_000L, manual.baseAmountMinor)
+
+        // A second phone saved the expense meanwhile: the first phone's stale copy is refused, nothing is lost.
+        val other = phone()
+        other.signIn(ERWAN, PASSWORD)
+        Thread.sleep(5)
+        other.saveExpense(jeju.id, manual.copy(title = "Museum + audio guide"))
+        assertFailsWith<IllegalStateException> { repo.saveExpense(jeju.id, manual.copy(amountMinor = 3_000)) }
+        assertEquals("Museum + audio guide", repo.trip(jeju.id).expenses.single { it.id == museum.id }.title)
+
+        // A save repeated with the same request id (lost answer, second tap) creates one expense, with its note.
+        val snacks = Expense(
+            id = "", title = "Snacks", amountMinor = 5_000, currency = Currency.KRW, payerId = e,
+            splitMode = SplitMode.EQUAL, splitValues = mapOf(e to 1.0, n to 1.0), rateToBase = 1.0,
+            dateMillis = System.currentTimeMillis(), category = Category.FOOD, note = "Convenience store",
+            requestId = "1c0e7f3a-2b4d-4e6f-8a9b-0c1d2e3f4a5b",
+        )
+        repo.saveExpense(jeju.id, snacks)
+        val saved = repo.saveExpense(jeju.id, snacks).expenses.filter { it.title == "Snacks" }
+        assertEquals(1, saved.size)
+        assertEquals("Convenience store", saved.single().note)
+
+        // Payment history: recorded once even if sent twice, listed, undone.
+        val pay = repo.settle(jeju.id).payments.first()
+        val payKey = "7d6c5b4a-3928-4716-a5b4-c3d2e1f0a9b8"
+        repo.recordPayment(jeju.id, pay.from.id, pay.to.id, pay.amountMinor, payKey)
+        repo.recordPayment(jeju.id, pay.from.id, pay.to.id, pay.amountMinor, payKey)
+        val recorded = repo.settle(jeju.id).recorded.single()
+        assertEquals(pay.amountMinor, recorded.amountMinor)
+        repo.deletePayment(jeju.id, recorded.id)
+        assertTrue(repo.settle(jeju.id).recorded.isEmpty())
+
+        // CSV export: header, one row per expense, a total equal to the trip's total.
+        val csv = repo.exportCsv(jeju.id).removePrefix("\uFEFF").trimEnd().split("\r\n")
+        assertTrue(csv.first().startsWith("date,title,category,paid_by,amount,currency,rate,rate_source,amount_KRW"))
+        val trip = repo.trip(jeju.id)
+        assertEquals(trip.expenses.size + 2, csv.size)
+        assertTrue(csv.last().startsWith(",TOTAL,,,,,,,${trip.totalBaseMinor},"), csv.last())
     }
 
     @Test

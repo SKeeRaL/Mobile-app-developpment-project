@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.splittrip.app.ui.AppViewModel
 import com.splittrip.app.ui.Screen
 import com.splittrip.app.ui.screens.AuthScreen
+import com.splittrip.app.ui.screens.ExpenseDetailScreen
 import com.splittrip.app.ui.screens.ExpenseEditScreen
 import com.splittrip.app.ui.screens.ProfileScreen
 import com.splittrip.app.ui.screens.TripDetailScreen
@@ -64,7 +65,8 @@ fun SplitTripApp(vm: AppViewModel) {
             Screen.SignUp -> AuthScreen(vm, signUp = true)
             Screen.Trips -> TripsScreen(vm)
             is Screen.TripDetail -> TripDetailScreen(vm, s.tripId)
-            is Screen.EditExpense -> ExpenseEditScreen(vm, s.tripId, s.expenseId)
+            is Screen.ExpenseDetail -> ExpenseDetailScreen(vm, s.tripId, s.expenseId)
+            is Screen.EditExpense -> ExpenseEditScreen(vm, s.tripId, s.expenseId, s.copyOf)
             Screen.Profile -> ProfileScreen(vm)
         }
     }

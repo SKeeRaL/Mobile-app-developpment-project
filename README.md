@@ -21,6 +21,12 @@ Course project — Chung-Ang University, *Application Development for Mobile Com
   (the Jeju demo: 2 payments instead of 6). Payments can be marked as paid and the plan updates.
 - Each trip card says where you stand ("You owe ₩40,000"); expenses are grouped by day with their category, and users
   can name their own categories; pull down to see what friends changed on their phones.
+- Tap an expense for its details: the rate it was saved with and where that rate came from, and each person's share.
+  A Stats tab shows spending by category and what each person paid against their share; the plan can be shared, a
+  recorded payment undone, a rate typed by hand, and the whole trip exported as a CSV file for a spreadsheet. Expenses
+  can be searched, carry a note and can be duplicated; *My trips* shows what you owe and get back across all trips.
+  An edit made from an outdated copy is refused instead of overwriting a friend's change, and a save repeated after a
+  lost answer never creates a duplicate.
 - Light and dark theme (follows the system). The interface is in English.
 
 ## Architecture
@@ -59,6 +65,10 @@ More: `docs/SPEC.md` (product, API, money rules), `docs/API.md` (every route wit
 - An Android emulator (API 26+) or a phone with USB debugging.
 
 ## Run the demo (about 5 minutes)
+
+**On a Mac, one command:** `scripts/mac-demo.sh --reset` starts the server with the demo data, the Android
+emulator, installs the app and opens it (Noah's account gets the password in `NOAH_PASSWORD`, default `test1234`).
+The steps below do the same by hand.
 
 1. **Start the server with the demo data**
 

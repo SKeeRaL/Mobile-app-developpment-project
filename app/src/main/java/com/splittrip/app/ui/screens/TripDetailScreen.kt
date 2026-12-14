@@ -30,7 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -44,14 +44,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import android.content.Intent
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.splittrip.app.data.ExpenseSearch
+import com.splittrip.app.data.PlanText
 import com.splittrip.app.model.Expense
 import com.splittrip.app.model.Member
 import com.splittrip.app.model.Payment
+import com.splittrip.app.model.RecordedPayment
 import com.splittrip.app.model.Settlement
 import com.splittrip.app.model.Trip
 import com.splittrip.app.ui.AppViewModel
@@ -64,7 +73,7 @@ import com.splittrip.app.ui.components.SectionLabel
 import com.splittrip.app.ui.theme.Owed
 import com.splittrip.app.ui.theme.Owes
 
-private val tabs = listOf("Expenses", "People", "Settle up")
+private val tabs = listOf("Expenses", "People", "Settle up", "Stats")
 
 @Composable
 fun TripDetailScreen(vm: AppViewModel, tripId: String) {
@@ -89,9 +98,10 @@ fun TripDetailScreen(vm: AppViewModel, tripId: String) {
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             Summary(trip, vm.user?.id)
-            TabRow(selectedTabIndex = tab) {
+            // Four tabs: each label keeps its own width (one line) and the row scrolls only when it does not fit.
+            ScrollableTabRow(selectedTabIndex = tab, edgePadding = 0.dp) {
                 tabs.forEachIndexed { i, label ->
-                    Tab(selected = tab == i, onClick = { tab = i }, text = { Text(label) })
+                    Tab(selected = tab == i, onClick = { tab = i }, text = { Text(label, maxLines = 1, softWrap = false) })
                 }
             }
             ErrorText(vm.error?.let { "  $it" })
@@ -102,9 +112,10 @@ fun TripDetailScreen(vm: AppViewModel, tripId: String) {
                 modifier = Modifier.fillMaxSize(),
             ) {
                 when (tab) {
-                    0 -> ExpensesTab(trip) { vm.go(Screen.EditExpense(trip.id, it.id)) }
+                    0 -> ExpensesTab(trip) { vm.go(Screen.ExpenseDetail(trip.id, it.id)) }
                     1 -> PeopleTab(trip, vm.user?.id) { vm.removeMember(trip.id, it.id) }
-                    else -> SettleTab(vm, trip)
+                    2 -> SettleTab(vm, trip)
+                    else -> StatsTab(vm, trip)
                 }
             }
         }
@@ -136,14 +147,39 @@ private fun Summary(trip: Trip, myId: String?) {
 
 @Composable
 private fun ExpensesTab(trip: Trip, onOpen: (Expense) -> Unit) {
+    var query by rememberSaveable { mutableStateOf("") }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
         if (trip.expenses.isEmpty()) {
             // Inside the list, so that pull to refresh also works when there is nothing yet.
             item { Box(Modifier.fillParentMaxSize()) { EmptyState("No expenses yet", "Tap “Add expense” for the first taxi, meal or hotel.") } }
             return@LazyColumn
         }
+        item(key = "search") {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                placeholder = { Text("Search by title, category or who paid") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        }
+        val shown = ExpenseSearch.filter(trip, query)
+        if (shown.isEmpty()) {
+            item { EmptyState("No match", "No expense matches “${query.trim()}”.") }
+            return@LazyColumn
+        }
+        if (shown.size < trip.expenses.size) {
+            item(key = "matches") {
+                Text(
+                    "${shown.size} of ${trip.expenses.size} expenses · ${trip.baseCurrency.format(shown.sumOf { trip.baseMinorOf(it) })}",
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         // Newest day first, one header per day with what was spent that day.
-        val days = trip.expenses.sortedByDescending { it.dateMillis }.groupBy { it.dayLabel }
+        val days = shown.sortedByDescending { it.dateMillis }.groupBy { it.dayLabel }
         days.forEach { (day, expenses) ->
             item(key = "day-$day") { DayHeader(day, trip.baseCurrency.format(expenses.sumOf { trip.baseMinorOf(it) })) }
             items(expenses, key = { it.id }) { e ->
@@ -289,6 +325,10 @@ private fun SettleTab(vm: AppViewModel, trip: Trip) {
         value = try { vm.settle(trip.id) } catch (e: Exception) { null }
     }
     var paying by remember { mutableStateOf<Payment?>(null) }
+    var undoing by remember { mutableStateOf<RecordedPayment?>(null) }
+    // One request id per payment of the plan until it is recorded: tapping again after a lost answer records it once.
+    val paymentKeys = remember(trip.id, vm.settleVersion) { mutableMapOf<String, String>() }
+    val context = LocalContext.current
     val s = result
     if (s == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -301,9 +341,26 @@ private fun SettleTab(vm: AppViewModel, trip: Trip) {
             title = { Text("Mark as paid?") },
             text = { Text("${p.from.name} paid ${p.to.name} ${cur.format(p.amountMinor)}. Balances and the plan will update.") },
             confirmButton = {
-                TextButton(onClick = { paying = null; vm.recordPayment(trip.id, p.from.id, p.to.id, p.amountMinor) }) { Text("Mark as paid") }
+                TextButton(onClick = {
+                    paying = null
+                    val key = paymentKeys.getOrPut("${p.from.id}>${p.to.id}:${p.amountMinor}") { UUID.randomUUID().toString() }
+                    vm.recordPayment(trip.id, p.from.id, p.to.id, p.amountMinor, key)
+                }) { Text("Mark as paid") }
             },
             dismissButton = { TextButton(onClick = { paying = null }) { Text("Cancel") } },
+        )
+    }
+    undoing?.let { r ->
+        AlertDialog(
+            onDismissRequest = { undoing = null },
+            title = { Text("Undo this payment?") },
+            text = { Text("${r.from.name} → ${r.to.name}, ${cur.format(r.amountMinor)}. Balances go back to what they were before it.") },
+            confirmButton = {
+                TextButton(onClick = { undoing = null; vm.deletePayment(trip.id, r.id) }) {
+                    Text("Undo payment", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = { TextButton(onClick = { undoing = null }) { Text("Cancel") } },
         )
     }
     LazyColumn(
@@ -326,7 +383,16 @@ private fun SettleTab(vm: AppViewModel, trip: Trip) {
         }
         item {
             Spacer(Modifier.height(8.dp))
-            SectionLabel("Who pays whom")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SectionLabel("Who pays whom", Modifier.weight(1f))
+                TextButton(onClick = {
+                    val send = Intent(Intent.ACTION_SEND)
+                        .setType("text/plain")
+                        .putExtra(Intent.EXTRA_SUBJECT, "SplitTrip · ${trip.name}")
+                        .putExtra(Intent.EXTRA_TEXT, PlanText.of(trip.name, cur, s))
+                    context.startActivity(Intent.createChooser(send, "Share the plan"))
+                }) { Text("Share") }
+            }
         }
         if (s.payments.isEmpty()) {
             item { Text("Everyone is even. Nothing to pay.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -347,11 +413,34 @@ private fun SettleTab(vm: AppViewModel, trip: Trip) {
             item {
                 Text(
                     "${s.payments.size} payment${if (s.payments.size == 1) "" else "s"} instead of ${s.naivePaymentCount} " +
-                        "if everyone paid back expense by expense. Never more than ${trip.members.size - 1} (n − 1).",
+                        "if everyone paid back expense by expense. Never more than ${trip.members.size - 1} (n − 1)." +
+                        if (s.optimal) "" else " Quick plan: more than 12 people have a balance.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
+        if (s.recorded.isNotEmpty()) {
+            item {
+                Spacer(Modifier.height(8.dp))
+                SectionLabel("Already paid")
+            }
+            items(s.recorded, key = { "r" + it.id }) { r -> RecordedRow(cur.format(r.amountMinor), r) { undoing = r } }
+        }
+    }
+}
+
+@Composable
+private fun RecordedRow(amount: String, r: RecordedPayment, onUndo: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("${r.from.name} → ${r.to.name}", style = MaterialTheme.typography.bodyLarge)
+            Text(
+                "$amount · ${SimpleDateFormat("MMM d, HH:mm", Locale.US).format(Date(r.createdAtMillis))}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        TextButton(onClick = onUndo) { Text("Undo") }
     }
 }

@@ -75,20 +75,20 @@ Click path. What to **say** is in quotes; what to **show** is in the right colum
 | 4 | **Settle up**, bottom half. | (Erwan) "Paying expense by expense would take **six** transfers. Our algorithm finds the minimum: **two**. It splits people into the largest number of groups that cancel out, which is provably minimal. The exact search runs for up to 12 people with a balance, which is any real trip." | WHO PAYS WHOM, "2 payments instead of 6". |
 | 5 | **Expenses** → **Add expense**. Title `Museum tickets` · amount `24` · currency **EUR** · category *Activity* (or *New category* → `Museums`, to show custom categories) · paid by **Erwan** · split **Percent**: Erwan `50`, Noah `25`, 리쥔이 `25`. | (Erwan) "Shares update **while I type**: the preview runs the same Kotlin module as the server. Foreign amounts are converted with today's rate, saved with the expense." | Per-person shares in the right column; the error line until the percentages add up to 100. |
 | 6 | **Add expense**. | "The server stores €24, the converted amount and the rate it was saved with, for good. If the euro moves tomorrow, this debt does not." | The new row: €24.00 with "≈ ₩…" under it. |
+| 6b | Tap the **Museum tickets** row. | "Every expense keeps the rate it was saved with, and says where it came from." | Expense details: "1 EUR = … KRW", "Live rate when the expense was saved", each person's share. Back. |
 | 7 | **Settle up**. | "The plan updated from the server: still the minimum number of payments." | New amounts. |
 | 8 | **Mark as paid** on "Erwan → 리쥔이" → confirm. | "Recording a payment changes the balances, and the plan shrinks." | Toast "Payment recorded", the shorter plan. |
 | 9 | **People** tab. | "Friends join with this 8-character code from *Join* on their trips list. Only members can see a trip: the server checks membership on every request." | INVITE CODE card, *Copy*, "Has joined" under Noah and 리쥔이. |
 | 10 | Phone in dark mode (quick settings), back to the app. | (리쥔이) "The app follows the system theme; dark mode uses the same blue, lighter for contrast." | The trip in dark. Then back to light. |
+| 11 | **Stats** tab → *Export to a spreadsheet (CSV)*. | "Where the money went, and the whole trip as a file our server writes, with the stored rates." | Category bars, paid vs. share; the share sheet with `splittrip-jeju-weekend.csv`. |
 
 If time is short, skip 9 and 10 (they save 40 seconds). Never skip 4 or 5: they are the creativity points.
 
 Questions likely right after the demo, and the short answers:
 - *Why not just use floats?* "0.1 + 0.2 is not 0.3 in floating point. Money is an integer number of won or cents;
   rounding happens once, with one rule, and the shares always add up."
-- *What if two people edit the same expense?* "Each save is checked and written in one transaction, so the data never
-  ends up half-written, and a change that lands while a save is in progress is refused with 'changed meanwhile, reload'.
-  But if you had the form open while your friend saved, your save wins: last write wins. Full versioning is a known
-  limit of v1."
+- *What if two people edit the same expense?* "The app sends the version it opened. If a friend saved in between, the
+  server refuses with 'someone changed this expense, reload it', so nobody's change is lost silently."
 - *Is the optimal algorithm slow?* "3^12 is about half a million steps; above 12 people with a balance we switch to the greedy plan, and the server reports which one it used."
 
 ## 6. Project-management status and self-evaluation (1:15, Noah)

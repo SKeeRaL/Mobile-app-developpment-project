@@ -48,7 +48,14 @@ class ExpenseService(private val db: Database, private val rates: RateService, p
 
     suspend fun create(userId: String, tripId: String, request: ExpenseRequest): ExpenseDto {
         val input = checkRequest(request)
-        val base = db.tx { requireMembership(tripId, userId).trip.baseCurrency }
+        val requestId = request.clientRequestId
+        validate { check(requestId == null || isId(requestId), "clientRequestId", "Use a lower-case UUID") }
+        // A repeat of a request that already went through answers with what it created, before any rate lookup.
+        val (base, replay) = db.tx {
+            val trip = requireMembership(tripId, userId).trip
+            trip.baseCurrency to requestId?.let { replayOf(tripId, userId, it) }
+        }
+        if (replay != null) return replay
         val quote = input.rateOverride?.let { Quote(it, RateSource.MANUAL) } ?: rates.quote(request.currency, base)
         val now = Timestamps.now(clock)
         return db.tx {
@@ -58,8 +65,9 @@ class ExpenseService(private val db: Database, private val rates: RateService, p
                 throw ApiException.conflict("TOO_MANY_EXPENSES", "A trip holds at most ${Limits.EXPENSES_PER_TRIP} expenses")
             }
             requireTripParticipants(tripId, request.paidByParticipantId, input.spec.participants)
+            requestId?.let { id -> replayOf(tripId, userId, id)?.let { return@tx it } }
             val expense = build(
-                id = newId(), tripId = tripId, request = request, input = input, base = base, quote = quote,
+                id = requestId ?: newId(), tripId = tripId, request = request, input = input, base = base, quote = quote,
                 createdByUserId = userId, createdAt = now, updatedAt = now,
             )
             ExpenseRepository.insert(expense)
@@ -90,6 +98,13 @@ class ExpenseService(private val db: Database, private val rates: RateService, p
             requireSameBase(membership, base)
             val current = findOr404(tripId, expenseId)
             membership.requireCreatorOrOwner(current.createdByUserId)
+            // Optimistic locking: the client says which version it edited; a save by someone else since then wins.
+            if (request.expectedUpdatedAt != null && request.expectedUpdatedAt != current.updatedAt) {
+                throw ApiException.conflict(
+                    "EXPENSE_STALE",
+                    "Someone changed this expense after you opened it. Reload it to see their change, then edit again.",
+                )
+            }
             // Whole-content comparison: timestamps alone have only millisecond precision.
             if (current != existing) {
                 throw ApiException.conflict("EXPENSE_CHANGED", "Someone changed this expense meanwhile; reload it and try again")
@@ -102,6 +117,18 @@ class ExpenseService(private val db: Database, private val rates: RateService, p
             ExpenseRepository.update(expense)
             expense
         }
+    }
+
+    /**
+     * The expense a repeated create already made: same id, same trip, same author. An id used by anything else is refused
+     * (`409 REQUEST_ID_TAKEN`) rather than revealing or touching it.
+     */
+    private fun replayOf(tripId: String, userId: String, requestId: String): ExpenseDto? {
+        val found = ExpenseRepository.findAnywhere(requestId) ?: return null
+        if (found.tripId != tripId || found.createdByUserId != userId) {
+            throw ApiException.conflict("REQUEST_ID_TAKEN", "This request id is already used; make a new one")
+        }
+        return found
     }
 
     suspend fun delete(userId: String, tripId: String, expenseId: String) = db.tx {
