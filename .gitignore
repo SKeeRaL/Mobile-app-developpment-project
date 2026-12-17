@@ -34,7 +34,7 @@ logs/
 .claude/state/
 .claude/settings.local.json
 
-# Local deliverables (only the demo APK in dist/ is versioned)
+# Local deliverables (the demo APK is versioned at the repo root)
 dist/*
 !dist/.gitkeep
-!dist/SplitTrip-v1.apk
+!/SplitTrip-v1.apk
