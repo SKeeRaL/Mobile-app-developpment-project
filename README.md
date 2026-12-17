@@ -11,6 +11,8 @@ Course project — Chung-Ang University, *Application Development for Mobile Com
 |---|---|---|---|
 | ![Expenses tab of the Jeju trip](docs/screenshots/trip_expenses_light.png) | ![Settle up: −40,000 / −10,000 / +50,000 and 2 payments](docs/screenshots/trip_settle_light.png) | ![Add-expense form](docs/screenshots/expense_add_light.png) | ![People tab with the invite code, dark theme](docs/screenshots/trip_people_dark.png) |
 
+**Just want to run it?** See [HOW_TO_USE.md](HOW_TO_USE.md) (APK: `SplitTrip-v1.apk` at the repo root).
+
 ## What it does
 
 - Accounts with email and password; trips with a base currency, members who join with an 8-character invite code.
